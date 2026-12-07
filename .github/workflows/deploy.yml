@@ -43,12 +43,10 @@ jobs:
         if: env.SUPABASE_DB_URL == ''
         run: echo "::warning::SUPABASE_DB_URL não configurado — migrações não aplicadas automaticamente."
 
-  publicar:
+  construir:
+    # Gera o site e guarda como artefato do Pages
     needs: migrar
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -68,5 +66,14 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
+
+  publicar:
+    # Publica em um job separado (evita o erro "No artifacts named github-pages")
+    needs: construir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
