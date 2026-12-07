@@ -118,10 +118,12 @@ describe('Cadastro (primeiro acesso)', () => {
   });
   it('o líder do GC aprova o pedido; líder de outro GC não', async () => {
     await como('bruno', `insert into grupo_membros (grupo_id, pessoa_id) values ($1, $2)`, [gc['Alex e Jadhe'], p.bruno]);
-    const outro = await como('lider', `update grupo_membros set status = 'ativo' where pessoa_id = $1`, [p.ana]);
-    expect(outro.affectedRows).toBe(0);
-    const r = await como('lider', `update grupo_membros set status = 'ativo', entrou_em = current_date where pessoa_id = $1`, [p.bruno]);
-    expect(r.affectedRows).toBe(1);
+    await expect(como('lider', `select responder_pedido_grupo($1, $2, true)`, [gc['Edina e Josi'], p.ana]))
+      .rejects.toThrow(/liderança/);
+    await como('lider', `select responder_pedido_grupo($1, $2, true)`, [gc['Alex e Jadhe'], p.bruno]);
+    const r = await sistema(`select status, entrou_em from grupo_membros where pessoa_id = $1`, [p.bruno]);
+    expect(r[0].status).toBe('ativo');
+    expect(r[0].entrou_em).not.toBeNull();
   });
   it('o supervisor da rede vê os pedidos de todos os GCs', async () => {
     const rede = (await sistema<{ id: string }>(`select id from grupos where tipo = 'rede'`))[0].id;
@@ -131,8 +133,8 @@ describe('Cadastro (primeiro acesso)', () => {
     await sistema(`insert into funcoes (pessoa_id, grupo_id, funcao) values ($1, $2, 'supervisor')`, [p.carla, rede]);
     const r = await como('carla', `select pessoa_id from grupo_membros`);
     expect(r.rows.length).toBeGreaterThanOrEqual(2);
-    const ok = await como('carla', `update grupo_membros set status = 'ativo', entrou_em = current_date where pessoa_id = $1`, [p.ana]);
-    expect(ok.affectedRows).toBe(1);
+    await como('carla', `select responder_pedido_grupo($1, $2, true)`, [gc['Edina e Josi'], p.ana]);
+    expect((await sistema(`select status from grupo_membros where pessoa_id = $1`, [p.ana]))[0].status).toBe('ativo');
     await sistema(`delete from funcoes where pessoa_id = $1`, [p.carla]);
   });
   it('quem participa do GC vê os outros participantes; quem é de fora não vê', async () => {

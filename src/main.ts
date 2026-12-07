@@ -24,6 +24,9 @@ import { telaFamilia, telaFilho } from './nucleos/pessoas/familia';
 import { telaDiretorio, telaGestaoCadastro } from './nucleos/pessoas/diretorio';
 import { telaBoasVindas } from './nucleos/pessoas/boas-vindas';
 import {
+  telaGrupo, telaMeuGC, telaMinisterios, telaMultiplicar, telaRede, telaSemGC, telaTodosGCs,
+} from './nucleos/grupos/telas';
+import {
   telaConfiguracoes, telaEmBreve, telaInicio, telaInstalar, telaLogin, telaMais,
 } from './telas/gerais';
 
@@ -34,8 +37,14 @@ aplicarPreferencias();
 // ---------------------------------------------------------------------
 const rotas: Rota[] = [
   { caminho: '/', titulo: 'Início', aba: 'inicio', render: telaInicio },
-  { caminho: '/gc', titulo: 'Meu Grupo da Casa', aba: 'gc',
-    render: telaEmBreve('Aqui você vai encontrar o seu Grupo da Casa: participantes, conversa do grupo, materiais e agenda.') },
+  { caminho: '/gc', titulo: 'Meu Grupo da Casa', aba: 'gc', render: telaMeuGC },
+  { caminho: '/gc/grupos', titulo: 'Grupos da Casa', aba: 'gc', voltar: '/gc', render: telaTodosGCs },
+  { caminho: '/gc/rede', titulo: 'Minha rede', aba: 'gc', voltar: '/gc', render: telaRede },
+  { caminho: '/gc/sem-gc', titulo: 'Pessoas sem Grupo da Casa', aba: 'gc', voltar: '/gc/rede', render: telaSemGC },
+  { caminho: '/gc/:id', titulo: 'Grupo da Casa', aba: 'gc', voltar: '/gc', render: telaGrupo },
+  { caminho: '/gc/:id/multiplicar', titulo: 'Multiplicar grupo', aba: 'gc', voltar: '/gc/:id', render: telaMultiplicar },
+  { caminho: '/ministerios', titulo: 'Ministérios', aba: 'mais', voltar: '/mais', render: telaMinisterios },
+  { caminho: '/ministerios/:id', titulo: 'Ministério', aba: 'mais', voltar: '/ministerios', render: telaGrupo },
   { caminho: '/agenda', titulo: 'Agenda', aba: 'agenda',
     render: telaEmBreve('Cultos, eventos, reuniões de Grupo da Casa e as suas escalas vão aparecer aqui.') },
   { caminho: '/crescer', titulo: 'Crescer', aba: 'crescer', render: telaCrescer },
@@ -128,7 +137,7 @@ async function desenhar() {
 
   const conteudo = h('main', { class: 'conteudo', id: 'conteudo', tabindex: '-1' });
   // Sem login, o "voltar" leva para a tela de entrada
-  const voltar = logado ? rota.voltar ?? null : '/';
+  const voltar = logado ? rota.voltar?.replace(/:(\w+)/g, (_, k: string) => encodeURIComponent(params[k] ?? '')) ?? null : '/';
   const cabecalho = h('header', { class: 'topo' },
     voltar
       ? h('a', { class: 'topo-voltar', href: '#' + voltar, 'aria-label': 'Voltar' }, icone('voltar', 26))
@@ -140,7 +149,9 @@ async function desenhar() {
   // Navegação: no celular, abas embaixo; no computador (CSS), menu lateral com a gestão
   const linkNav = (href: string, nomeIcone: string, rotulo: string, atual: boolean, classe = 'aba') =>
     h('a', { class: classe, href, 'aria-current': atual ? 'page' : undefined }, icone(nomeIcone, 24), h('span', null, rotulo));
+  const supervisiona = estado.minhasFuncoes.includes('supervisor') || pode('grupos', 'gerir');
   const gestao = [
+    supervisiona && linkNav('#/gc/rede', 'gc', 'Minha rede de GCs', caminho.startsWith('/gc/rede') || caminho === '/gc/sem-gc', 'aba so-lateral'),
     pode('pessoas', 'ver_todas') && linkNav('#/gestao/pessoas', 'pessoas', 'Pessoas e papéis', caminho === '/gestao/pessoas', 'aba so-lateral'),
     pode('configuracoes', 'editar') && linkNav('#/gestao/cadastro', 'ficha', 'Cadastro e privacidade', caminho === '/gestao/cadastro', 'aba so-lateral'),
     pode('cultura', 'editar') && linkNav('#/cultura/editar', 'lapis', 'Editar Nossa Cultura', caminho === '/cultura/editar', 'aba so-lateral'),
@@ -153,7 +164,9 @@ async function desenhar() {
         h('img', { src: publico('simbolo.png'), alt: '', width: 40, height: 40 }),
         h('span', null, app.nome),
       ),
-      ABAS.map((a) => linkNav(a.href, a.id, a.rotulo, rota.aba === a.id && !caminho.startsWith('/pessoas'))),
+      ABAS.map((a) => linkNav(a.href, a.id, a.rotulo, rota.aba === a.id && !caminho.startsWith('/pessoas')
+        && !caminho.startsWith('/ministerios') && !caminho.startsWith('/gc/rede') && caminho !== '/gc/sem-gc')),
+      linkNav('#/ministerios', 'estrela', 'Ministérios', caminho.startsWith('/ministerios'), 'aba so-lateral'),
       linkNav('#/pessoas', 'pessoas', 'Pessoas da igreja', caminho === '/pessoas', 'aba so-lateral'),
       gestao.length > 0 && h('p', { class: 'lateral-titulo so-lateral' }, 'Gestão'),
       gestao,

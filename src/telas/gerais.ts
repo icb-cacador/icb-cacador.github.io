@@ -8,6 +8,7 @@ import { itensDoPerfil, temGrupoDaCasa } from '../nucleos/pessoas/dados';
 import { desenharBotaoGoogle } from '../nucleos/base/google';
 import { carregarCultura, doTipo, indiceDaSemana } from '../nucleos/cultura/dados';
 import { avatar } from '../nucleos/pessoas/telas';
+import { avisosLideranca } from '../nucleos/grupos/telas';
 
 // ---------------------------------------------------------------------
 // Login
@@ -200,13 +201,15 @@ export async function telaInicio(alvo: HTMLElement) {
 /** Avisos pessoais do Início: convite de família e perfil incompleto. */
 async function desenharAvisos(lugar: HTMLElement) {
   const eu = estado.pessoa!;
-  const [familia, temGC] = await Promise.all([
+  const [familia, temGC, lideranca] = await Promise.all([
     supabase.rpc('minha_familia').then((r) => r.data as { convites: { familia: string; convidado_por: string | null }[] } | null),
     temGrupoDaCasa(),
+    avisosLideranca().catch(() => [] as HTMLElement[]),
   ]);
   const itens = itensDoPerfil(eu, temGC);
   const pct = Math.round((itens.filter((i) => i.ok).length / itens.length) * 100);
   trocar(lugar,
+    ...lideranca,
     ...(familia?.convites ?? []).map((c) => h('a', { class: 'cartao cartao-borda cartao-link', href: '#/perfil/familia' },
       icone('casa', 26),
       h('div', null, h('strong', null, 'Convite de família'), h('p', { class: 'pequeno' }, `${c.convidado_por ?? 'Alguém'} convidou você para a ${c.familia}.`)),
@@ -277,6 +280,7 @@ export function telaMais(alvo: HTMLElement) {
       icone('seta', 20),
     ),
     h('nav', { class: 'menu', 'aria-label': 'Menu' },
+      itemMenu('#/ministerios', 'estrela', 'Ministérios', 'Onde servir e as equipes em que você está'),
       itemMenu('#/pessoas', 'pessoas', 'Pessoas da igreja', 'Encontre os irmãos e os aniversariantes'),
       itemMenu('#/perfil/familia', 'casa', 'Minha família', 'Cônjuge, filhos e quem pode buscá-los'),
       itemMenu('#/cultura', 'cultura', 'Nossa Cultura'),

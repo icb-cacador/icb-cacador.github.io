@@ -167,7 +167,11 @@ async function executarRpc(tx: Transaction, funcao: string, args: Record<string,
   if (!info.rows.length) throw erro(404, `Função ${funcao} não existe`);
   const valores: unknown[] = [];
   const lista = Object.entries(args ?? {}).map(([k, v]) => {
-    valores.push(v !== null && typeof v === 'object' ? JSON.stringify(v) : v);
+    // Listas simples viram array do Postgres (uuid[], text[]); objetos viram json
+    const ehLista = Array.isArray(v) && v.every((x) => x === null || typeof x !== 'object');
+    valores.push(ehLista
+      ? `{${(v as unknown[]).map((x) => (x === null ? 'NULL' : `"${String(x).replace(/["\\]/g, '\\$&')}"`)).join(',')}}`
+      : v !== null && typeof v === 'object' ? JSON.stringify(v) : v);
     return `${ident(k)} => $${valores.length}`;
   }).join(', ');
   const chamada = `public.${f}(${lista})`;

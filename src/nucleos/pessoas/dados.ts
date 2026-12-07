@@ -84,9 +84,12 @@ export function itensDoPerfil(p: PessoaCompleta, temGC: boolean): { rotulo: stri
 }
 
 export async function temGrupoDaCasa(): Promise<boolean> {
-  const { data } = await supabase.from('grupo_membros').select('id')
-    .eq('pessoa_id', estado.pessoa!.id).is('saiu_em', null);
-  return (data ?? []).length > 0;
+  const [{ data }, gcs] = await Promise.all([
+    supabase.from('grupo_membros').select('grupo_id').eq('pessoa_id', estado.pessoa!.id).eq('status', 'ativo').is('saiu_em', null),
+    carregarGCs(),
+  ]);
+  const ids = new Set(gcs.map((g) => g.id));
+  return ((data ?? []) as { grupo_id: string }[]).some((m) => ids.has(m.grupo_id));
 }
 
 /** Idade em anos a partir de AAAA-MM-DD. */

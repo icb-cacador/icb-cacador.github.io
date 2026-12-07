@@ -79,6 +79,43 @@ export async function semearDemo(db: PGlite) {
   await q(`insert into grupo_membros (grupo_id, pessoa_id) values ($1, $2), ($3, $4)`,
     [gc['Edina e Josi'], ids['Fernanda Sorgatto'], gc['Altair e Luiz'], ids['Carlos Martello']]);
 
+  // Encontros dos GCs (dia, horário, bairro e endereço — este só os participantes veem)
+  const encontros: [string, number, string, string, string][] = [
+    ['Alex e Jadhe', 5, '20:00', 'Martello', 'Rua Rui Barbosa, 410'],
+    ['Glacilda e Shirley', 3, '15:00', 'Centro', 'Av. Barão do Rio Branco, 1200, ap. 302'],
+    ['Altair e Luiz', 2, '19:30', 'Berger', 'Rua Conselheiro Mafra, 88'],
+    ['João e Gisele', 6, '19:00', 'Gioppo', 'Rua Victor Baptista Adami, 55'],
+    ['Edina e Josi', 4, '19:30', 'Kurtz', 'Rua Padre Anchieta, 230'],
+  ];
+  for (const [g, dia, hora, b, end] of encontros) {
+    await q(`update grupos set dia_semana = $2, horario = $3, bairro_id = $4, endereco = $5 where id = $1`,
+      [gc[g], dia, hora, await bairro(b), end]);
+  }
+  await q(`update grupos set status = 'multiplicando', descricao = 'Homens de todas as idades. Café, Palavra e oração.' where id = $1`, [gc['Altair e Luiz']]);
+  await q(`update grupos set descricao = 'Casais com e sem filhos. As crianças brincam juntas na sala ao lado.' where id = $1`, [gc['Alex e Jadhe']]);
+  // Colíder e anfitriã no GC de casais
+  await q(`insert into funcoes (pessoa_id, grupo_id, funcao) values ($1, $2, 'colider'), ($3, $2, 'anfitriao')`,
+    [ids['Camila Lima'], gc['Alex e Jadhe'], ids['Diego Costa']]);
+  await q(`insert into funcoes (pessoa_id, grupo_id, funcao) values ($1, $2, 'lider_treinamento')`, [ids['Tiago Rocha'], gc['Altair e Luiz']]);
+
+  // Ministérios: liderança, quem serve (com atuações) e um pedido
+  const min = Object.fromEntries((await q(`select nome, id from grupos where tipo = 'ministerio'`)).rows.map((r) => [r.nome, r.id]));
+  const servir = async (m: string, nome: string, atuacoes: string[] = [], lider = false) => {
+    await q(`insert into grupo_membros (grupo_id, pessoa_id, status, entrou_em, atuacoes) values ($1, $2, 'ativo', '2025-05-01', $3)`,
+      [min[m], ids[nome], atuacoes]);
+    if (lider) await q(`insert into funcoes (pessoa_id, grupo_id, funcao) values ($1, $2, 'lider')`, [ids[nome], min[m]]);
+  };
+  await servir('Raízes', 'Helena Prado', ['Acompanhamento'], true);
+  await servir('Raízes', 'Renata Berger', ['Recepção', 'Contato com visitantes']);
+  await servir('Raízes', 'Irene Bastos', ['Contato com visitantes']);
+  await servir('Louvor', 'Gabriel Rech', ['Violão', 'Vocal'], true);
+  await servir('Louvor', 'Larissa Melo', ['Vocal']);
+  await servir('Louvor', 'Mateus Vieira', ['Bateria']);
+  await servir('Louvor', 'Pedro Antunes', ['Som', 'Projeção']);
+  await servir('Kids', 'Camila Lima', ['Professor(a)'], true);
+  await servir('Kids', 'Josiane Kurtz', ['Auxiliar']);
+  await q(`insert into grupo_membros (grupo_id, pessoa_id) values ($1, $2)`, [min['Louvor'], ids['Luiz Andrade']]);
+
   // Família Lima: casal + 2 filhos + avó autorizada
   const f = (await q(`insert into familias (nome, criado_por) values ('Família Lima', $1) returning id`, [ids['Rafael Lima']])).rows[0].id;
   await q(`insert into familia_membros (familia_id, pessoa_id, papel) values ($1, $2, 'responsavel'), ($1, $3, 'responsavel')`,

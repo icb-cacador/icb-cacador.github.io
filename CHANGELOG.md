@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0] — não publicado — Fase 1A, Etapa 2: Grupos da Casa e Ministérios
+
+- Aba "Meu GC": quem participa vê o seu Grupo da Casa (dia, horário, endereço, liderança e participantes com WhatsApp); quem ainda não participa encontra um GC (filtro por perfil) e pede para entrar.
+- Liderança do GC: aceitar ou recusar pedidos de entrada, adicionar e tirar participantes, editar dia/horário/bairro/endereço/situação, definir anfitrião e líder em treinamento. Aviso no Início quando há pedidos esperando.
+- Supervisor da rede: "Minha rede" (números, pedidos, todos os GCs), definir líderes e colíderes, criar GC, "Pessoas sem Grupo da Casa" (com atalho para colocar no GC) e multiplicação guiada (novo GC com parte dos participantes, histórico guardado).
+- Ministérios: Raízes, Louvor e Kids (editáveis), "Quero servir", liderança e atuações de cada pessoa (ex.: Vocal, Violão, Som). A gestão cria novos ministérios.
+- Regras: cada pessoa participa de um GC por vez (entrar em outro encerra o anterior, com histórico); o endereço do GC só aparece para quem participa; quem sai do grupo perde as funções que tinha nele. 34 testes novos (123 no total).
+
 ## [0.3.0] — 2026-12-07 — Fase 1A, Etapa 1: Pessoas
 
 - Primeiro acesso em 3 passos: aceite dos termos (e, opcional, uso de imagem e e-mail), dados básicos e Grupo da Casa. Se os termos mudarem, todos aceitam de novo.

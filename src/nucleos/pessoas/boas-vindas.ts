@@ -145,8 +145,8 @@ export async function telaBoasVindas(alvo: HTMLElement) {
       concluirBtn.disabled = true;
       try {
         if (v && v !== 'nao') {
-          const { error } = await supabase.from('grupo_membros').insert({ grupo_id: v, pessoa_id: eu.id });
-          if (error && !/duplicate|unique/i.test(error.message)) throw error;
+          const { error } = await supabase.rpc('pedir_entrada_grupo', { p_grupo: v });
+          if (error) throw error;
         }
         await concluir(v && v !== 'nao' ? 'Pedido enviado! O líder do grupo vai confirmar a sua participação.' : undefined);
       } catch (err) {
