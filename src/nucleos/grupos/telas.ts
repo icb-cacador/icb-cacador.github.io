@@ -10,6 +10,13 @@ import {
   quando, rotaGrupo, rpc, STATUS_GRUPO, tituloGrupo,
   type GrupoDetalhe, type GrupoLista, type PessoaDoGrupo,
 } from './dados';
+import { cartaoEstudoDaSemana, rotuloSemana, situacaoRelatorios, type Situacao } from './relatorio';
+
+const SITUACAO: Record<Situacao['situacao'], [string, string]> = {
+  enviado: ['Relatório enviado', 'selo-lider'],
+  sem_encontro: ['Sem encontro (justificado)', ''],
+  pendente: ['Relatório pendente', 'selo-pendente'],
+};
 
 // Ao recarregar depois de uma ação, mantém a tela (e a rolagem) até os dados novos chegarem.
 const carregando = (alvo: HTMLElement) => { if (!alvo.childElementCount) trocar(alvo, h('div', { class: 'carregando' }, 'Carregando…')); };
@@ -221,11 +228,23 @@ async function desenharGrupo(alvo: HTMLElement, id: string, recarregar: () => un
   );
 
   // --- Gestão do grupo ---
+  const [situacao, estudo] = await Promise.all([
+    d.posso_gerir && ehGC ? situacaoRelatorios().then((l) => l.find((x) => x.grupo_id === g.id)).catch(() => undefined) : undefined,
+    ehGC && (d.meu_status === 'ativo' || d.posso_gerir) ? cartaoEstudoDaSemana().catch(() => null) : null,
+  ]);
   const gestao = d.posso_gerir && h('section', { class: 'cartao' },
     h('h2', null, 'Gestão do grupo'),
-    ehGC && h('a', { class: 'atalho atalho-desativado', 'aria-disabled': 'true' },
+    ehGC && g.ativo && h('a', { class: `atalho${situacao?.situacao === 'pendente' ? ' atalho-destaque' : ''}`, href: `#/gc/${g.id}/relatorio` },
       h('span', { class: 'atalho-icone' }, icone('ficha', 20)),
-      h('span', { class: 'atalho-texto' }, h('strong', null, 'Relatório semanal'), h('small', null, 'Chega na próxima etapa: presença, visitantes e tema em menos de 1 minuto.'))),
+      h('span', { class: 'atalho-texto' }, h('strong', null, 'Relatório semanal'),
+        h('small', null, situacao
+          ? `Semana de ${rotuloSemana(situacao.semana)}: ${SITUACAO[situacao.situacao][0].toLowerCase()}`
+          : 'Presença, visitantes e tema em menos de 1 minuto')),
+      icone('seta', 16)),
+    ehGC && h('a', { class: 'atalho', href: `#/gc/${g.id}/relatorios` },
+      h('span', { class: 'atalho-icone' }, icone('agenda', 20)),
+      h('span', { class: 'atalho-texto' }, h('strong', null, 'Relatórios anteriores'), h('small', null, 'Presença ao longo das semanas')),
+      icone('seta', 16)),
     d.posso_multiplicar && g.ativo && h('a', { class: 'atalho', href: `#/gc/${g.id}/multiplicar` },
       h('span', { class: 'atalho-icone' }, icone('crescer', 20)),
       h('span', { class: 'atalho-texto' }, h('strong', null, 'Multiplicar este grupo'), h('small', null, 'Criar um novo GC com parte dos participantes')),
@@ -235,6 +254,7 @@ async function desenharGrupo(alvo: HTMLElement, id: string, recarregar: () => un
 
   trocar(alvo,
     topo,
+    estudo,
     pedidos,
     lideranca,
     participantes,
@@ -453,11 +473,14 @@ export async function telaMultiplicar(alvo: HTMLElement, params: Record<string, 
 export async function telaRede(alvo: HTMLElement) {
   carregando(alvo);
   let gcs: GrupoLista[];
+  let situacoes: Situacao[] = [];
   try {
-    gcs = await listarGrupos('grupo_da_casa');
+    [gcs, situacoes] = await Promise.all([listarGrupos('grupo_da_casa'), situacaoRelatorios().catch(() => [])]);
   } catch (e) {
     return falha(alvo, e);
   }
+  const sit = new Map(situacoes.map((x) => [x.grupo_id, x]));
+  const pendentesRel = situacoes.filter((x) => x.situacao === 'pendente').length;
   const meus = pode('grupos', 'gerir') ? gcs : gcs.filter((g) => g.posso_gerir);
   const podeVerSemGC = pode('grupos', 'ver_sem_gc') || pode('grupos', 'gerir');
   const redes = [...new Map(meus.map((g) => [g.pai_id, g.rede ?? 'Rede'])).entries()];
@@ -489,6 +512,7 @@ export async function telaRede(alvo: HTMLElement) {
       h('div', null, h('strong', null, String(meus.length)), h('span', null, 'Grupos da Casa')),
       h('div', null, h('strong', null, String(totalPessoas)), h('span', null, 'participantes')),
       h('div', { class: totalPedidos ? 'numero-alerta' : '' }, h('strong', null, String(totalPedidos)), h('span', null, 'pedidos esperando')),
+      h('div', { class: pendentesRel ? 'numero-alerta' : '' }, h('strong', null, String(pendentesRel)), h('span', null, 'relatórios pendentes')),
     ),
     podeVerSemGC && h('a', { class: 'atalho', href: '#/gc/sem-gc' },
       h('span', { class: 'atalho-icone' }, icone('pessoas', 20)),
@@ -502,6 +526,9 @@ export async function telaRede(alvo: HTMLElement) {
           h('strong', null, g.nome, ' ', seloStatus(g.status)),
           h('span', { class: 'pequeno' }, `${plural(g.participantes, 'participante', 'participantes')} · ${lideresTexto(g)}`),
           h('span', { class: 'pequeno' }, quando(g) || 'Dia e horário a definir'),
+          sit.get(g.id) && h('span', { class: `selo ${SITUACAO[sit.get(g.id)!.situacao][1]}` },
+            SITUACAO[sit.get(g.id)!.situacao][0],
+            sit.get(g.id)!.situacao === 'enviado' ? ` · ${sit.get(g.id)!.presentes}/${sit.get(g.id)!.participantes}` : ''),
         ),
         g.pendentes ? h('span', { class: 'selo selo-pendente' }, plural(g.pendentes, 'pedido', 'pedidos')) : icone('seta', 18),
       ))),
@@ -612,11 +639,21 @@ export async function telaMinisterios(alvo: HTMLElement): Promise<void> {
 export async function avisosLideranca(): Promise<HTMLElement[]> {
   const lidera = ['lider', 'colider', 'supervisor'].some((f) => estado.minhasFuncoes.includes(f)) || pode('grupos', 'gerir');
   if (!lidera) return [];
-  const gs = await listarGrupos();
-  return gs.filter((g) => g.posso_gerir && (g.pendentes ?? 0) > 0).slice(0, 3).map((g) =>
+  const [gs, situacoes] = await Promise.all([listarGrupos(), situacaoRelatorios().catch(() => [] as Situacao[])]);
+  // Relatório pendente: só para quem lidera o próprio GC (o supervisor vê na rede)
+  const meusGCs = new Set(gs.filter((g) => g.tipo === 'grupo_da_casa' && g.meu_status === 'ativo' && g.posso_gerir).map((g) => g.id));
+  const relatorios = situacoes.filter((x) => x.situacao === 'pendente' && meusGCs.has(x.grupo_id)).map((x) => {
+    const g = gs.find((y) => y.id === x.grupo_id)!;
+    return h('a', { class: 'cartao cartao-borda cartao-link', href: `#/gc/${g.id}/relatorio` },
+      icone('ficha', 26),
+      h('div', null, h('strong', null, `Relatório do GC ${g.nome}`),
+        h('p', { class: 'pequeno' }, `Semana de ${rotuloSemana(x.semana)} — leva menos de 1 minuto.`)),
+      icone('seta', 20));
+  });
+  return [...relatorios, ...gs.filter((g) => g.posso_gerir && (g.pendentes ?? 0) > 0).slice(0, 3).map((g) =>
     h('a', { class: 'cartao cartao-borda cartao-link', href: rotaGrupo(g) },
       icone('gc', 26),
       h('div', null, h('strong', null, `${plural(g.pendentes!, 'pedido', 'pedidos')} para ${g.tipo === 'ministerio' ? `servir no ${g.nome}` : `entrar no GC ${g.nome}`}`),
         h('p', { class: 'pequeno' }, 'Toque para aceitar ou conversar com a pessoa.')),
-      icone('seta', 20)));
+      icone('seta', 20)))];
 }

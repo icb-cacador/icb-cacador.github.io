@@ -268,6 +268,9 @@ export function telaMais(alvo: HTMLElement) {
     pode('pessoas', 'alterar_papel') || pode('pessoas', 'ver_todas')
       ? itemMenu('#/gestao/pessoas', 'pessoas', 'Pessoas e papéis', 'Quem é Visitante, Membro, Líder, Pastor ou ADM')
       : null,
+    estado.atendeRaizes ? itemMenu('#/raizes', 'coracao', 'Raízes · visitantes', 'Acompanhar quem visitou a igreja') : null,
+    estado.atendeRaizes ? itemMenu('#/cartao-visitante', 'ficha', 'QR do cartão do visitante', 'Para o telão e a recepção') : null,
+    pode('materiais', 'editar') ? itemMenu('#/gestao/material', 'livro', 'Material da semana', 'Tema e estudo dos Grupos da Casa') : null,
     pode('configuracoes', 'editar') ? itemMenu('#/gestao/cadastro', 'ficha', 'Cadastro e privacidade', 'O que cada um vê, bairros, opções do cadastro') : null,
     pode('cultura', 'editar') ? itemMenu('#/cultura/editar', 'lapis', 'Editar Nossa Cultura', 'Visão, valores, frases e Trilho') : null,
     pode('auditoria', 'ver') ? itemMenu('#/gestao/auditoria', 'escudo', 'Auditoria', 'Quem alterou ou viu o quê') : null,

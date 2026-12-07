@@ -26,6 +26,8 @@ import { telaBoasVindas } from './nucleos/pessoas/boas-vindas';
 import {
   telaGrupo, telaMeuGC, telaMinisterios, telaMultiplicar, telaRede, telaSemGC, telaTodosGCs,
 } from './nucleos/grupos/telas';
+import { enviarFila, telaHistoricoRelatorios, telaMaterial, telaRelatorio } from './nucleos/grupos/relatorio';
+import { telaCartaoVisitante, telaQRVisitante, telaRaizes } from './nucleos/raizes/telas';
 import {
   telaConfiguracoes, telaEmBreve, telaInicio, telaInstalar, telaLogin, telaMais,
 } from './telas/gerais';
@@ -42,6 +44,14 @@ const rotas: Rota[] = [
   { caminho: '/gc/rede', titulo: 'Minha rede', aba: 'gc', voltar: '/gc', render: telaRede },
   { caminho: '/gc/sem-gc', titulo: 'Pessoas sem Grupo da Casa', aba: 'gc', voltar: '/gc/rede', render: telaSemGC },
   { caminho: '/gc/:id', titulo: 'Grupo da Casa', aba: 'gc', voltar: '/gc', render: telaGrupo },
+  { caminho: '/gc/:id/relatorio', titulo: 'Relatório semanal', aba: 'gc', voltar: '/gc/:id', render: telaRelatorio },
+  { caminho: '/gc/:id/relatorio/:semana', titulo: 'Relatório semanal', aba: 'gc', voltar: '/gc/:id/relatorios', render: telaRelatorio },
+  { caminho: '/gc/:id/relatorios', titulo: 'Relatórios do GC', aba: 'gc', voltar: '/gc/:id', render: telaHistoricoRelatorios },
+  { caminho: '/visitante', titulo: 'Cartão do visitante', aba: 'inicio', publica: true, render: telaCartaoVisitante },
+  { caminho: '/cartao-visitante', titulo: 'QR do cartão do visitante', aba: 'mais', voltar: '/mais', render: telaQRVisitante },
+  { caminho: '/raizes', titulo: 'Raízes · visitantes', aba: 'mais', voltar: '/mais', render: telaRaizes },
+  { caminho: '/gestao/material', titulo: 'Material da semana', aba: 'mais', voltar: '/mais',
+    permissao: ['materiais', 'editar'], render: telaMaterial },
   { caminho: '/gc/:id/multiplicar', titulo: 'Multiplicar grupo', aba: 'gc', voltar: '/gc/:id', render: telaMultiplicar },
   { caminho: '/ministerios', titulo: 'Ministérios', aba: 'mais', voltar: '/mais', render: telaMinisterios },
   { caminho: '/ministerios/:id', titulo: 'Ministério', aba: 'mais', voltar: '/ministerios', render: telaGrupo },
@@ -151,6 +161,8 @@ async function desenhar() {
     h('a', { class: classe, href, 'aria-current': atual ? 'page' : undefined }, icone(nomeIcone, 24), h('span', null, rotulo));
   const supervisiona = estado.minhasFuncoes.includes('supervisor') || pode('grupos', 'gerir');
   const gestao = [
+    estado.atendeRaizes && linkNav('#/raizes', 'coracao', 'Raízes · visitantes', caminho === '/raizes', 'aba so-lateral'),
+    pode('materiais', 'editar') && linkNav('#/gestao/material', 'livro', 'Material da semana', caminho === '/gestao/material', 'aba so-lateral'),
     supervisiona && linkNav('#/gc/rede', 'gc', 'Minha rede de GCs', caminho.startsWith('/gc/rede') || caminho === '/gc/sem-gc', 'aba so-lateral'),
     pode('pessoas', 'ver_todas') && linkNav('#/gestao/pessoas', 'pessoas', 'Pessoas e papéis', caminho === '/gestao/pessoas', 'aba so-lateral'),
     pode('configuracoes', 'editar') && linkNav('#/gestao/cadastro', 'ficha', 'Cadastro e privacidade', caminho === '/gestao/cadastro', 'aba so-lateral'),
@@ -219,4 +231,5 @@ window.addEventListener('offline', () => avisar('Você está sem internet. Algum
     console.error(e);
   }
   await desenhar();
+  void enviarFila(); // relatórios guardados no celular sem internet
 })();

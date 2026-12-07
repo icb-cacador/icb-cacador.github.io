@@ -63,9 +63,11 @@ interface Estado {
   config: Record<string, any>;
   permissoes: Permissao[];
   minhasFuncoes: string[];
+  /** Serve no Ministério Raízes (ou tem a permissão de acompanhar visitantes)? */
+  atendeRaizes: boolean;
 }
 
-export const estado: Estado = { sessao: null, pessoa: null, config: {}, permissoes: [], minhasFuncoes: [] };
+export const estado: Estado = { sessao: null, pessoa: null, config: {}, permissoes: [], minhasFuncoes: [], atendeRaizes: false };
 
 const ouvintes = new Set<() => void>();
 export const aoMudarSessao = (fn: () => void) => ouvintes.add(fn);
@@ -87,6 +89,7 @@ async function carregarPessoa() {
     estado.config = {};
     estado.permissoes = [];
     estado.minhasFuncoes = [];
+    estado.atendeRaizes = false;
     return;
   }
   // Logo após o primeiro login o gatilho do banco cria a pessoa; tenta algumas vezes.
@@ -103,13 +106,15 @@ async function carregarPessoa() {
     await new Promise((r) => setTimeout(r, 600));
   }
   const hoje = new Date().toISOString().slice(0, 10);
-  const [perm, func, conf] = await Promise.all([
+  const [perm, func, conf, raizes] = await Promise.all([
     supabase.from('permissoes').select('recurso, acao, papeis, funcoes_permitidas'),
     estado.pessoa
       ? supabase.from('funcoes').select('funcao, inicio, fim').eq('pessoa_id', estado.pessoa.id)
       : Promise.resolve({ data: [] as { funcao: string; inicio: string; fim: string | null }[] }),
     supabase.from('configuracoes').select('chave, valor'),
+    estado.pessoa ? supabase.rpc('atende_raizes') : Promise.resolve({ data: false }),
   ]);
+  estado.atendeRaizes = raizes.data === true;
   estado.config = Object.fromEntries(((conf.data ?? []) as { chave: string; valor: unknown }[]).map((c) => [c.chave, c.valor]));
   estado.permissoes = (perm.data as Permissao[]) ?? [];
   estado.minhasFuncoes = ((func.data ?? []) as { funcao: string; inicio: string; fim: string | null }[])

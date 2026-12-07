@@ -116,6 +116,55 @@ export async function semearDemo(db: PGlite) {
   await servir('Kids', 'Josiane Kurtz', ['Auxiliar']);
   await q(`insert into grupo_membros (grupo_id, pessoa_id) values ($1, $2)`, [min['Louvor'], ids['Luiz Andrade']]);
 
+  // Material da semana (atual e anteriores)
+  const temas: [number, string, string][] = [
+    [0, 'Raízes profundas', 'Cl 2.6-7'], [-7, 'A videira e os ramos', 'Jo 15.1-8'],
+    [-14, 'Uma família para fazer parte', 'Ef 2.19-22'], [-21, 'Servir com alegria', 'Gl 5.13-14'],
+  ];
+  for (const [d, tema, ref] of temas) {
+    await q(`insert into gc_materiais (semana, tema, referencia, link, criado_por)
+      values (date_trunc('week', current_date)::date + $1::int, $2, $3, 'https://drive.google.com/', $4)`, [d, tema, ref, ids['Helena Prado']]);
+  }
+  // Relatórios das semanas anteriores (com presença variada); o da Edina e Josi fica pendente
+  const membrosDe = async (g: string) => (await q(`select pessoa_id from grupo_membros where grupo_id = $1 and status = 'ativo' and saiu_em is null order by pessoa_id`, [gc[g]])).rows.map((r) => r.pessoa_id as string);
+  for (const [g, lider] of [['Alex e Jadhe', 'Rafael Lima'], ['Glacilda e Shirley', 'Marta Willer'], ['João e Gisele', 'Gabriel Rech'], ['Edina e Josi', 'Eduarda Prudente']] as const) {
+    const ms = await membrosDe(g);
+    const dia = (await q(`select dia_semana from grupos where id = $1`, [gc[g]])).rows[0].dia_semana as number;
+    for (let s = 1; s <= 6; s++) {
+      const semana = `date_trunc('week', current_date)::date - ${7 * s}`;
+      if (g === 'Edina e Josi' && s === 1) continue; // relatório pendente (aparece no Início da Eduarda)
+      if (g === 'João e Gisele' && s === 2) {
+        await q(`insert into gc_relatorios (grupo_id, semana, houve_encontro, justificativa, enviado_por)
+          values ($1, ${semana}, false, 'Evento da igreja — Culto de jovens', $2)`, [gc[g], ids[lider]]);
+        continue;
+      }
+      const r = (await q(`insert into gc_relatorios (grupo_id, semana, houve_encontro, data_encontro, tema, testemunhos, cuidado, enviado_por)
+        values ($1, ${semana}, true, ${semana} + (($2::int + 6) % 7), (select tema from gc_materiais where semana = ${semana}), $3, $4, $5) returning id`,
+        [gc[g], dia, s === 1 ? 'Oramos pela cirurgia da mãe de uma participante. Deus é fiel!' : null,
+         s === 1 && g === 'Alex e Jadhe' ? 'Diego e Bruna passando por um momento difícil; vale uma visita do supervisor.' : null, ids[lider]])).rows[0].id;
+      const faltam = (s + ms.length) % 3;
+      for (const [i, m] of ms.entries()) if (i >= faltam) await q(`insert into gc_presencas (relatorio_id, pessoa_id) values ($1, $2)`, [r, m]);
+      if (g === 'Alex e Jadhe' && s === 1) {
+        await q(`insert into raizes_visitantes (nome, celular, origem, grupo_id, relatorio_id, registrado_por, primeira_vez, criado_em)
+          values ('Simone Vieira', '(49) 98877-1234', 'gc', $1, $2, $3, true, now() - interval '4 days')`, [gc[g], r, ids[lider]]);
+      }
+    }
+  }
+  // Visitantes do cartão (QR)
+  const cartoes: [string, string, string, boolean, boolean, string | null, string, string | null][] = [
+    ['Roberta Antunes', '(49) 99123-4567', 'Bom Jesus', true, true, 'Pela saúde do meu pai.', '1 hour', null],
+    ['Felipe Martins', '(49) 99234-5678', 'Centro', true, false, null, '3 days', null],
+    ['Ana Clara Souza', '(49) 99345-6789', 'Paraíso', false, true, null, '6 days', 'contato'],
+    ['Jorge e Lúcia Prates', '(49) 99456-7890', 'DER', true, true, 'Pelo nosso casamento.', '20 days', 'visitou_gc'],
+  ];
+  for (const [nome, cel, b, primeira, querGC, pedido, ha, etapa] of cartoes) {
+    await q(`insert into raizes_visitantes (nome, celular, bairro_id, como_conheceu, primeira_vez, quer_gc, pedido_oracao, origem,
+      consentiu_em, termos_versao, criado_em, etapa, contato_em, contato_por)
+      values ($1, $2, $3, 'Amigo ou família', $4, $5, $6, 'cartao', now(), '2026-12-07', now() - $7::interval,
+              coalesce($8, 'novo'), case when $8 is not null then now() - interval '1 day' end, case when $8 is not null then $9::uuid end)`,
+      [nome, cel, await bairro(b), primeira, querGC, pedido, ha, etapa, ids['Renata Berger']]);
+  }
+
   // Família Lima: casal + 2 filhos + avó autorizada
   const f = (await q(`insert into familias (nome, criado_por) values ('Família Lima', $1) returning id`, [ids['Rafael Lima']])).rows[0].id;
   await q(`insert into familia_membros (familia_id, pessoa_id, papel) values ($1, $2, 'responsavel'), ($1, $3, 'responsavel')`,

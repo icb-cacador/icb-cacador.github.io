@@ -651,7 +651,7 @@ legend { padding: 0; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.9rem;
 .grupo-quando svg { color: var(--destaque); flex-shrink: 0; margin-top: 0.15rem; }
 .selo { vertical-align: middle; }
 
-.pessoa-linha { display: flex !important; flex-direction: row !important; align-items: center; gap: 0.75rem; min-width: 0; flex: 1; }
+.pessoa-linha { display: flex !important; flex-direction: row !important; align-items: center; gap: 0.75rem; min-width: 0; flex: 1 1 12rem; }
 .pessoa-linha > span { display: flex; flex-direction: column; min-width: 0; }
 .pessoa-linha small { overflow: hidden; text-overflow: ellipsis; }
 .lista-simples li > .linha-botoes { flex-direction: row; align-items: center; gap: 0.5rem; }
@@ -690,3 +690,95 @@ details.cartao.form-detalhe > summary { margin: -0.25rem 0; }
 .pessoa-item-quebra .pessoa-info .selo { align-self: flex-start; margin-top: 0.25rem; white-space: normal; }
 .pessoa-item-quebra select { flex-basis: 100%; }
 @media (min-width: 40rem) { .pessoa-item-quebra { flex-wrap: nowrap; } .pessoa-item-quebra select { flex-basis: auto; max-width: 15rem; } }
+
+/* ---------------------------------------------------------------------
+   Fase 1A — Relatório semanal, cartão do visitante e Raízes
+   --------------------------------------------------------------------- */
+.relatorio-topo { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.relatorio-topo h2 { margin: 0; }
+.relatorio-topo .rotulo { margin: 0; }
+.relatorio-topo select { min-height: 2.75rem; max-width: 100%; }
+.relatorio { display: flex; flex-direction: column; gap: 0.25rem; }
+.relatorio .botao-primario { margin-top: 0.5rem; }
+.relatorio-bloco[hidden] { display: none; }
+.pilula-grande { min-height: 3rem; padding: 0 1.4rem; font-size: 1rem; }
+.relatorio legend .pequeno { font-weight: 400; margin-left: 0.35rem; }
+
+.chips-presenca { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip-presenca { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.9rem; padding: 0.25rem 0.9rem 0.25rem 0.3rem;
+  border-radius: 999px; border: 1px solid var(--borda); background: var(--superficie); color: inherit; font: 500 0.95rem var(--fonte-texto); cursor: pointer; }
+.chip-presenca .avatar { width: 2.1rem !important; height: 2.1rem !important; font-size: 0.75rem; }
+.chip-presenca[aria-pressed='true'] { background: var(--destaque); border-color: var(--destaque); color: #fff; }
+[data-tema='escuro'] .chip-presenca[aria-pressed='true'] { color: #121a1a; }
+.chip-presenca[aria-pressed='true']::after { content: '✓'; font-weight: 700; }
+.chip-presenca:focus-visible { outline: 3px solid var(--destaque); outline-offset: 2px; }
+
+.visitantes-lista { display: flex; flex-direction: column; gap: 0.5rem; }
+.visitante-linha { display: grid; grid-template-columns: 1fr 2.75rem; gap: 0.4rem; align-items: center; }
+.visitante-linha input[type='tel'] { grid-column: 1; }
+.visitante-linha button { grid-row: 1 / span 2; grid-column: 2; font-size: 1.3rem; border: 0; cursor: pointer; }
+@media (min-width: 40rem) { .visitante-linha { grid-template-columns: 1.3fr 1fr 2.75rem; } .visitante-linha input[type='tel'] { grid-column: 2; } .visitante-linha button { grid-row: 1; grid-column: 3; } }
+
+.campo-privado > span:first-child { display: inline-flex; align-items: center; gap: 0.3rem; }
+.campo-privado svg { color: var(--destaque); vertical-align: -2px; }
+.cartao-material { display: flex; flex-direction: column; gap: 0.15rem; border-left: 4px solid var(--destaque); }
+.cartao-material .rotulo { margin: 0; }
+.cartao-material strong { font-family: var(--fonte-titulo); font-size: 1.2rem; font-weight: 600; }
+.cartao-material a { font-weight: 600; margin-top: 0.25rem; align-self: flex-start; }
+.atalho-destaque { border-color: #e9b949; background: #fff8e6; }
+[data-tema='escuro'] .atalho-destaque { background: #3d3216; }
+
+.barras-presenca { display: flex; align-items: flex-end; gap: 4px; height: 90px; padding: 0.75rem; background: var(--superficie);
+  border: 1px solid var(--borda); border-radius: 14px; }
+.barras-presenca span { flex: 1; background: var(--destaque); border-radius: 4px 4px 0 0; min-height: 4px; }
+.barras-presenca span.sem { background: var(--salvia-forte); }
+.relatorio-item details { width: 100%; }
+.relatorio-item summary { display: flex; flex-direction: column; cursor: pointer; list-style: none; }
+.relatorio-item summary::-webkit-details-marker { display: none; }
+.relatorio-item summary .rotulo { margin: 0; }
+.relatorio-item details p { margin: 0.5rem 0 0; }
+.numeros:has(> div:nth-child(4)) { grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 40rem) { .numeros:has(> div:nth-child(4)) { grid-template-columns: repeat(4, 1fr); } }
+.grupo-item-link .selo { align-self: flex-start; margin-top: 0.3rem; }
+
+/* Cartão do visitante */
+.visitante-topo { text-align: center; padding: 0.5rem 0 0.25rem; }
+.visitante-topo h1 { font-size: 2rem; margin: 0.25rem 0; }
+.visitante-topo p:last-child { color: var(--texto-suave); }
+.visitante-form { display: flex; flex-direction: column; gap: 0.25rem; max-width: 36rem; width: 100%; margin: 0 auto; }
+.visitante-form .botao-primario { margin-top: 0.75rem; }
+.campo-robo { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.visitante-obrigado { text-align: center; max-width: 30rem; margin: 2rem auto; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+.visitante-obrigado h1 { font-size: 2rem; margin: 0.5rem 0 0; }
+
+/* QR do cartão */
+.cartao-qr { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; max-width: 26rem; margin: 0 auto; width: 100%; }
+.cartao-qr h2 { font-size: 1.8rem; margin: 0.5rem 0 0; }
+.cartao-qr svg { width: min(300px, 80vw); height: auto; margin: 0.5rem 0; }
+.cartao-qr-logo { width: 9rem; height: auto; }
+[data-tema='escuro'] .cartao-qr-logo { filter: invert(1); }
+.cartao-qr-link { word-break: break-all; }
+@media print {
+  .topo, .abas, .nao-imprimir, .pular, .aviso, .faixa-atualizar { display: none !important; }
+  .com-abas .conteudo, .conteudo { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  body { background: #fff !important; }
+  .cartao-qr { border: 0; box-shadow: none; margin-top: 3cm; max-width: none; }
+  .cartao-qr svg { width: 9cm; }
+  .cartao-qr-logo { filter: none !important; }
+}
+
+/* Raízes */
+.visitante-item { flex-direction: column; align-items: stretch; gap: 0.35rem; }
+.visitante-cabeca { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.visitante-cabeca > div { display: flex; flex-direction: column; }
+.visitante-cabeca strong { font-family: var(--fonte-titulo); font-size: 1.15rem; font-weight: 600; }
+.visitante-item p { margin: 0; }
+.visitante-item .campo { margin: 0.25rem 0 0; }
+.visitante-item textarea { width: 100%; }
+.visitante-atrasado { border-color: #e9b949; }
+.selos { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.selos:empty { display: none; }
+.pedido-oracao { background: var(--destaque-suave); border-radius: 10px; padding: 0.5rem 0.75rem; font-style: italic; }
+.lista-grupos.lista-relatorios { display: flex; }
+.relatorio-item { align-items: flex-start; }
+.barras-presenca span { max-width: 3rem; }

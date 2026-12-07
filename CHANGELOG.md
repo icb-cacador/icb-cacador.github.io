@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.5.0] — não publicado — Fase 1A, Etapa 3: Relatório do GC e cartão do visitante
+
+- Relatório semanal do Grupo da Casa em menos de 1 minuto: teve encontro? (sim/não com motivo), data, presença com toques, visitantes, tema (já vem do material da semana), testemunhos e pedidos de oração, e observações de cuidado privadas (só liderança, supervisão e pastores). Dá para corrigir depois.
+- Sem internet: o relatório fica guardado no celular e é enviado sozinho quando a conexão volta.
+- Histórico de relatórios do GC com gráfico de presença; "Minha rede" mostra a situação do relatório de cada GC; aviso no Início para o líder quando o relatório está pendente.
+- Material da semana (pastores): tema, texto bíblico e link do estudo; aparece para os participantes na página do GC.
+- Cartão do visitante sem login (para o QR Code no culto) e página do QR Code para imprimir ou mostrar no telão.
+- Raízes · visitantes: lista dos visitantes do cartão e dos GCs, com WhatsApp, etapa, anotações e alerta de "sem contato há mais de 48 h".
+- Política de privacidade: inclui o cartão do visitante e a consulta de CEP (ViaCEP). 19 testes novos (142 no total).
+
 ## [0.4.0] — 2026-12-07 — Fase 1A, Etapa 2: Grupos da Casa e Ministérios
 
 - Aba "Meu GC": quem participa vê o seu Grupo da Casa (dia, horário, endereço, liderança e participantes com WhatsApp); quem ainda não participa encontra um GC (filtro por perfil) e pede para entrar.
