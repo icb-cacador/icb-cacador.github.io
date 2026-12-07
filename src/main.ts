@@ -13,12 +13,16 @@ import app from './config/app.json';
 import { avisar, h, icone, publico, trocar } from './nucleos/base/dom';
 import { aplicarPreferencias } from './nucleos/base/preferencias';
 import { caminhoAtual, encontrarRota, type Rota } from './nucleos/base/roteador';
-import { aoMudarSessao, estado, iniciarSessao, nomePapel, pode } from './nucleos/base/sessao';
+import { aoMudarSessao, estado, iniciarSessao, nomePapel, pode, precisaBoasVindas } from './nucleos/base/sessao';
 import { avatar } from './nucleos/pessoas/telas';
 import { supabaseConfigurado } from './nucleos/base/supabase';
 import { telaAuditoria } from './nucleos/auditoria/telas';
 import { telaEditarCultura, telaNossaCultura } from './nucleos/cultura/telas';
-import { telaGerirPessoas, telaPerfil } from './nucleos/pessoas/telas';
+import { telaGerirPessoas } from './nucleos/pessoas/telas';
+import { telaPerfil, telaPerfilSecao } from './nucleos/pessoas/perfil';
+import { telaFamilia, telaFilho } from './nucleos/pessoas/familia';
+import { telaDiretorio, telaGestaoCadastro } from './nucleos/pessoas/diretorio';
+import { telaBoasVindas } from './nucleos/pessoas/boas-vindas';
 import {
   telaConfiguracoes, telaEmBreve, telaInicio, telaInstalar, telaLogin, telaMais,
 } from './telas/gerais';
@@ -40,6 +44,13 @@ const rotas: Rota[] = [
   { caminho: '/cultura/editar', titulo: 'Editar Nossa Cultura', aba: 'mais', voltar: '/cultura',
     permissao: ['cultura', 'editar'], render: telaEditarCultura },
   { caminho: '/perfil', titulo: 'Meu perfil', aba: 'mais', voltar: '/mais', render: telaPerfil },
+  { caminho: '/perfil/familia', titulo: 'Minha família', aba: 'mais', voltar: '/perfil', render: telaFamilia },
+  { caminho: '/perfil/filho/:id', titulo: 'Filho(a)', aba: 'mais', voltar: '/perfil/familia', render: telaFilho },
+  { caminho: '/perfil/:secao', titulo: 'Meu perfil', aba: 'mais', voltar: '/perfil', render: telaPerfilSecao },
+  { caminho: '/boas-vindas', titulo: 'Boas-vindas', aba: 'inicio', render: telaBoasVindas },
+  { caminho: '/pessoas', titulo: 'Pessoas da igreja', aba: 'mais', voltar: '/mais', render: telaDiretorio },
+  { caminho: '/gestao/cadastro', titulo: 'Cadastro e privacidade', aba: 'mais', voltar: '/mais',
+    permissao: ['configuracoes', 'editar'], render: telaGestaoCadastro },
   { caminho: '/configuracoes', titulo: 'Configurações', aba: 'mais', voltar: '/mais', publica: true, render: telaConfiguracoes },
   { caminho: '/instalar', titulo: 'Instalar o app', aba: 'mais', voltar: '/mais', publica: true, render: telaInstalar },
   { caminho: '/gestao/pessoas', titulo: 'Pessoas e papéis', aba: 'mais', voltar: '/mais',
@@ -61,6 +72,11 @@ function telaCrescer(alvo: HTMLElement) {
     ),
   );
 }
+
+const TITULOS_SECAO: Record<string, string> = {
+  dados: 'Dados pessoais', espiritual: 'Vida espiritual', talentos: 'Talentos e trabalho',
+  saude: 'Saúde e alimentação', privacidade: 'Privacidade', 'meus-dados': 'Meus dados',
+};
 
 const ABAS: { id: NonNullable<Rota['aba']>; rotulo: string; href: string }[] = [
   { id: 'inicio', rotulo: 'Início', href: '#/' },
@@ -94,6 +110,16 @@ async function desenhar() {
     return;
   }
 
+  // Primeiro acesso (ou termos novos): o assistente vem antes de tudo
+  if (logado && precisaBoasVindas() && !rota.publica && rota.caminho !== '/boas-vindas') {
+    location.hash = '#/boas-vindas';
+    return;
+  }
+  if (logado && rota.caminho === '/boas-vindas' && !precisaBoasVindas()) {
+    location.hash = '#/';
+    return;
+  }
+
   // Rota protegida por permissão
   if (rota.permissao && !pode(...rota.permissao)) {
     location.hash = '#/';
@@ -107,7 +133,7 @@ async function desenhar() {
     voltar
       ? h('a', { class: 'topo-voltar', href: '#' + voltar, 'aria-label': 'Voltar' }, icone('voltar', 26))
       : h('img', { class: 'topo-logo', src: publico('simbolo.png'), alt: '', width: 32, height: 32 }),
-    h('h1', { class: 'topo-titulo' }, rota.aba === 'inicio' && !rota.voltar ? app.nome : rota.titulo),
+    h('h1', { class: 'topo-titulo' }, rota.aba === 'inicio' && !rota.voltar ? app.nome : (TITULOS_SECAO[params.secao] ?? rota.titulo)),
     !logado && h('a', { class: 'topo-entrar', href: '#/' }, 'Entrar'),
   );
 
@@ -116,17 +142,19 @@ async function desenhar() {
     h('a', { class: classe, href, 'aria-current': atual ? 'page' : undefined }, icone(nomeIcone, 24), h('span', null, rotulo));
   const gestao = [
     pode('pessoas', 'ver_todas') && linkNav('#/gestao/pessoas', 'pessoas', 'Pessoas e papéis', caminho === '/gestao/pessoas', 'aba so-lateral'),
+    pode('configuracoes', 'editar') && linkNav('#/gestao/cadastro', 'ficha', 'Cadastro e privacidade', caminho === '/gestao/cadastro', 'aba so-lateral'),
     pode('cultura', 'editar') && linkNav('#/cultura/editar', 'lapis', 'Editar Nossa Cultura', caminho === '/cultura/editar', 'aba so-lateral'),
     pode('auditoria', 'ver') && linkNav('#/gestao/auditoria', 'escudo', 'Auditoria', caminho === '/gestao/auditoria', 'aba so-lateral'),
   ].filter(Boolean) as HTMLElement[];
   const eu = estado.pessoa;
-  const nav = logado && eu &&
+  const nav = logado && eu && rota.caminho !== '/boas-vindas' &&
     h('nav', { class: 'abas', 'aria-label': 'Navegação principal' },
       h('a', { class: 'lateral-marca so-lateral', href: '#/' },
         h('img', { src: publico('simbolo.png'), alt: '', width: 40, height: 40 }),
         h('span', null, app.nome),
       ),
-      ABAS.map((a) => linkNav(a.href, a.id, a.rotulo, rota.aba === a.id)),
+      ABAS.map((a) => linkNav(a.href, a.id, a.rotulo, rota.aba === a.id && !caminho.startsWith('/pessoas'))),
+      linkNav('#/pessoas', 'pessoas', 'Pessoas da igreja', caminho === '/pessoas', 'aba so-lateral'),
       gestao.length > 0 && h('p', { class: 'lateral-titulo so-lateral' }, 'Gestão'),
       gestao,
       h('a', { class: 'lateral-perfil so-lateral', href: '#/perfil' },

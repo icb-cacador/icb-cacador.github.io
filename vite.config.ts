@@ -7,10 +7,12 @@ import pacote from './package.json' with { type: 'json' };
 // O workflow de deploy define BASE_PATH=/<repositorio>/. Com domínio próprio, use "/".
 const base = process.env.BASE_PATH || '/';
 
-export default defineConfig({
+export default defineConfig(async ({ mode }) => ({
   base,
   define: { __VERSAO__: JSON.stringify(pacote.version) },
   plugins: [
+    // `npm run demo`: API de demonstração local com dados fictícios (nunca no build)
+    mode === 'demo' && (await import('./demo/servidor.ts')).servidorDemo(import.meta.dirname),
     VitePWA({
       registerType: 'prompt',
       includeAssets: ['favicon.png', 'favicon-32.png', 'logo.png', 'logo-branco.png', 'simbolo.png', 'simbolo-branco.png', 'icons/apple-touch-icon.png'],
@@ -63,4 +65,4 @@ export default defineConfig({
     environment: 'node',
     testTimeout: 30_000,
   },
-});
+}));

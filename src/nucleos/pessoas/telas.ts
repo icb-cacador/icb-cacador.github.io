@@ -1,8 +1,9 @@
-// Núcleo Pessoas (Fase 0): meu perfil básico e a gestão de papéis (ADM).
-// O cadastro completo (família, contatos, saúde, privacidade) chega na Fase 1A.
+// Núcleo Pessoas: avatar e a gestão de papéis (ADM).
+// O perfil completo está em perfil.ts; família em familia.ts; diretório em diretorio.ts.
 import { avisar, h, mensagemDeErro, trocar } from '../base/dom';
 import { supabase } from '../base/supabase';
-import { estado, nomePapel, PAPEIS, pode, recarregarPessoa, type Papel, type Pessoa } from '../base/sessao';
+import { estado, nomePapel, PAPEIS, pode, type Papel, type Pessoa } from '../base/sessao';
+import { cartaoPedidosExclusao } from './diretorio';
 
 export function avatar(p: Pick<Pessoa, 'nome' | 'foto_url'>, tamanho = 48) {
   const iniciais = (p.nome || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
@@ -15,45 +16,6 @@ export function avatar(p: Pick<Pessoa, 'nome' | 'foto_url'>, tamanho = 48) {
   return h('span', { class: 'avatar avatar-iniciais', style: `width:${tamanho}px;height:${tamanho}px`, 'aria-hidden': 'true' }, iniciais);
 }
 
-export function telaPerfil(alvo: HTMLElement) {
-  const eu = estado.pessoa;
-  if (!eu) return;
-  const status = h('span', { class: 'status-salvo', 'aria-live': 'polite' });
-  const nome = h('input', {
-    type: 'text', value: eu.nome, autocomplete: 'name', required: true,
-    onchange: async (ev: Event) => {
-      const v = (ev.target as HTMLInputElement).value.trim();
-      if (!v) return avisar('Informe seu nome.', 'erro');
-      status.textContent = 'Salvando…';
-      const { error } = await supabase.from('pessoas').update({ nome: v }).eq('id', eu.id);
-      if (error) {
-        status.textContent = '';
-        return avisar(mensagemDeErro(error), 'erro');
-      }
-      status.textContent = 'Salvo ✓';
-      await recarregarPessoa();
-    },
-  });
-  trocar(alvo, 
-    h('section', { class: 'cartao perfil-topo' },
-      avatar(eu, 72),
-      h('div', null,
-        h('h2', null, eu.nome || 'Sem nome'),
-        h('p', { class: 'pequeno' }, eu.email ?? ''),
-        h('span', { class: `selo selo-${eu.papel}` }, nomePapel(eu.papel)),
-      ),
-    ),
-    h('section', { class: 'cartao' },
-      h('label', { class: 'campo' }, 'Como você gosta de ser chamado(a)', nome),
-      h('div', { class: 'linha' }, h('span', { class: 'pequeno' }, 'Salvamos automaticamente.'), status),
-    ),
-    h('section', { class: 'cartao em-breve-cartao' },
-      h('h3', null, 'Em breve no seu perfil'),
-      h('p', null, 'Família, contatos, data de nascimento, talentos, privacidade e consentimentos (LGPD) chegam na próxima etapa do app.'),
-    ),
-  );
-}
-
 // ---------------------------------------------------------------------
 // Gestão de pessoas e papéis (ADM)
 // ---------------------------------------------------------------------
@@ -63,6 +25,7 @@ export async function telaGerirPessoas(alvo: HTMLElement) {
     .from('pessoas')
     .select('id, nome, email, foto_url, papel')
     .eq('ativo', true)
+    .eq('crianca', false)
     .order('nome');
   if (error) {
     trocar(alvo, h('p', { class: 'erro' }, mensagemDeErro(error)));
@@ -92,6 +55,7 @@ export async function telaGerirPessoas(alvo: HTMLElement) {
   filtroPapel.addEventListener('change', atualizar);
 
   trocar(alvo, 
+    await cartaoPedidosExclusao(),
     h('div', { class: 'filtros' }, busca, filtroPapel),
     contagem,
     lista,

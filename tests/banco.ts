@@ -21,10 +21,9 @@ const AUTH_SIMULADO = `
   grant execute on function auth.uid() to anon, authenticated;
 `;
 
-export async function criarBanco() {
+export async function criarBanco(pasta = join(import.meta.dirname, '..', 'supabase', 'migrations')) {
   const db = new PGlite();
   await db.exec(AUTH_SIMULADO);
-  const pasta = join(import.meta.dirname, '..', 'supabase', 'migrations');
   for (const arq of readdirSync(pasta).filter((f) => f.endsWith('.sql')).sort()) {
     await db.exec(readFileSync(join(pasta, arq), 'utf8'));
   }

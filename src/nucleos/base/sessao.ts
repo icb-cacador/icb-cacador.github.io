@@ -23,6 +23,32 @@ export interface Pessoa {
   papel: Papel;
 }
 
+/** Cadastro completo da pessoa logada (Fase 1A). */
+export interface PessoaCompleta extends Pessoa {
+  celular: string | null;
+  nascimento: string | null;
+  sexo: 'masculino' | 'feminino' | null;
+  estado_civil: string | null;
+  cep: string | null;
+  endereco: string | null;
+  numero: string | null;
+  complemento: string | null;
+  bairro_id: string | null;
+  cidade: string | null;
+  uf: string | null;
+  como_conheceu: string | null;
+  conversao_data: string | null;
+  batizado: boolean | null;
+  batismo_data: string | null;
+  profissao: string | null;
+  talentos: string[];
+  privacidade: { telefone?: boolean; aniversario?: boolean; bairro?: boolean };
+  crianca: boolean;
+  cadastro_concluido_em: string | null;
+  termos_versao: string | null;
+  exclusao_solicitada_em: string | null;
+}
+
 interface Permissao {
   recurso: string;
   acao: string;
@@ -32,12 +58,14 @@ interface Permissao {
 
 interface Estado {
   sessao: Session | null;
-  pessoa: Pessoa | null;
+  pessoa: PessoaCompleta | null;
+  /** Configurações gerais (chave → valor), lidas do banco. */
+  config: Record<string, any>;
   permissoes: Permissao[];
   minhasFuncoes: string[];
 }
 
-export const estado: Estado = { sessao: null, pessoa: null, permissoes: [], minhasFuncoes: [] };
+export const estado: Estado = { sessao: null, pessoa: null, config: {}, permissoes: [], minhasFuncoes: [] };
 
 const ouvintes = new Set<() => void>();
 export const aoMudarSessao = (fn: () => void) => ouvintes.add(fn);
@@ -56,6 +84,7 @@ async function carregarPessoa() {
   const uid = estado.sessao?.user.id;
   if (!uid) {
     estado.pessoa = null;
+    estado.config = {};
     estado.permissoes = [];
     estado.minhasFuncoes = [];
     return;
@@ -64,22 +93,24 @@ async function carregarPessoa() {
   for (let tentativa = 0; tentativa < 4; tentativa++) {
     const { data } = await supabase
       .from('pessoas')
-      .select('id, nome, email, foto_url, papel')
+      .select('*')
       .eq('auth_user_id', uid)
       .maybeSingle();
     if (data) {
-      estado.pessoa = data as Pessoa;
+      estado.pessoa = data as PessoaCompleta;
       break;
     }
     await new Promise((r) => setTimeout(r, 600));
   }
   const hoje = new Date().toISOString().slice(0, 10);
-  const [perm, func] = await Promise.all([
+  const [perm, func, conf] = await Promise.all([
     supabase.from('permissoes').select('recurso, acao, papeis, funcoes_permitidas'),
     estado.pessoa
       ? supabase.from('funcoes').select('funcao, inicio, fim').eq('pessoa_id', estado.pessoa.id)
       : Promise.resolve({ data: [] as { funcao: string; inicio: string; fim: string | null }[] }),
+    supabase.from('configuracoes').select('chave, valor'),
   ]);
+  estado.config = Object.fromEntries(((conf.data ?? []) as { chave: string; valor: unknown }[]).map((c) => [c.chave, c.valor]));
   estado.permissoes = (perm.data as Permissao[]) ?? [];
   estado.minhasFuncoes = ((func.data ?? []) as { funcao: string; inicio: string; fim: string | null }[])
     .filter((f) => f.inicio <= hoje && (!f.fim || f.fim >= hoje))
@@ -134,4 +165,12 @@ function limparUrlDeRetorno() {
     url.searchParams.delete('error_description');
     history.replaceState(null, '', url.pathname + url.search + url.hash);
   }
+}
+
+/** O cadastro de primeiro acesso (ou o aceite de uma nova versão dos termos) está pendente? */
+export function precisaBoasVindas(): boolean {
+  const p = estado.pessoa;
+  if (!p) return false;
+  const versao = estado.config.versao_termos as string | undefined;
+  return !p.cadastro_concluido_em || Boolean(versao && p.termos_versao !== versao);
 }

@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.3.0] — não publicado — Fase 1A, Etapa 1: Pessoas
+
+- Primeiro acesso em 3 passos: aceite dos termos (e, opcional, uso de imagem e e-mail), dados básicos e Grupo da Casa. Se os termos mudarem, todos aceitam de novo.
+- Meu perfil com barra "X% completo" e seções: dados pessoais (CEP preenche a rua), vida espiritual, talentos e trabalho (com negócio), saúde e alimentação (com autorização separada), privacidade e Meus dados (baixar, histórico de consentimentos, pedir exclusão).
+- Minha família: convite ao cônjuge pelo e-mail, filhos sem login, uso de imagem e saúde dos filhos, e quem pode buscá-los.
+- Pessoas da igreja: lista com busca, filtro por GC e aniversariantes do mês; cada pessoa escolhe se mostra celular, aniversário e bairro.
+- Gestão: "Cadastro e privacidade" (quem vê o quê, bairros e opções de "como conheceu") e pedidos de exclusão (LGPD) em "Pessoas e papéis".
+- Banco: rede "Grupos da Casa" com os 5 GCs, lista de bairros, família, consentimentos, saúde (tabela separada, consulta registrada), negócios, pedidos de entrada em GC. 89 testes de regras de acesso.
+- `npm run demo`: modo de demonstração local com dados fictícios e as mesmas regras do banco, para preview antes de publicar.
+
 ## [0.2.0] — 2026-12-07 — Identidade visual "Água viva"
 
 - Novo visual: sálvia e petróleo, fontes Lora (títulos) e DM Sans (texto), fundo com degradê, círculos de luz e granulação leve; barra do topo clara; modo escuro em tons de petróleo.

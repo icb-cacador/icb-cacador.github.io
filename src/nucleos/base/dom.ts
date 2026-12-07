@@ -58,6 +58,12 @@ const ICONES: Record<string, string> = {
   seta: 'M9 5l7 7-7 7',
   livro: 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14',
   relogio: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2',
+  casa: 'M3 11l9-7 9 7M5 10v10h14V10M10 20v-5h4v5',
+  estrela: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
+  coracao: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
+  olho: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6',
+  conversa: 'M4 20l1.3-3.9A8 8 0 1 1 8 19.3zM9 10h.01M12 10h.01M15 10h.01',
+  ficha: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5',
 };
 
 export function icone(nome: keyof typeof ICONES | string, tamanho = 24): SVGSVGElement {

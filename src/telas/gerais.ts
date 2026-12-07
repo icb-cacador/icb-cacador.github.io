@@ -3,7 +3,8 @@ import app from '../config/app.json';
 import { avisar, h, icone, mensagemDeErro, publico, trocar } from '../nucleos/base/dom';
 import { ESCALAS, lerPreferencias, salvarPreferencias, type Tema } from '../nucleos/base/preferencias';
 import { entrarComGoogle, estado, nomePapel, pode, sair } from '../nucleos/base/sessao';
-import { supabaseConfigurado } from '../nucleos/base/supabase';
+import { modoDemo, supabase, supabaseConfigurado } from '../nucleos/base/supabase';
+import { itensDoPerfil, temGrupoDaCasa } from '../nucleos/pessoas/dados';
 import { desenharBotaoGoogle } from '../nucleos/base/google';
 import { carregarCultura, doTipo, indiceDaSemana } from '../nucleos/cultura/dados';
 import { avatar } from '../nucleos/pessoas/telas';
@@ -30,7 +31,10 @@ export function telaLogin(alvo: HTMLElement) {
   });
   // Botão oficial do Google quando possível; senão, o botão próprio (redirecionamento)
   const lugarBotao = h('div', { class: 'login-botao' }, botao);
-  if (supabaseConfigurado) {
+  if (modoDemo) {
+    lugarBotao.replaceChildren(h('div', { class: 'carregando' }, 'Carregando pessoas de exemplo…'));
+    void loginDemo(lugarBotao);
+  } else if (supabaseConfigurado) {
     const oficial = h('div', { class: 'login-botao-google' });
     lugarBotao.replaceChildren(oficial);
     void desenharBotaoGoogle(oficial, (e) => avisar(mensagemDeErro(e), 'erro')).then((ok) => {
@@ -71,6 +75,45 @@ export function telaLogin(alvo: HTMLElement) {
   );
 }
 
+// Modo de demonstração: escolher com quem entrar (dados fictícios)
+async function loginDemo(lugar: HTMLElement) {
+  const r = await fetch(location.origin + '/demo/pessoas-demo');
+  const pessoas = (await r.json()) as { auth_id: string; email: string; nome: string; papel: string; funcoes: string | null }[];
+  const entrar = (authId: string, email: string, nome: string) => {
+    const b64 = (o: unknown) => btoa(JSON.stringify(o)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+    const exp = Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 30;
+    const token = `${b64({ alg: 'none', typ: 'JWT' })}.${b64({ sub: authId, email, role: 'authenticated', exp })}.demo`;
+    const sessao = {
+      access_token: token, token_type: 'bearer', expires_in: 60 * 60 * 24 * 30, expires_at: exp, refresh_token: 'demo',
+      user: { id: authId, email, aud: 'authenticated', role: 'authenticated', app_metadata: { provider: 'google' },
+        user_metadata: { full_name: nome }, created_at: new Date().toISOString() },
+    };
+    localStorage.setItem((supabase.auth as unknown as { storageKey: string }).storageKey, JSON.stringify(sessao));
+    location.hash = '#/';
+    location.reload();
+  };
+  const ordem: Record<string, number> = { adm: 0, pastor: 1, lider: 2, membro: 3, visitante: 4 };
+  pessoas.sort((a, b) => (ordem[a.papel] - ordem[b.papel]) || a.nome.localeCompare(b.nome));
+  const seletor = h('select', { 'aria-label': 'Entrar como' },
+    pessoas.map((p) => h('option', { value: p.auth_id }, `${p.nome} — ${nomePapel(p.papel as never)}${p.funcoes ? ` (${p.funcoes})` : ''}`)));
+  lugar.replaceChildren(
+    h('div', { class: 'demo-login' },
+      h('p', { class: 'rotulo' }, 'Modo de demonstração · dados fictícios'),
+      seletor,
+      h('button', { class: 'botao botao-primario botao-bloco', type: 'button', onclick: () => {
+        const p = pessoas.find((x) => x.auth_id === seletor.value)!;
+        entrar(p.auth_id, p.email, p.nome);
+      } }, 'Entrar'),
+      h('button', { class: 'botao botao-secundario botao-bloco', type: 'button', onclick: async () => {
+        const nome = prompt('Nome da pessoa nova (vê o cadastro de primeiro acesso)', 'Pessoa Nova');
+        if (!nome) return;
+        const n = await (await fetch(location.origin + '/demo/nova-pessoa', { method: 'POST', body: JSON.stringify({ nome }) })).json();
+        entrar(n.auth_id, n.email, n.nome);
+      } }, 'Entrar como uma pessoa nova'),
+    ),
+  );
+}
+
 function logoGoogle() {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
@@ -106,6 +149,7 @@ export async function telaInicio(alvo: HTMLElement) {
   const hoje = agora.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
   const cartaoValor = h('section', { class: 'cartao cartao-vidro cartao-valor' }, h('p', { class: 'rotulo' }, 'Valor da semana'), h('p', null, '…'));
   const frase = h('p', { class: 'frase-linha' });
+  const avisos = h('div', { class: 'avisos-inicio' });
 
   trocar(alvo,
     h('section', { class: 'saudacao' },
@@ -113,16 +157,13 @@ export async function telaInicio(alvo: HTMLElement) {
       h('h1', null, `${saudacao}, `, h('em', null, primeiroNome || 'bem-vindo(a)')),
       h('p', null, app.slogan + '.'),
     ),
+    avisos,
     cartaoValor,
     h('section', { class: 'cartao cartao-vidro cartao-culto' },
       h('p', { class: 'rotulo' }, 'Próximo culto'),
       h('p', { class: 'culto-dia' }, 'Domingo'),
       h('p', { class: 'culto-hora' }, icone('relogio', 18), '09:30h'),
       h('a', { href: '#/agenda' }, 'Ver agenda →'),
-    ),
-    eu.papel === 'visitante' && h('section', { class: 'cartao cartao-borda boas-vindas' },
-      h('h2', null, 'Que bom ter você aqui!'),
-      h('p', null, 'Você está começando o seu caminho com a gente. Em breve, por aqui, você vai completar seu cadastro, encontrar um Grupo da Casa e acompanhar o seu Trilho de crescimento.'),
     ),
     h('div', { class: 'acesso-titulo' }, h('h2', null, 'Acesso rápido'), frase),
     h('nav', { class: 'acesso-rapido', 'aria-label': 'Acesso rápido' },
@@ -132,6 +173,8 @@ export async function telaInicio(alvo: HTMLElement) {
       atalho('#/cultura', 'cultura', 'Nossa Cultura', 'Visão, missão e valores Alicerce Forte'),
     ),
   );
+
+  void desenharAvisos(avisos);
 
   try {
     const cultura = await carregarCultura();
@@ -152,6 +195,33 @@ export async function telaInicio(alvo: HTMLElement) {
     cartaoValor.remove();
     frase.remove();
   }
+}
+
+/** Avisos pessoais do Início: convite de família e perfil incompleto. */
+async function desenharAvisos(lugar: HTMLElement) {
+  const eu = estado.pessoa!;
+  const [familia, temGC] = await Promise.all([
+    supabase.rpc('minha_familia').then((r) => r.data as { convites: { familia: string; convidado_por: string | null }[] } | null),
+    temGrupoDaCasa(),
+  ]);
+  const itens = itensDoPerfil(eu, temGC);
+  const pct = Math.round((itens.filter((i) => i.ok).length / itens.length) * 100);
+  trocar(lugar,
+    ...(familia?.convites ?? []).map((c) => h('a', { class: 'cartao cartao-borda cartao-link', href: '#/perfil/familia' },
+      icone('casa', 26),
+      h('div', null, h('strong', null, 'Convite de família'), h('p', { class: 'pequeno' }, `${c.convidado_por ?? 'Alguém'} convidou você para a ${c.familia}.`)),
+      icone('seta', 20))),
+    pct < 100 && h('a', { class: 'cartao cartao-vidro cartao-link cartao-perfil-inicio', href: '#/perfil' },
+      h('div', null,
+        h('p', { class: 'rotulo' }, 'Seu cadastro'),
+        h('strong', null, `Seu perfil está ${pct}% completo`),
+        h('div', { class: 'progresso', role: 'progressbar', 'aria-valuenow': String(pct), 'aria-valuemin': '0', 'aria-valuemax': '100' },
+          h('span', { style: `width:${pct}%` })),
+        h('p', { class: 'pequeno' }, 'Complete para a liderança conseguir cuidar melhor de você.'),
+      ),
+      icone('seta', 20)),
+  );
+  if (!lugar.childElementCount) lugar.remove();
 }
 
 /** Linha de atalho no estilo lista (ícone, título, descrição e seta). */
@@ -195,6 +265,7 @@ export function telaMais(alvo: HTMLElement) {
     pode('pessoas', 'alterar_papel') || pode('pessoas', 'ver_todas')
       ? itemMenu('#/gestao/pessoas', 'pessoas', 'Pessoas e papéis', 'Quem é Visitante, Membro, Líder, Pastor ou ADM')
       : null,
+    pode('configuracoes', 'editar') ? itemMenu('#/gestao/cadastro', 'ficha', 'Cadastro e privacidade', 'O que cada um vê, bairros, opções do cadastro') : null,
     pode('cultura', 'editar') ? itemMenu('#/cultura/editar', 'lapis', 'Editar Nossa Cultura', 'Visão, valores, frases e Trilho') : null,
     pode('auditoria', 'ver') ? itemMenu('#/gestao/auditoria', 'escudo', 'Auditoria', 'Quem alterou ou viu o quê') : null,
   ].filter(Boolean) as HTMLElement[];
@@ -206,6 +277,8 @@ export function telaMais(alvo: HTMLElement) {
       icone('seta', 20),
     ),
     h('nav', { class: 'menu', 'aria-label': 'Menu' },
+      itemMenu('#/pessoas', 'pessoas', 'Pessoas da igreja', 'Encontre os irmãos e os aniversariantes'),
+      itemMenu('#/perfil/familia', 'casa', 'Minha família', 'Cônjuge, filhos e quem pode buscá-los'),
       itemMenu('#/cultura', 'cultura', 'Nossa Cultura'),
       itemMenu('#/configuracoes', 'config', 'Configurações', 'Tema, tamanho da letra'),
       itemMenu('#/instalar', 'instalar', 'Instalar o app'),
