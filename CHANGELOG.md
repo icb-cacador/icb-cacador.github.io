@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.3.0] — não publicado — Fase 1A, Etapa 1: Pessoas
+## [0.3.0] — 2026-12-07 — Fase 1A, Etapa 1: Pessoas
 
 - Primeiro acesso em 3 passos: aceite dos termos (e, opcional, uso de imagem e e-mail), dados básicos e Grupo da Casa. Se os termos mudarem, todos aceitam de novo.
 - Meu perfil com barra "X% completo" e seções: dados pessoais (CEP preenche a rua), vida espiritual, talentos e trabalho (com negócio), saúde e alimentação (com autorização separada), privacidade e Meus dados (baixar, histórico de consentimentos, pedir exclusão).
