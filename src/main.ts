@@ -1,9 +1,11 @@
 // Ponto de entrada do app ICB Caçador.
 // Fontes só com acentos do português (subsets latin), para o app ficar leve
-import '@fontsource/oswald/latin-500.css';
-import '@fontsource/oswald/latin-600.css';
-import '@fontsource/inter/latin-400.css';
-import '@fontsource/inter/latin-600.css';
+import '@fontsource/lora/latin-500.css';
+import '@fontsource/lora/latin-600.css';
+import '@fontsource/lora/latin-500-italic.css';
+import '@fontsource/dm-sans/latin-400.css';
+import '@fontsource/dm-sans/latin-500.css';
+import '@fontsource/dm-sans/latin-600.css';
 import './estilos/app.css';
 
 import { registerSW } from 'virtual:pwa-register';
@@ -104,7 +106,7 @@ async function desenhar() {
   const cabecalho = h('header', { class: 'topo' },
     voltar
       ? h('a', { class: 'topo-voltar', href: '#' + voltar, 'aria-label': 'Voltar' }, icone('voltar', 26))
-      : h('img', { class: 'topo-logo', src: publico('simbolo-branco.png'), alt: '', width: 32, height: 32 }),
+      : h('img', { class: 'topo-logo', src: publico('simbolo.png'), alt: '', width: 32, height: 32 }),
     h('h1', { class: 'topo-titulo' }, rota.aba === 'inicio' && !rota.voltar ? app.nome : rota.titulo),
     !logado && h('a', { class: 'topo-entrar', href: '#/' }, 'Entrar'),
   );

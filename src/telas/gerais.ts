@@ -37,23 +37,34 @@ export function telaLogin(alvo: HTMLElement) {
       if (!ok) lugarBotao.replaceChildren(botao);
     });
   }
-  trocar(alvo, 
+  // Entrada: foto (bem transparente sobre o petróleo, com granulação) + painel de login.
+  // No computador, tela dividida; no celular, a foto em cima e o login como uma folha branca.
+  trocar(alvo,
     h('main', { class: 'login' },
-      h('div', { class: 'login-marca' },
-        h('img', { src: publico('logo-branco.png'), alt: app.nome, width: 150, height: 157 }),
-        h('p', { class: 'slogan' }, app.slogan),
+      h('section', { class: 'login-foto' },
+        h('img', { class: 'login-foto-img', src: publico('fotos/entrada.jpg'), alt: '', width: 1100, height: 1467 }),
+        h('div', { class: 'login-foto-texto' },
+          h('p', { class: 'login-igreja' }, 'Igreja Casa da Bênção · Caçador – SC'),
+          h('p', { class: 'login-slogan' }, 'Uma família para ', h('em', null, 'fazer parte')),
+        ),
       ),
-      h('div', { class: 'login-acoes' },
-        lugarBotao,
-        h('p', { class: 'pequeno' }, 'Use sua conta Google. Na primeira vez, você entra como Visitante.'),
-        h('a', { href: '#/cultura', class: 'link-claro' }, 'Conheça a nossa cultura'),
-        h('a', { href: '#/instalar', class: 'link-claro' }, 'Como instalar o app no celular'),
-        h('p', { class: 'pequeno login-legal' },
-          'Ao entrar, você concorda com os ',
-          h('a', { href: publico('termos.html'), class: 'link-claro' }, 'Termos de Uso'),
-          ' e a ',
-          h('a', { href: publico('privacidade.html'), class: 'link-claro' }, 'Política de Privacidade'),
-          '.',
+      h('section', { class: 'login-painel' },
+        h('div', { class: 'login-cartao' },
+          h('img', { class: 'login-simbolo', src: publico('simbolo.png'), alt: app.nome, width: 56, height: 56 }),
+          h('h1', null, 'Bem-vindo(a) à ', h('em', null, app.nome)),
+          h('p', { class: 'ajuda' }, 'Entre com a sua conta Google. Na primeira vez, você entra como Visitante.'),
+          lugarBotao,
+          h('nav', { class: 'login-links', 'aria-label': 'Sem entrar' },
+            h('a', { href: '#/cultura' }, 'Conheça a nossa cultura →'),
+            h('a', { href: '#/instalar' }, 'Como instalar o app no celular →'),
+          ),
+          h('p', { class: 'pequeno login-legal' },
+            'Ao entrar, você concorda com os ',
+            h('a', { href: publico('termos.html') }, 'Termos de Uso'),
+            ' e a ',
+            h('a', { href: publico('privacidade.html') }, 'Política de Privacidade'),
+            '.',
+          ),
         ),
       ),
     ),
@@ -89,30 +100,36 @@ export async function telaInicio(alvo: HTMLElement) {
   const eu = estado.pessoa!;
   alvo.classList.add('conteudo-painel');
   const primeiroNome = (eu.nome || '').split(' ')[0];
-  const hora = new Date().getHours();
+  const agora = new Date();
+  const hora = agora.getHours();
   const saudacao = hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
-  const cartaoValor = h('section', { class: 'cartao cartao-azul cartao-valor' }, h('p', { class: 'rotulo' }, 'Valor da semana'), h('p', null, '…'));
-  const cartaoFrase = h('section', { class: 'cartao' });
+  const hoje = agora.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const cartaoValor = h('section', { class: 'cartao cartao-vidro cartao-valor' }, h('p', { class: 'rotulo' }, 'Valor da semana'), h('p', null, '…'));
+  const frase = h('p', { class: 'frase-linha' });
 
-  trocar(alvo, 
+  trocar(alvo,
     h('section', { class: 'saudacao' },
-      h('h1', null, `${saudacao}, ${primeiroNome || 'bem-vindo(a)'}!`),
+      h('p', { class: 'saudacao-data' }, hoje),
+      h('h1', null, `${saudacao}, `, h('em', null, primeiroNome || 'bem-vindo(a)')),
       h('p', null, app.slogan + '.'),
     ),
     cartaoValor,
-    cartaoFrase,
-    eu.papel === 'visitante' && h('section', { class: 'cartao cartao-borda' },
+    h('section', { class: 'cartao cartao-vidro cartao-culto' },
+      h('p', { class: 'rotulo' }, 'Próximo culto'),
+      h('p', { class: 'culto-dia' }, 'Domingo'),
+      h('p', { class: 'culto-hora' }, icone('relogio', 18), '09:30h'),
+      h('a', { href: '#/agenda' }, 'Ver agenda →'),
+    ),
+    eu.papel === 'visitante' && h('section', { class: 'cartao cartao-borda boas-vindas' },
       h('h2', null, 'Que bom ter você aqui!'),
       h('p', null, 'Você está começando o seu caminho com a gente. Em breve, por aqui, você vai completar seu cadastro, encontrar um Grupo da Casa e acompanhar o seu Trilho de crescimento.'),
     ),
-    h('a', { class: 'cartao cartao-link', href: '#/cultura' },
-      icone('cultura', 28),
-      h('div', null, h('strong', null, 'Nossa Cultura'), h('p', { class: 'pequeno' }, 'Visão, missão, propósitos, valores e o Trilho.')),
-      icone('seta', 20),
-    ),
-    h('section', { class: 'cartao em-breve-cartao' },
-      h('h3', null, 'Chegando em breve'),
-      h('p', null, 'Devocional do dia, avisos, aniversariantes e o seu próximo compromisso vão aparecer aqui.'),
+    h('div', { class: 'acesso-titulo' }, h('h2', null, 'Acesso rápido'), frase),
+    h('nav', { class: 'acesso-rapido', 'aria-label': 'Acesso rápido' },
+      atalho('#/gc', 'gc', 'Meu Grupo da Casa', 'Participantes, encontros e materiais'),
+      atalho('#/agenda', 'agenda', 'Agenda', 'Cultos, eventos e as suas escalas'),
+      atalho('#/crescer', 'crescer', 'Crescer', 'Meu Trilho, cursos e devocional'),
+      atalho('#/cultura', 'cultura', 'Nossa Cultura', 'Visão, missão e valores Alicerce Forte'),
     ),
   );
 
@@ -123,19 +140,27 @@ export async function telaInicio(alvo: HTMLElement) {
     const v = valores[indiceDaSemana(valores.length)];
     const f = frases[indiceDaSemana(frases.length)];
     if (v) {
-      trocar(cartaoValor, 
-        h('p', { class: 'rotulo' }, 'Valor da semana · ALICERCE FORTE'),
+      trocar(cartaoValor,
+        h('p', { class: 'rotulo' }, 'Valor da semana · Alicerce Forte'),
         h('h2', { class: 'frase-grande' }, v.titulo),
         h('p', null, v.texto ?? ''),
       );
     } else cartaoValor.remove();
-    if (f) {
-      trocar(cartaoFrase, h('p', { class: 'rotulo' }, 'Frase da nossa cultura'), h('p', { class: 'frase' }, `“${f.titulo}”`));
-    } else cartaoFrase.remove();
+    if (f) frase.textContent = `“${f.titulo}”`;
+    else frase.remove();
   } catch {
     cartaoValor.remove();
-    cartaoFrase.remove();
+    frase.remove();
   }
+}
+
+/** Linha de atalho no estilo lista (ícone, título, descrição e seta). */
+function atalho(href: string, nomeIcone: string, titulo: string, descricao: string) {
+  return h('a', { class: 'atalho', href },
+    h('span', { class: 'atalho-icone' }, icone(nomeIcone, 20)),
+    h('span', { class: 'atalho-texto' }, h('strong', null, titulo), h('small', null, descricao)),
+    icone('seta', 16),
+  );
 }
 
 // ---------------------------------------------------------------------

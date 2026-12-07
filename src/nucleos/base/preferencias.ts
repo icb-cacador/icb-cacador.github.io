@@ -32,7 +32,7 @@ export function aplicarPreferencias() {
   const escuro = tema === 'escuro' || (tema === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   raiz.dataset.tema = escuro ? 'escuro' : 'claro';
   raiz.style.setProperty('--escala', String(escala));
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', escuro ? '#0F1729' : '#1E5BD6');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', escuro ? '#121A1A' : '#F3F6F4');
 }
 
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', aplicarPreferencias);

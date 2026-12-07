@@ -1,17 +1,18 @@
-/* Estilo das páginas estáticas (privacidade e termos) */
-body { margin: 0; font: 16px/1.6 Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #1a1a1a; background: #f5f6f8; }
-header { background: #1e5bd6; color: #fff; padding: 1.5rem 1rem; text-align: center; }
+/* Estilo das páginas estáticas (privacidade e termos) — identidade Água viva */
+body { margin: 0; font: 16px/1.65 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #1f2a2b; background: #f3f6f4; }
+header { background: linear-gradient(180deg, #e3e8e4 0%, #f3f6f4 100%); color: #1f2a2b; padding: 2rem 1rem 1.5rem; text-align: center; border-bottom: 1px solid #dce4e0; }
 header img { width: 72px; height: auto; }
-header h1 { font-family: Oswald, 'Arial Narrow', sans-serif; font-weight: 600; margin: 0.5rem 0 0; font-size: 1.6rem; }
+header h1 { font-family: Lora, Georgia, serif; font-weight: 600; margin: 0.5rem 0 0; font-size: 1.8rem; }
 main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
-h2 { font-family: Oswald, 'Arial Narrow', sans-serif; font-weight: 600; font-size: 1.25rem; margin-top: 2rem; color: #1647a8; }
-a { color: #1e5bd6; }
-.atualizado { color: #555b66; font-size: 0.9rem; }
+h2 { font-family: Lora, Georgia, serif; font-weight: 600; font-size: 1.3rem; margin-top: 2rem; color: #2f6f73; }
+a { color: #2f6f73; }
+.atualizado { color: #4f5d5c; font-size: 0.9rem; }
 .voltar { display: inline-block; margin-top: 2rem; font-weight: 600; }
-footer { text-align: center; color: #555b66; font-size: 0.85rem; padding: 1rem; }
+footer { text-align: center; color: #4f5d5c; font-size: 0.85rem; padding: 1rem; }
 @media (prefers-color-scheme: dark) {
-  body { background: #0f1729; color: #eef1f6; }
-  header { background: #132447; }
-  h2, a { color: #6b9bff; }
-  .atualizado, footer { color: #a9b3c4; }
+  body { background: #121a1a; color: #e6eeec; }
+  header { background: #1a2424; color: #e6eeec; border-color: #2a3837; }
+  header img { filter: invert(1); }
+  h2, a { color: #7fbdb8; }
+  .atualizado, footer { color: #a7b8b5; }
 }

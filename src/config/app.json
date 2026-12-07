@@ -6,13 +6,15 @@
   "descricao": "App da ICB Caçador: crescer, pertencer, servir e contribuir.",
   "cores": {
     "logo": "#404040",
-    "destaque": "#1E5BD6",
-    "destaqueEscuro": "#1647A8",
+    "destaque": "#2F6F73",
+    "destaqueEscuro": "#1F4F52",
     "preto": "#111111",
-    "branco": "#FFFFFF"
+    "branco": "#FFFFFF",
+    "salvia": "#E3E8E4",
+    "fundo": "#F3F6F4"
   },
   "fontes": {
-    "titulos": "Oswald",
-    "texto": "Inter"
+    "titulos": "Lora",
+    "texto": "DM Sans"
   }
 }

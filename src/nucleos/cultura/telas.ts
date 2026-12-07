@@ -23,7 +23,7 @@ export async function telaNossaCultura(alvo: HTMLElement) {
 
   trocar(alvo, 
     h('section', { class: 'cultura-topo' },
-      h('img', { src: publico('logo-branco.png'), alt: 'ICB Caçador', width: 96, height: 100 }),
+      h('img', { src: publico('logo.png'), alt: 'ICB Caçador', width: 96, height: 100 }),
       h('p', { class: 'slogan' }, 'Somos uma família para fazer parte e crescer'),
     ),
 
