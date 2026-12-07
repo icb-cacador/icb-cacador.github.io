@@ -1,0 +1,164 @@
+// Ponto de entrada do app ICB Caçador.
+// Fontes só com acentos do português (subsets latin), para o app ficar leve
+import '@fontsource/oswald/latin-500.css';
+import '@fontsource/oswald/latin-600.css';
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-600.css';
+import './estilos/app.css';
+
+import { registerSW } from 'virtual:pwa-register';
+import app from './config/app.json';
+import { avisar, h, icone, publico, trocar } from './nucleos/base/dom';
+import { aplicarPreferencias } from './nucleos/base/preferencias';
+import { caminhoAtual, encontrarRota, type Rota } from './nucleos/base/roteador';
+import { aoMudarSessao, estado, iniciarSessao, pode } from './nucleos/base/sessao';
+import { supabaseConfigurado } from './nucleos/base/supabase';
+import { telaAuditoria } from './nucleos/auditoria/telas';
+import { telaEditarCultura, telaNossaCultura } from './nucleos/cultura/telas';
+import { telaGerirPessoas, telaPerfil } from './nucleos/pessoas/telas';
+import {
+  telaConfiguracoes, telaEmBreve, telaInicio, telaInstalar, telaLogin, telaMais,
+} from './telas/gerais';
+
+aplicarPreferencias();
+
+// ---------------------------------------------------------------------
+// Rotas
+// ---------------------------------------------------------------------
+const rotas: Rota[] = [
+  { caminho: '/', titulo: 'Início', aba: 'inicio', render: telaInicio },
+  { caminho: '/gc', titulo: 'Meu Grupo da Casa', aba: 'gc',
+    render: telaEmBreve('Aqui você vai encontrar o seu Grupo da Casa: participantes, conversa do grupo, materiais e agenda.') },
+  { caminho: '/agenda', titulo: 'Agenda', aba: 'agenda',
+    render: telaEmBreve('Cultos, eventos, reuniões de Grupo da Casa e as suas escalas vão aparecer aqui.') },
+  { caminho: '/crescer', titulo: 'Crescer', aba: 'crescer', render: telaCrescer },
+  { caminho: '/mais', titulo: 'Mais', aba: 'mais', render: telaMais },
+  { caminho: '/cultura', titulo: 'Nossa Cultura', aba: 'crescer', publica: true, voltar: '/crescer', render: telaNossaCultura },
+  { caminho: '/cultura/editar', titulo: 'Editar Nossa Cultura', aba: 'mais', voltar: '/cultura',
+    permissao: ['cultura', 'editar'], render: telaEditarCultura },
+  { caminho: '/perfil', titulo: 'Meu perfil', aba: 'mais', voltar: '/mais', render: telaPerfil },
+  { caminho: '/configuracoes', titulo: 'Configurações', aba: 'mais', voltar: '/mais', publica: true, render: telaConfiguracoes },
+  { caminho: '/instalar', titulo: 'Instalar o app', aba: 'mais', voltar: '/mais', publica: true, render: telaInstalar },
+  { caminho: '/gestao/pessoas', titulo: 'Pessoas e papéis', aba: 'mais', voltar: '/mais',
+    permissao: ['pessoas', 'ver_todas'], render: telaGerirPessoas },
+  { caminho: '/gestao/auditoria', titulo: 'Auditoria', aba: 'mais', voltar: '/mais',
+    permissao: ['auditoria', 'ver'], render: telaAuditoria },
+];
+
+function telaCrescer(alvo: HTMLElement) {
+  trocar(alvo, 
+    h('a', { class: 'cartao cartao-link', href: '#/cultura' },
+      icone('cultura', 28),
+      h('div', null, h('strong', null, 'Nossa Cultura'), h('p', { class: 'pequeno' }, 'Visão, missão, propósitos, valores e o Trilho.')),
+      icone('seta', 20),
+    ),
+    h('section', { class: 'cartao em-breve-cartao' },
+      h('h3', null, 'Chegando em breve'),
+      h('p', null, 'Meu Trilho, cursos, devocional diário, plano de leitura bíblica e as ministrações do culto.'),
+    ),
+  );
+}
+
+const ABAS: { id: NonNullable<Rota['aba']>; rotulo: string; href: string }[] = [
+  { id: 'inicio', rotulo: 'Início', href: '#/' },
+  { id: 'gc', rotulo: 'Meu GC', href: '#/gc' },
+  { id: 'agenda', rotulo: 'Agenda', href: '#/agenda' },
+  { id: 'crescer', rotulo: 'Crescer', href: '#/crescer' },
+  { id: 'mais', rotulo: 'Mais', href: '#/mais' },
+];
+
+// ---------------------------------------------------------------------
+// Desenho da tela
+// ---------------------------------------------------------------------
+const raiz = document.getElementById('app')!;
+
+async function desenhar() {
+  const caminho = caminhoAtual();
+  const achado = encontrarRota(rotas, caminho);
+  const logado = Boolean(estado.pessoa);
+
+  if (!achado) {
+    location.hash = '#/';
+    return;
+  }
+  const { rota, params } = achado;
+
+  // Sem login: só telas públicas; o resto leva ao login
+  if (!logado && !rota.publica) {
+    telaLogin(raiz);
+    document.title = app.nome;
+    if (!supabaseConfigurado) raiz.prepend(h('div', { class: 'faixa-alerta' }, 'Modo de demonstração: banco de dados ainda não configurado.'));
+    return;
+  }
+
+  // Rota protegida por permissão
+  if (rota.permissao && !pode(...rota.permissao)) {
+    location.hash = '#/';
+    return;
+  }
+
+  const conteudo = h('main', { class: 'conteudo', id: 'conteudo', tabindex: '-1' });
+  // Sem login, o "voltar" leva para a tela de entrada
+  const voltar = logado ? rota.voltar ?? null : '/';
+  const cabecalho = h('header', { class: 'topo' },
+    voltar
+      ? h('a', { class: 'topo-voltar', href: '#' + voltar, 'aria-label': 'Voltar' }, icone('voltar', 26))
+      : h('img', { class: 'topo-logo', src: publico('simbolo-branco.png'), alt: '', width: 32, height: 32 }),
+    h('h1', { class: 'topo-titulo' }, rota.aba === 'inicio' && !rota.voltar ? app.nome : rota.titulo),
+    !logado && h('a', { class: 'topo-entrar', href: '#/' }, 'Entrar'),
+  );
+
+  const nav = logado &&
+    h('nav', { class: 'abas', 'aria-label': 'Navegação principal' },
+      ABAS.map((a) =>
+        h('a', { class: 'aba', href: a.href, 'aria-current': rota.aba === a.id ? 'page' : undefined },
+          icone(a.id, 24),
+          h('span', null, a.rotulo),
+        ),
+      ),
+    );
+
+  trocar(raiz, 
+    h('a', { class: 'pular', href: '#conteudo', onclick: (e: Event) => { e.preventDefault(); conteudo.focus(); } }, 'Pular para o conteúdo'),
+    cabecalho,
+    conteudo,
+    nav || null,
+  );
+  raiz.classList.toggle('com-abas', Boolean(nav));
+  document.title = `${rota.titulo} · ${app.nome}`;
+  window.scrollTo(0, 0);
+  await rota.render(conteudo, params);
+}
+
+window.addEventListener('hashchange', desenhar);
+aoMudarSessao(desenhar);
+
+// ---------------------------------------------------------------------
+// Atualização do app (service worker)
+// ---------------------------------------------------------------------
+const atualizarSW = registerSW({
+  onNeedRefresh() {
+    const faixa = h('div', { class: 'faixa-atualizar', role: 'alert' },
+      h('span', null, 'Há uma nova versão do app.'),
+      h('button', { class: 'botao botao-claro', type: 'button', onclick: () => atualizarSW(true) }, 'Atualizar'),
+    );
+    document.body.appendChild(faixa);
+  },
+  onOfflineReady() {
+    avisar('Pronto! O app também abre sem internet (para leitura).');
+  },
+});
+
+window.addEventListener('offline', () => avisar('Você está sem internet. Algumas telas mostram a última versão salva.', 'erro'));
+
+// ---------------------------------------------------------------------
+// Início
+// ---------------------------------------------------------------------
+(async () => {
+  try {
+    await iniciarSessao();
+  } catch (e) {
+    console.error(e);
+  }
+  await desenhar();
+})();

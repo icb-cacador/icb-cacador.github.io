@@ -1,0 +1,25 @@
+# Changelog
+
+## [0.1.0] — 2026-12-07 — Fase 0: Fundação
+
+### Entregue
+- Projeto Vite + TypeScript organizado por núcleos (`src/nucleos/...`), código comentado em português.
+- PWA: manifest, service worker (Workbox) com cache offline do app e das leituras da API, aviso de nova versão.
+- Ícones 192/512/maskable, favicon, apple-touch-icon e 8 telas de abertura do iPhone geradas do logo; versão branca do logo e do símbolo.
+- Identidade configurável em `src/config/app.json` (nome, slogan, cores). Fontes Oswald (títulos) e Inter (texto) embutidas.
+- Banco (Supabase): `pessoas`, `grupos` (base), `funcoes` (escopo com início/fim), `permissoes` (editável), `configuracoes`, `cultura_conteudos`, `auditoria`. RLS em todas as tabelas.
+- Login só com Google; novo usuário vira Visitante; e-mail configurado vira ADM no primeiro login.
+- Regras: ninguém muda o próprio papel, nunca fica sem ADM, só ADM altera papéis/configurações/permissões; toda alteração vai para a auditoria (com "antes" e "depois"); função `registrar_auditoria` para registrar "quem viu" dados sensíveis.
+- Layout mobile-first com 5 abas (Início, Meu GC, Agenda, Crescer, Mais); gestão só aparece para quem tem permissão.
+- Início: saudação, **Valor da semana** (rodízio dos 13 valores ALICERCE FORTE) e **Frase da nossa cultura**.
+- **Nossa Cultura** (pública, funciona offline): visão, missão, declaração de propósitos, 5 propósitos, Trilho (4 etapas + centro), valores ALICERCE FORTE, 13 características, textos bíblicos e prioridades — carga inicial do manual ICB-001.
+- Editor de Nossa Cultura (Pastor/ADM) com salvamento automático.
+- Gestão de pessoas e papéis (ADM) com busca e filtro; tela de Auditoria (ADM).
+- Configurações do aparelho: tamanho da letra (5 níveis) e tema claro/escuro/automático. Tela "Instalar o app" com passos para Android e iPhone.
+- Testes: 27 testes de permissão (RLS) por papel + 8 de unidade.
+- GitHub Actions: testar → aplicar migrações → publicar no Pages; backup semanal criptografado.
+
+### Pendente / próximas fases
+- Fase 1A: cadastro completo (assistente de primeiro acesso, família, privacidade, consentimentos LGPD, termos de uso), visão "básica" de outros membros, Grupos da Casa, relatório semanal, cartão do visitante.
+- Tela de edição da tabela de permissões pela interface (hoje: via banco).
+- Notificações (push/e-mail) chegam na Fase 1B.

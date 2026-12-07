@@ -1,0 +1,137 @@
+// Estado da sessão: usuário logado, sua "pessoa" e suas permissões.
+import type { Session } from '@supabase/supabase-js';
+import { supabase, supabaseConfigurado } from './supabase';
+
+export type Papel = 'visitante' | 'membro' | 'lider' | 'pastor' | 'adm';
+
+export const PAPEIS: { valor: Papel; nome: string; descricao: string }[] = [
+  { valor: 'visitante', nome: 'Visitante', descricao: 'Primeiro acesso; conhecendo a igreja.' },
+  { valor: 'membro', nome: 'Membro', descricao: 'Concluiu a etapa de Membresia.' },
+  { valor: 'lider', nome: 'Líder', descricao: 'Lidera um Grupo da Casa ou ministério.' },
+  { valor: 'pastor', nome: 'Pastor', descricao: 'Cuida de toda a família.' },
+  { valor: 'adm', nome: 'ADM', descricao: 'Administra o app e as permissões.' },
+];
+
+export const nomePapel = (p: Papel) => PAPEIS.find((x) => x.valor === p)?.nome ?? p;
+export const nivelPapel = (p: Papel) => PAPEIS.findIndex((x) => x.valor === p) + 1;
+
+export interface Pessoa {
+  id: string;
+  nome: string;
+  email: string | null;
+  foto_url: string | null;
+  papel: Papel;
+}
+
+interface Permissao {
+  recurso: string;
+  acao: string;
+  papeis: Papel[];
+  funcoes_permitidas: string[];
+}
+
+interface Estado {
+  sessao: Session | null;
+  pessoa: Pessoa | null;
+  permissoes: Permissao[];
+  minhasFuncoes: string[];
+}
+
+export const estado: Estado = { sessao: null, pessoa: null, permissoes: [], minhasFuncoes: [] };
+
+const ouvintes = new Set<() => void>();
+export const aoMudarSessao = (fn: () => void) => ouvintes.add(fn);
+const avisarOuvintes = () => ouvintes.forEach((fn) => fn());
+
+/** Pode fazer a ação? Mesma regra da função tem_permissao() do banco (o banco é quem decide de fato). */
+export function pode(recurso: string, acao: string): boolean {
+  const p = estado.pessoa;
+  if (!p) return false;
+  const regra = estado.permissoes.find((x) => x.recurso === recurso && x.acao === acao);
+  if (!regra) return false;
+  return regra.papeis.includes(p.papel) || regra.funcoes_permitidas.some((f) => estado.minhasFuncoes.includes(f));
+}
+
+async function carregarPessoa() {
+  const uid = estado.sessao?.user.id;
+  if (!uid) {
+    estado.pessoa = null;
+    estado.permissoes = [];
+    estado.minhasFuncoes = [];
+    return;
+  }
+  // Logo após o primeiro login o gatilho do banco cria a pessoa; tenta algumas vezes.
+  for (let tentativa = 0; tentativa < 4; tentativa++) {
+    const { data } = await supabase
+      .from('pessoas')
+      .select('id, nome, email, foto_url, papel')
+      .eq('auth_user_id', uid)
+      .maybeSingle();
+    if (data) {
+      estado.pessoa = data as Pessoa;
+      break;
+    }
+    await new Promise((r) => setTimeout(r, 600));
+  }
+  const hoje = new Date().toISOString().slice(0, 10);
+  const [perm, func] = await Promise.all([
+    supabase.from('permissoes').select('recurso, acao, papeis, funcoes_permitidas'),
+    estado.pessoa
+      ? supabase.from('funcoes').select('funcao, inicio, fim').eq('pessoa_id', estado.pessoa.id)
+      : Promise.resolve({ data: [] as { funcao: string; inicio: string; fim: string | null }[] }),
+  ]);
+  estado.permissoes = (perm.data as Permissao[]) ?? [];
+  estado.minhasFuncoes = ((func.data ?? []) as { funcao: string; inicio: string; fim: string | null }[])
+    .filter((f) => f.inicio <= hoje && (!f.fim || f.fim >= hoje))
+    .map((f) => f.funcao);
+}
+
+export async function iniciarSessao() {
+  if (!supabaseConfigurado) return;
+  const { data } = await supabase.auth.getSession();
+  estado.sessao = data.session;
+  await carregarPessoa();
+  limparUrlDeRetorno();
+  supabase.auth.onAuthStateChange(async (evento, sessao) => {
+    const mudouUsuario = sessao?.user.id !== estado.sessao?.user.id;
+    estado.sessao = sessao;
+    if (mudouUsuario || evento === 'SIGNED_OUT') {
+      await carregarPessoa();
+      avisarOuvintes();
+    }
+  });
+}
+
+/** Recarrega os dados da pessoa (ex.: depois de editar o perfil). */
+export async function recarregarPessoa() {
+  await carregarPessoa();
+  avisarOuvintes();
+}
+
+export async function entrarComGoogle() {
+  const voltarPara = window.location.origin + import.meta.env.BASE_URL;
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: voltarPara, queryParams: { prompt: 'select_account' } },
+  });
+  if (error) throw error;
+}
+
+export async function sair() {
+  await supabase.auth.signOut();
+  estado.sessao = null;
+  await carregarPessoa();
+  location.hash = '#/';
+  avisarOuvintes();
+}
+
+/** Remove ?code=… da barra de endereço depois do login. */
+function limparUrlDeRetorno() {
+  const url = new URL(window.location.href);
+  if (url.searchParams.has('code') || url.searchParams.has('error')) {
+    url.searchParams.delete('code');
+    url.searchParams.delete('error');
+    url.searchParams.delete('error_description');
+    history.replaceState(null, '', url.pathname + url.search + url.hash);
+  }
+}

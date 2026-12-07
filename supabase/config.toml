@@ -1,0 +1,2 @@
+# Configuração mínima do Supabase CLI (usada por "supabase db push" no deploy).
+project_id = "icb-cacador"

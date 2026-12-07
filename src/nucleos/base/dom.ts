@@ -1,0 +1,108 @@
+// Pequeno utilitário para montar telas sem framework.
+// Todo texto passa por textContent, então nunca há injeção de HTML.
+
+type Filho = Node | string | number | null | undefined | false | Filho[];
+type Atributos = Record<string, unknown> & {
+  class?: string;
+  style?: string;
+};
+
+export function h<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  attrs: Atributos | null = null,
+  ...filhos: Filho[]
+): HTMLElementTagNameMap[K] {
+  const el = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k.startsWith('on') && typeof v === 'function') {
+        el.addEventListener(k.slice(2).toLowerCase(), v as EventListener);
+      } else if (k === 'dataset' && typeof v === 'object') {
+        Object.assign(el.dataset, v);
+      } else if (v === true) {
+        el.setAttribute(k, '');
+      } else {
+        el.setAttribute(k, String(v));
+      }
+    }
+  }
+  anexar(el, filhos);
+  return el;
+}
+
+function anexar(el: Node, filhos: Filho[]) {
+  for (const f of filhos) {
+    if (f === null || f === undefined || f === false) continue;
+    if (Array.isArray(f)) anexar(el, f);
+    else if (f instanceof Node) el.appendChild(f);
+    else el.appendChild(document.createTextNode(String(f)));
+  }
+}
+
+/** Ícones de traço simples (SVG inline), desenhados para 24×24. */
+const ICONES: Record<string, string> = {
+  inicio: 'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10',
+  gc: 'M3 20c0-3 3-5 6-5s6 2 6 5M9 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M16 13a3 3 0 1 0 0-6M17 15c2.5.3 4 2 4 5',
+  agenda: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',
+  crescer: 'M12 21V11M12 11C12 7 9 4 5 4c0 4 3 7 7 7zM12 14c0-3 3-6 7-6 0 4-3 6-7 6',
+  mais: 'M4 7h16M4 12h16M4 17h16',
+  voltar: 'M15 5l-7 7 7 7',
+  sair: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11',
+  cultura: 'M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z',
+  pessoas: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M2 20c0-3 3-5 6-5s6 2 6 5M17 11a3 3 0 1 0 0-6M22 20c0-3-2-5-5-5',
+  escudo: 'M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7zM9 12l2 2 4-4',
+  config: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19 12l2-1-2-4-2 1-2-1-1-2h-4l-1 2-2 1-2-1-2 4 2 1v0l-2 1 2 4 2-1 2 1 1 2h4l1-2 2-1 2 1 2-4z',
+  instalar: 'M12 3v12M7 10l5 5 5-5M5 21h14',
+  lapis: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
+  seta: 'M9 5l7 7-7 7',
+  livro: 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14',
+  relogio: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2',
+};
+
+export function icone(nome: keyof typeof ICONES | string, tamanho = 24): SVGSVGElement {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', String(tamanho));
+  svg.setAttribute('height', String(tamanho));
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', ICONES[nome] ?? '');
+  svg.appendChild(path);
+  return svg;
+}
+
+/** Caminho de um arquivo de /public respeitando o "base" do GitHub Pages. */
+export const publico = (arquivo: string) => import.meta.env.BASE_URL + arquivo.replace(/^\//, '');
+
+/** Mostra um aviso rápido no rodapé da tela. */
+export function avisar(texto: string, tipo: 'ok' | 'erro' = 'ok') {
+  const el = h('div', { class: `aviso aviso-${tipo}`, role: 'status' }, texto);
+  document.body.appendChild(el);
+  setTimeout(() => el.classList.add('saindo'), 3200);
+  setTimeout(() => el.remove(), 3700);
+}
+
+/** Converte erros técnicos em linguagem simples. */
+export function mensagemDeErro(e: unknown): string {
+  const msg = (e as { message?: string })?.message ?? String(e);
+  if (/Failed to fetch|NetworkError|network/i.test(msg)) return 'Sem conexão com a internet. Tente de novo em instantes.';
+  if (/JWT|token|session/i.test(msg)) return 'Sua sessão expirou. Entre novamente.';
+  if (/permiss|42501|row-level security/i.test(msg)) {
+    // As mensagens do banco já vêm em português quando são nossas
+    return /Você|Precisa|Ninguém|O vínculo/.test(msg) ? msg : 'Você não tem permissão para fazer isso.';
+  }
+  return /[áéíóúãõç]/i.test(msg) ? msg : 'Algo deu errado. Tente de novo.';
+}
+
+/** Troca todo o conteúdo de um elemento (ignora valores vazios como false/null). */
+export function trocar(el: Element, ...filhos: Filho[]) {
+  el.replaceChildren();
+  anexar(el, filhos);
+}

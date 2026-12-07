@@ -1,0 +1,136 @@
+# ICB Caçador — *Uma família para fazer parte*
+
+App (PWA) de membresia e gestão da ICB Caçador. Instalável no celular, funciona offline para leitura.
+
+- **Front-end:** Vite + TypeScript, sem framework (telas montadas com o utilitário `h()` em `src/nucleos/base/dom.ts`).
+- **Backend:** Supabase (Postgres + Auth Google + RLS).
+- **Hospedagem:** GitHub Pages, publicado automaticamente pelo GitHub Actions.
+
+> Estado atual: **Fase 0 — Fundação** (veja o [CHANGELOG](CHANGELOG.md)).
+
+---
+
+## Estrutura
+
+```
+src/
+  config/app.json          ← nome, slogan e cores do app (arquivo único de identidade)
+  main.ts                  ← rotas, layout (topo + 5 abas) e atualização do app
+  estilos/app.css
+  nucleos/
+    base/                  ← Supabase, sessão/permissões, roteador, preferências, DOM
+    cultura/               ← "Nossa Cultura" e editor dos textos
+    pessoas/               ← perfil e gestão de papéis
+    auditoria/             ← registro de quem alterou/viu o quê
+  telas/gerais.ts          ← login, Início, Mais, Configurações, Instalar, "Em breve"
+supabase/migrations/       ← banco versionado (RLS ligada em todas as tabelas)
+tests/                     ← testes de permissão (Postgres embutido) e de unidade
+scripts/gerar-icones.mjs   ← gera ícones, favicon e splash a partir de assets/logo-original.png
+.github/workflows/         ← deploy (Pages + migrações) e backup semanal
+```
+
+## Papéis e permissões
+
+- Papéis globais: `Visitante → Membro → Líder → Pastor → ADM` (vale o mais alto).
+- Funções por escopo na tabela `funcoes` (líder do GC X, tesoureiro, discipulador…), com início e fim.
+- As regras ficam na tabela **`permissoes`** (editável pelo ADM): cada `recurso.acao` lista os papéis e as funções que podem executá-la. As políticas RLS usam `tem_permissao(recurso, acao)`.
+- Ninguém muda o próprio papel; sempre existe pelo menos um ADM; toda alteração fica na `auditoria`.
+- O e-mail do **primeiro ADM** está em `configuracoes.adm_inicial_email`. Ao entrar pela primeira vez com essa conta Google, a pessoa vira ADM automaticamente. Todos os outros começam como Visitante.
+
+---
+
+## Rodar no computador
+
+Pré-requisito: Node.js 22 ou mais novo.
+
+```powershell
+npm install
+copy .env.example .env.local   # e preencha com os dados do Supabase
+npm run dev                    # abre em http://localhost:5173
+```
+
+Sem o `.env.local` o app abre em **modo de demonstração** (só a tela de entrada).
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm test` | Testes de permissão (RLS) e de unidade |
+| `npm run build` | Verifica os tipos e gera `dist/` |
+| `npm run icones` | Regera ícones/splash a partir do logo e das cores do `app.json` |
+
+Os testes de permissão rodam as migrações num Postgres embutido (PGlite) com um `auth` simulado igual ao do Supabase — não precisa de Docker nem internet.
+
+---
+
+## Colocar no ar (primeira vez)
+
+### 1. Supabase
+1. Crie um projeto em <https://supabase.com> (plano Free, região **São Paulo**).
+2. Aplique as migrações — escolha **uma** forma:
+   - **Pelo painel:** *SQL Editor* → cole e rode, em ordem, cada arquivo de `supabase/migrations/`.
+   - **Pelo GitHub Actions:** cadastre o secret `SUPABASE_DB_URL` (passo 3); o deploy aplica sozinho.
+3. Anote em *Project Settings → API*: **Project URL** e **anon public key**.
+
+### 2. Login com Google
+1. No [Google Cloud Console](https://console.cloud.google.com/): crie um projeto → *APIs e serviços → Tela de permissão OAuth* (tipo Externo, nome "ICB Caçador", logo) → *Credenciais → Criar ID do cliente OAuth* (Aplicativo da Web).
+2. Em **URIs de redirecionamento autorizados**, coloque: `https://SEU-PROJETO.supabase.co/auth/v1/callback`.
+3. No Supabase: *Authentication → Sign In / Providers → Google* → ative e cole o *Client ID* e o *Client Secret*.
+4. No Supabase: *Authentication → URL Configuration*:
+   - **Site URL:** `https://SEU-USUARIO.github.io/icb-cacador/`
+   - **Redirect URLs:** a mesma URL e `http://localhost:5173/` (para desenvolvimento).
+
+### 3. GitHub
+1. Crie o repositório (ex.: `icb-cacador`) e envie o código (`git push`).
+2. *Settings → Pages → Source:* **GitHub Actions**.
+3. *Settings → Secrets and variables → Actions → Secrets:*
+   - `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (obrigatórios)
+   - `SUPABASE_DB_URL` (opcional: aplica migrações no deploy e permite o backup) — em *Supabase → Connect → Session pooler*, com a senha do banco.
+   - `BACKUP_SENHA` (para o backup semanal)
+4. Cada push na `main` testa, migra e publica. O endereço aparece em *Actions → Publicar*.
+
+Com **domínio próprio**: configure em *Settings → Pages → Custom domain* e crie a variável (*Variables*) `BASE_PATH` = `/`.
+
+---
+
+## Custos
+
+| Serviço | Plano | Custo |
+|---|---|---|
+| GitHub Pages + Actions | Gratuito (repositório público) | R$ 0 |
+| Supabase | Free: 500 MB de banco, 1 GB de arquivos, 50 mil usuários ativos/mês | R$ 0 |
+| Google OAuth | Gratuito | R$ 0 |
+
+- O projeto Free do Supabase **pausa após 7 dias sem uso**. Para reativar: entre no painel do Supabase e clique em *Restore project* (leva alguns minutos; os dados são mantidos).
+- **Quando migrar para o Supabase Pro (US$ 25/mês):** ao passar de ~400 usuários ativos, se o banco se aproximar de 500 MB, ou quando a igreja quiser backup diário automático com restauração por data.
+
+---
+
+## Backup e restauração
+
+O workflow **Backup semanal** (`.github/workflows/backup.yml`) roda toda segunda-feira às 03:00 e também pode ser disparado manualmente em *Actions*. Ele gera um `pg_dump` **criptografado com a senha `BACKUP_SENHA`** e guarda como artefato por 90 dias.
+
+> Guarde a `BACKUP_SENHA` em local seguro fora do GitHub. Sem ela o backup não pode ser aberto. Recomenda-se baixar um backup por mês e guardar no Google Drive da igreja.
+
+**Restaurar:**
+```powershell
+gpg --decrypt backup-icb-AAAA-MM-DD.dump.gpg > backup.dump
+pg_restore --clean --if-exists --no-owner -d "postgresql://...(URL do banco)..." backup.dump
+```
+(É preciso ter o PostgreSQL 17 e o GPG instalados. Para restaurar num projeto novo, aplique antes as migrações.)
+
+---
+
+## Trocar nome, slogan, cores ou logo
+
+1. Edite `src/config/app.json` (nome, nome curto, slogan, cores).
+2. Para trocar o logo, substitua `assets/logo-original.png` (PNG com fundo transparente).
+3. Rode `npm run icones` e depois `npm run build` (ou faça push).
+4. Os textos de visão, missão, valores etc. **não estão no código**: edite pelo app em *Mais → Editar Nossa Cultura* (Pastor/ADM).
+
+---
+
+## Segurança e LGPD (Fase 0)
+
+- RLS ligada em todas as tabelas, testada papel por papel (`tests/permissoes.test.ts`).
+- Segredos só em *secrets* do GitHub/Supabase; no front-end vai apenas a *anon key*, que é pública por natureza.
+- **Atenção:** o repositório público mostra o e-mail do primeiro ADM na migração `20261207140502_dados_iniciais.sql`. Se preferir, troque por outro e-mail antes do primeiro deploy, ou ajuste depois em `configuracoes`.

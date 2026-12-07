@@ -1,0 +1,18 @@
+{
+  "_comentario": "Arquivo único de identidade do app. Para trocar nome, slogan ou cores, edite aqui e rode 'npm run icones' (se mudar as cores) e 'npm run build'.",
+  "nome": "ICB Caçador",
+  "nomeCurto": "ICB Caçador",
+  "slogan": "Uma família para fazer parte",
+  "descricao": "App da ICB Caçador: crescer, pertencer, servir e contribuir.",
+  "cores": {
+    "logo": "#404040",
+    "destaque": "#1E5BD6",
+    "destaqueEscuro": "#1647A8",
+    "preto": "#111111",
+    "branco": "#FFFFFF"
+  },
+  "fontes": {
+    "titulos": "Oswald",
+    "texto": "Inter"
+  }
+}

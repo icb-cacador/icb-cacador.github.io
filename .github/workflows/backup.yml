@@ -1,0 +1,40 @@
+# Backup semanal do banco (o plano Free do Supabase não oferece backup baixável).
+# Gera um pg_dump criptografado com senha (GPG/AES256) e guarda como artefato por 90 dias.
+# Secrets necessários: SUPABASE_DB_URL e BACKUP_SENHA. Veja "Backup e restauração" no README.
+name: Backup semanal
+
+on:
+  schedule:
+    - cron: '0 6 * * 1' # segunda-feira, 03:00 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_SENHA: ${{ secrets.BACKUP_SENHA }}
+    steps:
+      - name: Verificar secrets
+        if: env.SUPABASE_DB_URL == '' || env.BACKUP_SENHA == ''
+        run: |
+          echo "::error::Configure os secrets SUPABASE_DB_URL e BACKUP_SENHA para ativar o backup."
+          exit 1
+      - name: Gerar dump
+        run: |
+          ARQ="backup-icb-$(date +%Y-%m-%d).dump"
+          docker run --rm -e PGURL="$SUPABASE_DB_URL" -v "$PWD:/out" postgres:17 \
+            sh -c "pg_dump \"\$PGURL\" --format=custom --no-owner --no-privileges \
+                   --schema=public --schema=auth --schema=storage --file=/out/$ARQ"
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_SENHA" \
+              --symmetric --cipher-algo AES256 -o "$ARQ.gpg" "$ARQ"
+          rm "$ARQ"
+          echo "ARQ=$ARQ.gpg" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARQ }}
+          path: ${{ env.ARQ }}
+          retention-days: 90

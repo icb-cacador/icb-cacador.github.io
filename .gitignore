@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dev-dist/
+.env
+.env.local
+.env.*.local
+*.dump
+*.gpg
+.idea/
+.vscode/
+.DS_Store
+supabase/.temp/
