@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.4.0] — não publicado — Fase 1A, Etapa 2: Grupos da Casa e Ministérios
+## [0.4.0] — 2026-12-07 — Fase 1A, Etapa 2: Grupos da Casa e Ministérios
 
 - Aba "Meu GC": quem participa vê o seu Grupo da Casa (dia, horário, endereço, liderança e participantes com WhatsApp); quem ainda não participa encontra um GC (filtro por perfil) e pede para entrar.
 - Liderança do GC: aceitar ou recusar pedidos de entrada, adicionar e tirar participantes, editar dia/horário/bairro/endereço/situação, definir anfitrião e líder em treinamento. Aviso no Início quando há pedidos esperando.
