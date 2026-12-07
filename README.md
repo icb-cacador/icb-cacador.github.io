@@ -76,15 +76,15 @@ Os testes de permissão rodam as migrações num Postgres embutido (PGlite) com 
 2. Em **URIs de redirecionamento autorizados**, coloque: `https://SEU-PROJETO.supabase.co/auth/v1/callback`.
 3. No Supabase: *Authentication → Sign In / Providers → Google* → ative e cole o *Client ID* e o *Client Secret*.
 4. No Supabase: *Authentication → URL Configuration*:
-   - **Site URL:** `https://SEU-USUARIO.github.io/icb-cacador/`
+   - **Site URL:** `https://icb-cacador.github.io/`
    - **Redirect URLs:** a mesma URL e `http://localhost:5173/` (para desenvolvimento).
 5. **Modo de teste → produção.** Enquanto o app não está publicado, deixe a tela de permissão em **Teste** e
    cadastre em *Público → Usuários de teste* os e-mails de quem vai testar (até 100). Depois do primeiro deploy,
    preencha em *Branding*:
-   - Página inicial: `https://SEU-USUARIO.github.io/icb-cacador/`
-   - Política de privacidade: `https://SEU-USUARIO.github.io/icb-cacador/privacidade.html`
-   - Termos de serviço: `https://SEU-USUARIO.github.io/icb-cacador/termos.html`
-   - Domínios autorizados: `SEU-USUARIO.github.io` e `SEU-PROJETO.supabase.co`
+   - Página inicial: `https://icb-cacador.github.io/`
+   - Política de privacidade: `https://icb-cacador.github.io/privacidade.html`
+   - Termos de serviço: `https://icb-cacador.github.io/termos.html`
+   - Domínios autorizados: `icb-cacador.github.io` e `jhbcpclyiydxjjarcuzq.supabase.co`
 
    e clique em **Publicar app**. Como o app só pede nome, e-mail e foto, não exige verificação do Google
    (se enviar um logo, o Google pede verificação de marca, que leva alguns dias).
