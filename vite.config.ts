@@ -35,6 +35,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
         globIgnores: ['splash/**'],
         navigateFallback: 'index.html',
+        // Páginas estáticas que não devem cair no app
+        navigateFallbackDenylist: [/privacidade\.html$/, /termos\.html$/],
         runtimeCaching: [
           {
             // Leituras da API do Supabase: tenta a rede, cai para o cache se offline

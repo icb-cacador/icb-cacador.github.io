@@ -18,6 +18,9 @@
 - Configurações do aparelho: tamanho da letra (5 níveis) e tema claro/escuro/automático. Tela "Instalar o app" com passos para Android e iPhone.
 - Testes: 27 testes de permissão (RLS) por papel + 8 de unidade.
 - GitHub Actions: testar → aplicar migrações → publicar no Pages; backup semanal criptografado.
+- Páginas estáticas de Política de Privacidade (LGPD) e Termos de Uso, ligadas na tela de entrada e no menu Mais.
+- Migração de segurança: funções de gatilho fora da API e `search_path` fixo (avisos do verificador do Supabase).
+- Banco publicado no projeto Supabase "APP - ICB Caçador" (região São Paulo).
 
 ### Pendente / próximas fases
 - Fase 1A: cadastro completo (assistente de primeiro acesso, família, privacidade, consentimentos LGPD, termos de uso), visão "básica" de outros membros, Grupos da Casa, relatório semanal, cartão do visitante.

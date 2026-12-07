@@ -71,7 +71,9 @@ img { max-width: 100%; }
   min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 1rem;
   background: #1e5bd6; color: #fff; font-family: var(--fonte-texto);
 }
-.abertura p { font-size: 1.1rem; opacity: 0.9; }
+.abertura p { font-size: 1.1rem; opacity: 0.9; max-width: 22rem; text-align: center; margin: 0 1rem; }
+.abertura .abertura-sobre { font-size: 0.95rem; opacity: 0.85; }
+.abertura a { color: #fff; }
 
 /* Acessibilidade: pular para o conteúdo */
 .pular { position: absolute; left: -999px; top: 0; background: var(--superficie); padding: 0.75rem 1rem; z-index: 100; }
@@ -212,6 +214,7 @@ select { width: auto; }
 .login-acoes { width: 100%; max-width: 22rem; display: flex; flex-direction: column; gap: 0.9rem; }
 .login-acoes .pequeno { color: rgb(255 255 255 / 0.85); }
 .link-claro { color: #fff; font-weight: 600; }
+.login-legal a { font-weight: 600; }
 
 /* ---------------------------------------------------------------------
    Início e menus

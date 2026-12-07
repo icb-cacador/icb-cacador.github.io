@@ -78,6 +78,19 @@ Os testes de permissão rodam as migrações num Postgres embutido (PGlite) com 
 4. No Supabase: *Authentication → URL Configuration*:
    - **Site URL:** `https://SEU-USUARIO.github.io/icb-cacador/`
    - **Redirect URLs:** a mesma URL e `http://localhost:5173/` (para desenvolvimento).
+5. **Modo de teste → produção.** Enquanto o app não está publicado, deixe a tela de permissão em **Teste** e
+   cadastre em *Público → Usuários de teste* os e-mails de quem vai testar (até 100). Depois do primeiro deploy,
+   preencha em *Branding*:
+   - Página inicial: `https://SEU-USUARIO.github.io/icb-cacador/`
+   - Política de privacidade: `https://SEU-USUARIO.github.io/icb-cacador/privacidade.html`
+   - Termos de serviço: `https://SEU-USUARIO.github.io/icb-cacador/termos.html`
+   - Domínios autorizados: `SEU-USUARIO.github.io` e `SEU-PROJETO.supabase.co`
+
+   e clique em **Publicar app**. Como o app só pede nome, e-mail e foto, não exige verificação do Google
+   (se enviar um logo, o Google pede verificação de marca, que leva alguns dias).
+
+As páginas `public/privacidade.html` e `public/termos.html` são estáticas (abrem sem login e sem JavaScript).
+Revise os textos com a liderança antes de divulgar o app.
 
 ### 3. GitHub
 1. Crie o repositório (ex.: `icb-cacador`) e envie o código (`git push`).
@@ -133,4 +146,4 @@ pg_restore --clean --if-exists --no-owner -d "postgresql://...(URL do banco)..."
 
 - RLS ligada em todas as tabelas, testada papel por papel (`tests/permissoes.test.ts`).
 - Segredos só em *secrets* do GitHub/Supabase; no front-end vai apenas a *anon key*, que é pública por natureza.
-- **Atenção:** o repositório público mostra o e-mail do primeiro ADM na migração `20261207140502_dados_iniciais.sql`. Se preferir, troque por outro e-mail antes do primeiro deploy, ou ajuste depois em `configuracoes`.
+- **Atenção:** o repositório público mostra o e-mail do primeiro ADM na migração `20261207145439_dados_iniciais.sql`. Se preferir, troque por outro e-mail antes do primeiro deploy, ou ajuste depois em `configuracoes`.

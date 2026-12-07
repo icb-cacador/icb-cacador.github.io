@@ -25,6 +25,15 @@
     <meta property="og:title" content="ICB Caçador" />
     <meta property="og:description" content="Uma família para fazer parte." />
     <meta property="og:image" content="/icons/icon-512.png" />
+    <style>
+      /* Abertura visível antes do JavaScript carregar */
+      body { margin: 0; }
+      .abertura { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem;
+        background: #1e5bd6; color: #fff; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; text-align: center; padding: 1rem; box-sizing: border-box; }
+      .abertura p { margin: 0; max-width: 22rem; font-size: 1.1rem; }
+      .abertura .abertura-sobre { font-size: 0.95rem; opacity: 0.85; }
+      .abertura a { color: #fff; }
+    </style>
   </head>
   <body>
     <div id="app">
@@ -32,6 +41,9 @@
       <div class="abertura">
         <img src="/logo-branco.png" alt="ICB Caçador" width="160" height="167" />
         <p>Uma família para fazer parte</p>
+        <p class="abertura-sobre">App da ICB Caçador (Igreja Casa da Bênção de Caçador – SC) para membros e visitantes:
+          nossa cultura e valores, Grupos da Casa, agenda e crescimento espiritual.</p>
+        <p class="abertura-links"><a href="privacidade.html">Política de Privacidade</a> · <a href="termos.html">Termos de Uso</a></p>
       </div>
     </div>
     <noscript>Para usar o app ICB Caçador, ative o JavaScript do navegador.</noscript>
