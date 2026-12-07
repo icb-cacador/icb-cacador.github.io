@@ -329,3 +329,73 @@ code { font-size: 0.85em; background: var(--destaque-suave); padding: 0.05rem 0.
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 /* Contraste AA no modo escuro: texto escuro sobre o azul claro */
 [data-tema='escuro'] .botao-primario { color: #0f1729; }
+
+/* ---------------------------------------------------------------------
+   Computador: menu lateral, conteúdo mais largo e letra um pouco maior.
+   No celular continua tudo como acima (abas embaixo).
+   --------------------------------------------------------------------- */
+.so-lateral { display: none; }
+
+@media (min-width: 60rem) {
+  html { font-size: calc(17px * var(--escala)); }
+
+  .com-abas {
+    display: grid; grid-template-columns: 17rem minmax(0, 1fr); grid-template-rows: auto 1fr;
+    min-height: 100vh;
+  }
+  .com-abas .topo { grid-column: 2; grid-row: 1; padding-left: 2.5rem; padding-right: 2.5rem; }
+  .com-abas .topo-logo { display: none; }
+  .com-abas .conteudo { grid-column: 2; grid-row: 2; width: 100%; }
+  .conteudo, .com-abas .conteudo { max-width: 68rem; gap: 1.25rem; padding: 2rem 2.5rem 3rem; }
+
+  .abas {
+    grid-column: 1; grid-row: 1 / span 2;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 0.2rem;
+    padding: 1.25rem 0.75rem 0.75rem;
+    border-top: 0; border-right: 1px solid var(--borda); box-shadow: none;
+  }
+  .so-lateral { display: flex; }
+  .aba {
+    flex-direction: row; justify-content: flex-start; gap: 0.85rem;
+    min-height: 2.9rem; padding: 0 0.9rem; border-radius: 10px; font-size: 1rem;
+  }
+  .aba:hover { background: var(--fundo); color: var(--texto); }
+  .aba[aria-current='page'] { background: var(--destaque-suave); color: var(--destaque); }
+  /* Numa tela de gestão, só o item de gestão fica marcado (não o "Mais") */
+  .abas:has(.so-lateral[aria-current]) .aba:not(.so-lateral)[aria-current] { background: none; color: var(--texto-suave); }
+
+  .lateral-marca {
+    align-items: center; gap: 0.75rem; padding: 0 0.6rem 1.25rem;
+    color: var(--texto); text-decoration: none;
+    font-family: var(--fonte-titulo); font-size: 1.35rem; font-weight: 600;
+  }
+  [data-tema='escuro'] .lateral-marca img { filter: invert(1); }
+  .lateral-titulo {
+    margin: 1.25rem 0.9rem 0.3rem; font-size: 0.75rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--texto-suave);
+  }
+  .lateral-perfil {
+    margin-top: auto; align-items: center; gap: 0.75rem; padding: 0.9rem 0.6rem 0.25rem;
+    border-top: 1px solid var(--borda); color: var(--texto); text-decoration: none;
+  }
+  .lateral-perfil > span { display: flex; flex-direction: column; min-width: 0; }
+  .lateral-perfil strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lateral-perfil small { color: var(--texto-suave); }
+
+  .aviso { bottom: 1.5rem; }
+
+  /* Início em painel de duas colunas */
+  .conteudo-painel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .conteudo-painel > .saudacao, .conteudo-painel > .cartao-valor { grid-column: 1 / -1; }
+  .cartao-valor { padding: 1.5rem 1.75rem; }
+  .cartao-valor .frase-grande { font-size: 1.7rem; }
+
+  /* Nossa Cultura */
+  .cultura-topo { margin: -2rem -2.5rem 0; padding: 3rem 2.5rem 2.5rem; }
+  .propositos { grid-template-columns: repeat(3, 1fr); }
+  .lista-valores { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+}
+
+/* Botão oficial do Google no login */
+.login-botao, .login-botao-google { width: 100%; min-height: 2.75rem; display: flex; justify-content: center; }

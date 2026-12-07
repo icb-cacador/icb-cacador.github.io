@@ -11,7 +11,8 @@ import app from './config/app.json';
 import { avisar, h, icone, publico, trocar } from './nucleos/base/dom';
 import { aplicarPreferencias } from './nucleos/base/preferencias';
 import { caminhoAtual, encontrarRota, type Rota } from './nucleos/base/roteador';
-import { aoMudarSessao, estado, iniciarSessao, pode } from './nucleos/base/sessao';
+import { aoMudarSessao, estado, iniciarSessao, nomePapel, pode } from './nucleos/base/sessao';
+import { avatar } from './nucleos/pessoas/telas';
 import { supabaseConfigurado } from './nucleos/base/supabase';
 import { telaAuditoria } from './nucleos/auditoria/telas';
 import { telaEditarCultura, telaNossaCultura } from './nucleos/cultura/telas';
@@ -108,13 +109,27 @@ async function desenhar() {
     !logado && h('a', { class: 'topo-entrar', href: '#/' }, 'Entrar'),
   );
 
-  const nav = logado &&
+  // Navegação: no celular, abas embaixo; no computador (CSS), menu lateral com a gestão
+  const linkNav = (href: string, nomeIcone: string, rotulo: string, atual: boolean, classe = 'aba') =>
+    h('a', { class: classe, href, 'aria-current': atual ? 'page' : undefined }, icone(nomeIcone, 24), h('span', null, rotulo));
+  const gestao = [
+    pode('pessoas', 'ver_todas') && linkNav('#/gestao/pessoas', 'pessoas', 'Pessoas e papéis', caminho === '/gestao/pessoas', 'aba so-lateral'),
+    pode('cultura', 'editar') && linkNav('#/cultura/editar', 'lapis', 'Editar Nossa Cultura', caminho === '/cultura/editar', 'aba so-lateral'),
+    pode('auditoria', 'ver') && linkNav('#/gestao/auditoria', 'escudo', 'Auditoria', caminho === '/gestao/auditoria', 'aba so-lateral'),
+  ].filter(Boolean) as HTMLElement[];
+  const eu = estado.pessoa;
+  const nav = logado && eu &&
     h('nav', { class: 'abas', 'aria-label': 'Navegação principal' },
-      ABAS.map((a) =>
-        h('a', { class: 'aba', href: a.href, 'aria-current': rota.aba === a.id ? 'page' : undefined },
-          icone(a.id, 24),
-          h('span', null, a.rotulo),
-        ),
+      h('a', { class: 'lateral-marca so-lateral', href: '#/' },
+        h('img', { src: publico('simbolo.png'), alt: '', width: 40, height: 40 }),
+        h('span', null, app.nome),
+      ),
+      ABAS.map((a) => linkNav(a.href, a.id, a.rotulo, rota.aba === a.id)),
+      gestao.length > 0 && h('p', { class: 'lateral-titulo so-lateral' }, 'Gestão'),
+      gestao,
+      h('a', { class: 'lateral-perfil so-lateral', href: '#/perfil' },
+        avatar(eu, 36),
+        h('span', null, h('strong', null, eu.nome || 'Meu perfil'), h('small', null, nomePapel(eu.papel))),
       ),
     );
 

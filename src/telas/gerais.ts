@@ -4,6 +4,7 @@ import { avisar, h, icone, mensagemDeErro, publico, trocar } from '../nucleos/ba
 import { ESCALAS, lerPreferencias, salvarPreferencias, type Tema } from '../nucleos/base/preferencias';
 import { entrarComGoogle, estado, nomePapel, pode, sair } from '../nucleos/base/sessao';
 import { supabaseConfigurado } from '../nucleos/base/supabase';
+import { desenharBotaoGoogle } from '../nucleos/base/google';
 import { carregarCultura, doTipo, indiceDaSemana } from '../nucleos/cultura/dados';
 import { avatar } from '../nucleos/pessoas/telas';
 
@@ -27,6 +28,15 @@ export function telaLogin(alvo: HTMLElement) {
       avisar(mensagemDeErro(e), 'erro');
     }
   });
+  // Botão oficial do Google quando possível; senão, o botão próprio (redirecionamento)
+  const lugarBotao = h('div', { class: 'login-botao' }, botao);
+  if (supabaseConfigurado) {
+    const oficial = h('div', { class: 'login-botao-google' });
+    lugarBotao.replaceChildren(oficial);
+    void desenharBotaoGoogle(oficial, (e) => avisar(mensagemDeErro(e), 'erro')).then((ok) => {
+      if (!ok) lugarBotao.replaceChildren(botao);
+    });
+  }
   trocar(alvo, 
     h('main', { class: 'login' },
       h('div', { class: 'login-marca' },
@@ -34,7 +44,7 @@ export function telaLogin(alvo: HTMLElement) {
         h('p', { class: 'slogan' }, app.slogan),
       ),
       h('div', { class: 'login-acoes' },
-        botao,
+        lugarBotao,
         h('p', { class: 'pequeno' }, 'Use sua conta Google. Na primeira vez, você entra como Visitante.'),
         h('a', { href: '#/cultura', class: 'link-claro' }, 'Conheça a nossa cultura'),
         h('a', { href: '#/instalar', class: 'link-claro' }, 'Como instalar o app no celular'),
@@ -77,6 +87,7 @@ function logoGoogle() {
 // ---------------------------------------------------------------------
 export async function telaInicio(alvo: HTMLElement) {
   const eu = estado.pessoa!;
+  alvo.classList.add('conteudo-painel');
   const primeiroNome = (eu.nome || '').split(' ')[0];
   const hora = new Date().getHours();
   const saudacao = hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';

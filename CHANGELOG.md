@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.1] — 2026-12-07 — Ajustes após o primeiro teste
+
+- No computador: menu lateral (com os itens de gestão e o seu perfil), telas mais largas, letra um pouco maior e Início em duas colunas. No celular, as abas continuam embaixo.
+- Textos dos 13 valores ALICERCE FORTE revisados: mais curtos e acolhedores.
+- Login com o botão oficial do Google (mostra o endereço do app, não o do banco). Precisa da variável `VITE_GOOGLE_CLIENT_ID` no GitHub; sem ela, ou no iPhone com o app instalado, usa o login por redirecionamento.
+
 ## [0.1.0] — 2026-12-07 — Fase 0: Fundação
 
 ### Entregue
