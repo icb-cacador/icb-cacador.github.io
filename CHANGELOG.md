@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0] — 2026-12-07 — Identidade visual "Água viva"
+
+- Novo visual: sálvia e petróleo, fontes Lora (títulos) e DM Sans (texto), fundo com degradê, círculos de luz e granulação leve; barra do topo clara; modo escuro em tons de petróleo.
+- Tela de entrada com a foto de um abraço (transparente sobre o petróleo); no computador em tela dividida, no celular com o login numa folha branca.
+- Início: data, saudação, valor da semana, próximo culto (domingo, 09:30h) e acesso rápido em lista.
+- Ícones, tela de abertura e páginas de privacidade e termos no novo visual.
+
 ## [0.1.1] — 2026-12-07 — Ajustes após o primeiro teste
 
 - No computador: menu lateral (com os itens de gestão e o seu perfil), telas mais largas, letra um pouco maior e Início em duas colunas. No celular, as abas continuam embaixo.
