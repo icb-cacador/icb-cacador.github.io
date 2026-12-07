@@ -38,7 +38,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: Aplicar migrações
         if: env.SUPABASE_DB_URL != ''
-        run: npx --yes supabase@latest db push --db-url "$SUPABASE_DB_URL" --include-all
+        run: npx --yes supabase@latest db push --db-url "$SUPABASE_DB_URL" --include-all --yes
       - name: Aviso
         if: env.SUPABASE_DB_URL == ''
         run: echo "::warning::SUPABASE_DB_URL não configurado — migrações não aplicadas automaticamente."
