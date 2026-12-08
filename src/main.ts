@@ -13,6 +13,7 @@ import { telaAniversariantes } from './nucleos/comunicacao/aniversarios';
 import { telaNovoPedidoOracao, telaOracao, telaPedidoOracao } from './nucleos/comunicacao/oracao';
 import { telaMural, telaMuralGrupo, telaNovoPost, telaPost } from './nucleos/comunicacao/mural';
 import { souMembroDoChat, telaConversa, telaConversas, telaNovaConversa } from './nucleos/comunicacao/chat';
+import { telaAgenda, telaCultosFixos, telaEvento, telaFormEvento } from './nucleos/agenda/agenda';
 import { registerSW } from 'virtual:pwa-register';
 import app from './config/app.json';
 import { avisar, h, icone, publico, trocar } from './nucleos/base/dom';
@@ -37,7 +38,7 @@ import { telaCulto, telaGestaoMinistracoes } from './nucleos/culto/telas';
 import { telaAviso, telaAvisos, telaNovoAviso } from './nucleos/comunicacao/avisos';
 import { telaCartaoVisitante, telaQRVisitante, telaRaizes } from './nucleos/raizes/telas';
 import {
-  telaConfiguracoes, telaEmBreve, telaInicio, telaInstalar, telaLogin, telaMais,
+  telaConfiguracoes, telaInicio, telaInstalar, telaLogin, telaMais,
 } from './telas/gerais';
 
 aplicarPreferencias();
@@ -82,8 +83,11 @@ const rotas: Rota[] = [
   { caminho: '/gc/:id/multiplicar', titulo: 'Multiplicar grupo', aba: 'gc', voltar: '/gc/:id', render: telaMultiplicar },
   { caminho: '/ministerios', titulo: 'Ministérios', aba: 'mais', voltar: '/mais', render: telaMinisterios },
   { caminho: '/ministerios/:id', titulo: 'Ministério', aba: 'mais', voltar: '/ministerios', render: telaGrupo },
-  { caminho: '/agenda', titulo: 'Agenda', aba: 'agenda',
-    render: telaEmBreve('Cultos, eventos, reuniões de Grupo da Casa e as suas escalas vão aparecer aqui.') },
+  { caminho: '/agenda', titulo: 'Agenda', aba: 'agenda', render: telaAgenda },
+  { caminho: '/agenda/novo', titulo: 'Novo evento', aba: 'agenda', voltar: '/agenda', render: telaFormEvento },
+  { caminho: '/agenda/fixos', titulo: 'Cultos fixos', aba: 'agenda', voltar: '/agenda', render: telaCultosFixos },
+  { caminho: '/agenda/:id', titulo: 'Evento', aba: 'agenda', voltar: '/agenda', render: telaEvento },
+  { caminho: '/agenda/:id/editar', titulo: 'Editar evento', aba: 'agenda', voltar: '/agenda/:id', render: telaFormEvento },
   { caminho: '/crescer', titulo: 'Crescer', aba: 'crescer', render: telaCrescer },
   { caminho: '/mais', titulo: 'Mais', aba: 'mais', render: telaMais },
   { caminho: '/cultura', titulo: 'Nossa Cultura', aba: 'crescer', publica: true, voltar: '/crescer', render: telaNossaCultura },

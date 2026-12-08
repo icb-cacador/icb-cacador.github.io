@@ -1,6 +1,16 @@
 # Changelog
 
-## [0.10.0] — não publicado — Fase 1B, Etapa 4: Chat
+## [0.11.0] — não publicado — Fase 1C, Etapa 1: Agenda
+
+- Aba **Agenda** (antes "em breve"): lista dos próximos 60 dias e visão do mês, com filtros (Tudo, Cultos, Meu GC, Ministérios, Eventos) e cor por propósito.
+- Cultos fixos que aparecem sozinhos pelas próximas 12 semanas: domingo 9h30 Culto de Celebração (no 1º domingo do mês, Culto de Santa Ceia), quinta 15h30 Reunião de Oração e sexta 19h30 Oração e Louvor. Pastores e ADM mudam os fixos em "Cultos fixos" e podem mudar ou cancelar uma data só (feriado); quem é do público recebe o aviso do cancelamento.
+- O encontro do seu Grupo da Casa (e dos ministérios com dia e horário) entra na agenda de quem participa.
+- Eventos criados por pastores, ADM e líderes de ministério, para a igreja toda, para grupos/ministérios escolhidos ou só para a liderança. Cada evento tem propósito (obrigatório), data e horário (pode terminar em outro dia), local, responsável e descrição; o público recebe uma notificação.
+- Página do evento com "Abrir no mapa", "Google Agenda" e arquivo .ics para outros calendários.
+- Card "Próximos na agenda" no Início e a categoria "Agenda" nas preferências de notificação.
+- 10 testes novos (241 no total).
+
+## [0.10.0] — 2026-12-08 — Fase 1B, Etapa 4: Chat
 
 - Conversas (Mais → Conversas, card no Início quando há mensagens não lidas e menu lateral no computador). Só texto nesta etapa.
 - Cada Grupo da Casa, ministério e equipe já tem a sua conversa (atalho "Conversa do grupo" na página do grupo). Só participam as pessoas do grupo e quem tem função nele; quem entra ou sai do grupo entra ou sai da conversa sozinho. Pastores e supervisão não leem os grupos de que não fazem parte.

@@ -1008,3 +1008,81 @@ details.cartao.form-detalhe > summary { margin: -0.25rem 0; }
 .chat-escrever:focus-within { border-color: var(--destaque); }
 @media (min-width: 60rem) { .chat-escrever { bottom: 1rem; } .chat-mensagens { min-height: calc(100dvh - 16rem); } }
 .chat-antigas[hidden], .chat-acoes[hidden] { display: none; }
+
+/* ---------------------------------------------------------------------
+   Agenda
+   --------------------------------------------------------------------- */
+.prop-adoracao { --prop: #c58a2b; }
+.prop-comunhao { --prop: #2f6f73; }
+.prop-discipulado { --prop: #5b5bb0; }
+.prop-servico { --prop: #3f8a4e; }
+.prop-missoes { --prop: #b5543a; }
+[data-tema='escuro'] .prop-adoracao { --prop: #e3b35c; }
+[data-tema='escuro'] .prop-comunhao { --prop: #7fbdb8; }
+[data-tema='escuro'] .prop-discipulado { --prop: #9d9df0; }
+[data-tema='escuro'] .prop-servico { --prop: #7fc98c; }
+[data-tema='escuro'] .prop-missoes { --prop: #ec8f74; }
+.proposito-ponto { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--prop); flex-shrink: 0; display: inline-block; }
+.prop-fundo-adoracao, .prop-fundo-comunhao, .prop-fundo-discipulado, .prop-fundo-servico, .prop-fundo-missoes { color: #fff; }
+.prop-fundo-adoracao { background: #c58a2b; } .prop-fundo-comunhao { background: #2f6f73; } .prop-fundo-discipulado { background: #5b5bb0; }
+.prop-fundo-servico { background: #3f8a4e; } .prop-fundo-missoes { background: #b5543a; }
+
+.agenda-acoes { align-items: center; }
+.agenda-modo { display: inline-flex; align-items: center; gap: 0.4rem; }
+.chips-rolagem { overflow-x: auto; scrollbar-width: none; margin-top: 0.25rem; padding-bottom: 0.15rem; }
+.chips-rolagem::-webkit-scrollbar { display: none; }
+.chips-rolagem .chip { flex-shrink: 0; }
+.chips-quebra { flex-wrap: wrap; margin: 0.25rem 0 0.75rem; }
+.agenda-corpo { display: flex; flex-direction: column; gap: 1rem; }
+.agenda-dia-titulo { font-family: var(--fonte-texto); font-size: 0.95rem; font-weight: 700; color: var(--texto-suave); margin: 0 0 0.4rem; }
+.agenda-lista { display: flex; flex-direction: column; padding: 0.25rem 0.5rem; }
+.agenda-lista > .agenda-item + .agenda-item { border-top: 1px solid var(--borda); }
+.agenda-item { display: flex; align-items: center; gap: 0.85rem; padding: 0.7rem 0.4rem; color: inherit; text-decoration: none; }
+.agenda-item:hover { background: var(--salvia); border-radius: 10px; }
+.agenda-hora { width: 3.4rem; flex-shrink: 0; font-weight: 700; color: var(--destaque); display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
+.agenda-hora small { font-weight: 600; color: var(--texto-suave); font-size: 0.72rem; text-transform: capitalize; }
+.agenda-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.agenda-texto strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agenda-texto small { color: var(--texto-suave); font-size: 0.83rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agenda-item.cancelado strong { text-decoration: line-through; color: var(--texto-suave); }
+.agenda-item.cancelado small { color: var(--erro); font-weight: 600; }
+.agenda-item.tipo-culto strong::before { content: ''; }
+.agenda-legenda { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; align-items: center; }
+.legenda-item { display: inline-flex; align-items: center; gap: 0.35rem; }
+.agenda-inicio h2 { margin: 0; font-size: 1.1rem; }
+.agenda-inicio .agenda-lista { padding: 0; margin-top: 0.4rem; }
+
+.cal-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+.cal-topo strong { font-family: var(--fonte-titulo); font-size: 1.15rem; }
+.cal-grade { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.2rem; text-align: center; }
+.cal-cab { font-size: 0.75rem; font-weight: 700; color: var(--texto-suave); padding: 0.25rem 0; }
+.cal-dia { aspect-ratio: 1; min-height: 2.6rem; border: 1px solid transparent; border-radius: 10px; background: transparent; color: inherit; font: inherit;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem; cursor: pointer; padding: 0; }
+.cal-dia:hover { background: var(--salvia); }
+.cal-dia.hoje > span:first-child { color: var(--destaque); font-weight: 800; }
+.cal-dia[aria-pressed='true'] { background: var(--destaque-suave); border-color: var(--destaque); }
+.cal-pontos { display: flex; gap: 2px; min-height: 5px; }
+.cal-pontos i { width: 5px; height: 5px; border-radius: 50%; background: var(--prop); }
+
+.evento-detalhe h2 { margin: 0.35rem 0 0.5rem; }
+.evento-detalhe.cancelado h2 { text-decoration: line-through; color: var(--texto-suave); }
+.evento-linha { display: flex; align-items: flex-start; gap: 0.5rem; margin: 0.35rem 0; }
+.evento-linha > svg { margin-top: 0.15rem; }
+.evento-linha > svg { color: var(--destaque); flex-shrink: 0; }
+.evento-descricao { white-space: pre-line; line-height: 1.55; margin: 0.9rem 0; }
+.evento-responsavel { display: flex; align-items: center; gap: 0.6rem; margin: 0.75rem 0; }
+.evento-responsavel > span { display: flex; flex-direction: column; }
+.evento-responsavel small { color: var(--texto-suave); font-size: 0.78rem; }
+.evento-agenda { justify-content: flex-start; margin-top: 0.75rem; }
+.evento-agenda .botao { display: inline-flex; align-items: center; gap: 0.4rem; }
+.grupos-evento { border: 1px solid var(--borda); border-radius: 12px; padding: 0.5rem 0.9rem; margin: 0 0 0.75rem; }
+.grupos-evento[hidden] { display: none; }
+.grupos-evento legend { font-weight: 600; font-size: 0.9rem; padding: 0 0.3rem; }
+.form-horario { grid-template-columns: 1fr 1fr !important; gap: 0 0.6rem; }
+.form-horario > :first-child { grid-column: 1 / -1; }
+@media (min-width: 40rem) { .form-horario { grid-template-columns: 1.3fr 1fr 1fr !important; } .form-horario > :first-child { grid-column: auto; } }
+.form-fixo { margin-top: 0.5rem; }
+details.inativo summary { opacity: 0.6; }
+.form-evento .grade-2, .form-evento .grade-3, .form-fixo .grade-2, .form-fixo .grade-3 { display: grid; gap: 0 0.6rem; }
+.form-evento .grade-2 > *, .form-evento .grade-3 > *, .form-fixo .grade-2 > *, .form-fixo .grade-3 > * { min-width: 0; }
+.form-evento .campo > :is(input, select, textarea), .form-fixo .campo > :is(input, select, textarea) { width: 100%; min-width: 0; box-sizing: border-box; }

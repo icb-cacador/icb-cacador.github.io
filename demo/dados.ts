@@ -303,10 +303,28 @@ Teremos café da manhã para todos.`, null, 'Helena Prado', `now() - interval '5
   await q(`update conversa_estado set lida_ate = now() - interval '22 hours' where conversa_id = $1 and pessoa_id = $2`, [chatEdina, ids['Josiane Kurtz']]);
   await q(`insert into conversa_estado (conversa_id, pessoa_id, lida_ate) values ($1, $2, now())
            on conflict (conversa_id, pessoa_id) do update set lida_ate = now()`, [chatPatricia, ids['Josiane Kurtz']]);
+  // Agenda: eventos avulsos (os cultos fixos já vêm da migração) e um feriado cancelado
+  const eventosDemo: [string, string, string, number, string, string, number, string, string, string[], string][] = [
+    // título, tipo, propósito, daqui a N dias, início, fim, dias de duração, local, público, grupos, criado por
+    ['Ensaio do Louvor', 'reuniao', 'adoracao', 2, '19:30', '21:30', 0, 'ICB Caçador · Rua Coronel Vidal Ramos, 386', 'grupos', [min['Louvor']], 'Gabriel Rech'],
+    ['Encontro de líderes', 'reuniao', 'discipulado', 3, '20:00', '21:30', 0, 'ICB Caçador · Rua Coronel Vidal Ramos, 386', 'lideranca', [], 'Helena Prado'],
+    ['Bazar beneficente', 'evento', 'servico', 4, '09:00', '16:00', 0, 'Salão da igreja', 'todos', [], 'Helena Prado'],
+    ['Cantata de Natal', 'evento', 'missoes', 13, '19:30', '21:00', 0, 'Praça Coronel Lara', 'todos', [], 'Gabriel Rech'],
+    ['Retiro de casais', 'evento', 'comunhao', 26, '18:00', '12:00', 2, 'Chácara Recanto da Paz', 'todos', [], 'Helena Prado'],
+    ['Treinamento de professores do Kids', 'reuniao', 'discipulado', 9, '14:00', '16:00', 0, 'Sala do Kids', 'grupos', [min['Kids']], 'Camila Lima'],
+  ];
+  for (const [titulo, tipo, prop, dias, ini, fim, duracao, local, pub, grupos, por] of eventosDemo) {
+    await q(`insert into eventos (titulo, tipo, proposito, inicio, fim, local, publico, grupos, responsavel_id, criado_por, avisar, descricao)
+             values ($1, $2, $3, instante_local(hoje_local() + $4::int, $5::time), instante_local(hoje_local() + $4::int + $6::int, $7::time),
+                     $8, $9, $10, $11, $11, false, $12)`,
+      [titulo, tipo, prop, dias, ini, duracao, fim, local, pub, grupos, ids[por],
+       titulo === 'Retiro de casais' ? 'Três dias para cuidar do casamento, com ministrações, momentos a dois e muita comunhão.\nInscrições em breve.' : '']);
+  }
+  await q(`update eventos set cancelado = true where fixo_id is not null and data_fixa = '2026-12-25'`);
   await q(`select set_config('icb.sistema', '', false)`);
 
   // No demo nada é enviado de verdade
-  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat')`);
+  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado')`);
 
   // Pedido de exclusão aguardando o ADM
   await q(`select set_config('icb.sistema', '1', false)`);
