@@ -5,8 +5,8 @@ self.addEventListener('push', (evento) => {
   const escopo = self.registration.scope;
   evento.waitUntil(self.registration.showNotification(d.titulo || 'ICB Caçador', {
     body: d.corpo || '',
-    icon: d.icone || new URL('icons/icon-192.png', escopo).href,
-    badge: new URL('favicon-32.png', escopo).href,
+    icon: new URL('icons/notificacao-192.png', escopo).href,
+    badge: new URL('icons/selo-96.png', escopo).href,
     tag: d.tag,
     lang: 'pt-BR',
     data: { url: new URL(d.url || '#/', escopo).href },
@@ -20,8 +20,10 @@ self.addEventListener('notificationclick', (evento) => {
     const abertas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of abertas) {
       if (c.url.startsWith(self.registration.scope)) {
+        // App já aberto: troca de tela sem recarregar (o app escuta 'abrir')
         await c.focus();
-        return c.navigate(destino).catch(() => c.postMessage({ tipo: 'abrir', url: destino }));
+        c.postMessage({ tipo: 'abrir', url: destino });
+        return;
       }
     }
     return self.clients.openWindow(destino);

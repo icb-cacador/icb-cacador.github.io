@@ -15,7 +15,7 @@ export default defineConfig(async ({ mode }) => ({
     mode === 'demo' && (await import('./demo/servidor.ts')).servidorDemo(import.meta.dirname),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['favicon.png', 'favicon-32.png', 'logo.png', 'logo-branco.png', 'simbolo.png', 'simbolo-branco.png', 'icons/apple-touch-icon.png'],
+      includeAssets: ['favicon.png', 'favicon-32.png', 'logo.png', 'logo-branco.png', 'simbolo.png', 'simbolo-branco.png', 'icons/apple-touch-icon.png', 'icons/notificacao-192.png', 'icons/selo-96.png'],
       manifest: {
         name: app.nome,
         short_name: app.nomeCurto,

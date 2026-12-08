@@ -214,6 +214,11 @@ async function desenhar() {
 }
 
 window.addEventListener('hashchange', desenhar);
+// Toque numa notificação com o app já aberto: o service worker pede para abrir a tela certa
+navigator.serviceWorker?.addEventListener('message', (e) => {
+  const url = e.data?.tipo === 'abrir' && typeof e.data.url === 'string' ? new URL(e.data.url) : null;
+  if (url && url.origin === location.origin) location.hash = url.hash || '#/';
+});
 aoMudarSessao(desenhar);
 
 // ---------------------------------------------------------------------
