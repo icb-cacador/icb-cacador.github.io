@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.7.0] — não publicado — Fase 1B, Etapa 1: Avisos oficiais e preferências de notificação
+## [0.7.0] — 2026-12-08 — Fase 1B, Etapa 1: Avisos oficiais e preferências de notificação
 
 - Avisos oficiais: pastores e ADM publicam para a igreja toda ou qualquer grupo; líderes, para o próprio GC ou ministério; supervisores, para a rede (chega a todos os GCs dela). Opção "só para a liderança".
 - O aviso chega por push a quem é do público escolhido, pode ser agendado, fixado no Início e editado ou apagado (o push pendente é cancelado).
