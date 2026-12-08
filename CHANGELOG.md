@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.5.0] — não publicado — Fase 1A, Etapa 3: Relatório do GC e cartão do visitante
+## [0.5.0] — 2026-12-07 — Fase 1A, Etapa 3: Relatório do GC e cartão do visitante
 
 - Relatório semanal do Grupo da Casa em menos de 1 minuto: teve encontro? (sim/não com motivo), data, presença com toques, visitantes, tema (já vem do material da semana), testemunhos e pedidos de oração, e observações de cuidado privadas (só liderança, supervisão e pastores). Dá para corrigir depois.
 - Sem internet: o relatório fica guardado no celular e é enviado sozinho quando a conexão volta.
