@@ -162,7 +162,7 @@ async function desenhar() {
   const cabecalho = h('header', { class: 'topo' },
     voltar
       ? h('a', { class: 'topo-voltar', href: '#' + voltar, 'aria-label': 'Voltar' }, icone('voltar', 26))
-      : h('img', { class: 'topo-logo', src: publico('simbolo.png'), alt: '', width: 32, height: 32 }),
+      : h('img', { class: 'topo-logo', src: publico('simbolo.png'), alt: '', width: 32, height: 26 }),
     h('h1', { class: 'topo-titulo' }, rota.aba === 'inicio' && !rota.voltar ? app.nome : (TITULOS_SECAO[params.secao] ?? rota.titulo)),
     !logado && h('a', { class: 'topo-entrar', href: '#/' }, 'Entrar'),
   );
@@ -186,7 +186,7 @@ async function desenhar() {
   const nav = logado && eu && rota.caminho !== '/boas-vindas' &&
     h('nav', { class: 'abas', 'aria-label': 'Navegação principal' },
       h('a', { class: 'lateral-marca so-lateral', href: '#/' },
-        h('img', { src: publico('simbolo.png'), alt: '', width: 40, height: 40 }),
+        h('img', { src: publico('simbolo.png'), alt: '', width: 40, height: 33 }),
         h('span', null, app.nome),
       ),
       ABAS.map((a) => linkNav(a.href, a.id, a.rotulo, rota.aba === a.id && !caminho.startsWith('/pessoas')

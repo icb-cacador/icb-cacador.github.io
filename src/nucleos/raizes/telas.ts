@@ -55,7 +55,7 @@ export async function telaCartaoVisitante(alvo: HTMLElement) {
     window.scrollTo(0, 0);
     trocar(alvo,
       h('section', { class: 'visitante-obrigado' },
-        h('img', { src: publico('simbolo.png'), alt: '', width: 72, height: 72, class: 'simbolo-suave' }),
+        h('img', { src: publico('simbolo.png'), alt: '', width: 72, height: 59, class: 'simbolo-suave' }),
         h('h1', null, `Obrigado, ${nome.value.trim().split(' ')[0]}!`),
         h('p', null, 'Recebemos o seu contato. Alguém do nosso Ministério Raízes vai falar com você pelo WhatsApp nos próximos dias.'),
         querGC.checked && h('p', null, 'Vamos te ajudar a encontrar um Grupo da Casa perto de você. 🏡'),

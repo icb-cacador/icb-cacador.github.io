@@ -58,7 +58,7 @@ export function telaLogin(alvo: HTMLElement) {
       ),
       h('section', { class: 'login-painel' },
         h('div', { class: 'login-cartao' },
-          h('img', { class: 'login-simbolo', src: publico('simbolo.png'), alt: app.nome, width: 56, height: 56 }),
+          h('img', { class: 'login-simbolo', src: publico('simbolo.png'), alt: app.nome, width: 56, height: 46 }),
           h('h1', null, 'Bem-vindo(a) à ', h('em', null, app.nome)),
           h('p', { class: 'ajuda' }, 'Entre com a sua conta Google. Na primeira vez, você entra como Visitante.'),
           lugarBotao,
@@ -346,7 +346,7 @@ export function telaEmBreve(descricao: string) {
   return (alvo: HTMLElement) => {
     trocar(alvo, 
       h('section', { class: 'em-breve' },
-        h('img', { src: publico('simbolo.png'), alt: '', width: 80, height: 80, class: 'simbolo-suave' }),
+        h('img', { src: publico('simbolo.png'), alt: '', width: 80, height: 65, class: 'simbolo-suave' }),
         h('h2', null, 'Em construção'),
         h('p', null, descricao),
       ),

@@ -20,7 +20,7 @@ export async function telaBoasVindas(alvo: HTMLElement) {
     trocar(alvo,
       h('section', { class: 'assistente' },
         h('div', { class: 'assistente-topo' },
-          h('img', { src: publico('simbolo.png'), alt: '', width: 40, height: 40 }),
+          h('img', { src: publico('simbolo.png'), alt: '', width: 40, height: 33 }),
           total > 1 && h('ol', { class: 'assistente-passos', 'aria-label': `Passo ${passo} de ${total}` },
             Array.from({ length: total }, (_, i) =>
               h('li', { class: i + 1 < passo ? 'feito' : i + 1 === passo ? 'atual' : '' }))),

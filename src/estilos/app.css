@@ -116,6 +116,7 @@ img { max-width: 100%; }
 [data-tema='escuro'] .topo { background: rgb(18 26 26 / 0.8); }
 .topo-titulo { font-size: 1.2rem; margin: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .topo-logo { width: 1.9rem; height: 1.9rem; object-fit: contain; }
+img[src$='simbolo.png'], img[src$='logo.png'] { object-fit: contain; }
 [data-tema='escuro'] .topo-logo, [data-tema='escuro'] .lateral-marca img, [data-tema='escuro'] .cultura-topo img { filter: invert(1); }
 .topo-voltar { color: var(--texto); display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-left: -0.5rem; border-radius: 50%; }
 .topo-voltar:active { background: var(--destaque-suave); }
