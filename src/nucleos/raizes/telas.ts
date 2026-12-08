@@ -3,6 +3,7 @@
 import qrcode from 'qrcode-generator';
 import app from '../../config/app.json';
 import { avisar, h, icone, mensagemDeErro, publico, trocar } from '../base/dom';
+import { DECISOES } from '../agenda/relatorio';
 import { estado } from '../base/sessao';
 import { supabase } from '../base/supabase';
 import { carregarBairros, celularValido, dataBR, linkWhatsApp, mascararCelular } from '../pessoas/dados';
@@ -151,7 +152,8 @@ export function telaQRVisitante(alvo: HTMLElement) {
 // =====================================================================
 interface Visitante {
   id: string; nome: string; celular: string | null; bairro: string | null; como_conheceu: string | null;
-  primeira_vez: boolean | null; quer_gc: boolean; pedido_oracao: string | null; origem: 'cartao' | 'gc'; gc: string | null;
+  primeira_vez: boolean | null; quer_gc: boolean; pedido_oracao: string | null; origem: 'cartao' | 'gc' | 'culto'; gc: string | null; culto: string | null;
+  decisao: 'aceitou_jesus' | 'batismo' | 'reconciliacao' | null;
   etapa: string; observacoes: string | null; criado_em: string; contato_em: string | null; contato_por: string | null;
   registrado_por: string | null;
 }
@@ -195,9 +197,10 @@ export async function telaRaizes(alvo: HTMLElement) {
           h('div', null,
             h('strong', null, v.nome),
             h('span', { class: 'pequeno' }, [
-              v.origem === 'gc' ? `Visitou o GC ${v.gc ?? ''}${v.registrado_por ? ` (por ${v.registrado_por.split(' ')[0]})` : ''}` : 'Cartão do visitante',
-              dataBR(v.criado_em),
-            ].join(' · ')),
+              v.origem === 'gc' ? `Visitou o GC ${v.gc ?? ''}${v.registrado_por ? ` (por ${v.registrado_por.split(' ')[0]})` : ''}`
+                : v.origem === 'culto' ? `Visitou o ${v.culto ?? 'culto'}` : 'Cartão do visitante',
+              v.origem !== 'culto' && dataBR(v.criado_em),
+            ].filter(Boolean).join(' · ')),
           ),
           v.celular && h('a', { class: 'botao-icone', href: `${linkWhatsApp(v.celular)}?text=${encodeURIComponent(mensagem)}`, target: '_blank', rel: 'noopener', 'aria-label': `WhatsApp de ${v.nome}` }, icone('conversa', 20)),
         ),
@@ -205,6 +208,7 @@ export async function telaRaizes(alvo: HTMLElement) {
           atrasado && h('span', { class: 'selo selo-pendente' }, `Sem contato há ${Math.floor(horas(v.criado_em) / 24)} dias`),
           v.primeira_vez && h('span', { class: 'selo' }, 'Primeira vez'),
           v.quer_gc && h('span', { class: 'selo selo-lider' }, 'Quer um GC'),
+          v.decisao && h('span', { class: 'selo selo-decisao' }, DECISOES[v.decisao]),
         ),
         h('p', { class: 'pequeno' }, [v.celular, v.bairro, v.como_conheceu && `conheceu por: ${v.como_conheceu}`].filter(Boolean).join(' · ')),
         v.pedido_oracao && h('p', { class: 'pedido-oracao' }, '🙏 ', v.pedido_oracao),
@@ -216,7 +220,7 @@ export async function telaRaizes(alvo: HTMLElement) {
   };
   const filtros: [string, string][] = [['abertos', 'Em acompanhamento'], ['novos', 'Novos'], ['contato', 'Contato feito'], ['membro', 'Membros'], ['arquivado', 'Arquivados']];
   trocar(alvo,
-    h('p', { class: 'ajuda' }, 'Visitantes do cartão (QR) e dos Grupos da Casa. A meta é fazer o primeiro contato em até 48 horas.'),
+    h('p', { class: 'ajuda' }, 'Visitantes do cartão (QR), dos Grupos da Casa e dos relatórios de culto. A meta é fazer o primeiro contato em até 48 horas.'),
     h('div', { class: 'pilulas' }, filtros.map(([v, r]) => h('label', { class: 'pilula' },
       h('input', { type: 'radio', name: 'filtro-raizes', value: v, checked: v === filtro, onchange: () => { filtro = v; desenhar(); } }), r))),
     contagem,

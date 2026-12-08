@@ -1086,3 +1086,41 @@ details.inativo summary { opacity: 0.6; }
 .form-evento .grade-2, .form-evento .grade-3, .form-fixo .grade-2, .form-fixo .grade-3 { display: grid; gap: 0 0.6rem; }
 .form-evento .grade-2 > *, .form-evento .grade-3 > *, .form-fixo .grade-2 > *, .form-fixo .grade-3 > * { min-width: 0; }
 .form-evento .campo > :is(input, select, textarea), .form-fixo .campo > :is(input, select, textarea) { width: 100%; min-width: 0; box-sizing: border-box; }
+
+/* Relatório de culto */
+.selo-decisao { background: #6b3fa0; color: #fff; }
+.rc-numeros { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.4rem; margin: 0.5rem 0 0.75rem; }
+@media (max-width: 29.99rem) { .rc-numeros > :first-child:nth-last-child(odd) { grid-column: 1 / -1; } }
+@media (min-width: 30rem) { .rc-numeros { grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); } }
+.rc-pessoas-total { margin: 0.25rem 0 0; font-size: 1.05rem; }
+.rc-pessoas-total strong { font-size: 2rem; color: var(--destaque); margin-right: 0.15rem; }
+.rc-pessoas-total small { display: block; font-size: 0.85rem; color: var(--texto-suave); }
+.rc-numero { display: flex; flex-direction: column; padding: 0.5rem 0.55rem; border-radius: 0.75rem; background: var(--destaque-suave); }
+.rc-numero strong { font-size: 1.5rem; line-height: 1.1; color: var(--destaque); }
+.rc-numero small { font-size: 0.75rem; line-height: 1.2; color: var(--texto-suave); }
+.rc-total { font-weight: 700; margin: 0 0 0.5rem; }
+.form-relatorio-culto h2 { margin: 1.25rem 0 0.5rem; font-size: 1.05rem; }
+.form-relatorio-culto h2:first-child { margin-top: 0; }
+.form-relatorio-culto .grade-2, .form-relatorio-culto .grade-3 { min-width: 0; }
+.form-relatorio-culto .grade-2 > *, .form-relatorio-culto .grade-3 > * { min-width: 0; }
+.form-relatorio-culto .rc-pessoas { grid-template-columns: 1fr 1fr; }
+.form-relatorio-culto .rc-decisoes { grid-template-columns: repeat(3, 1fr); gap: 0 0.6rem; align-items: end; }
+.rc-decisoes .campo { font-size: 0.9rem; }
+.rc-visitantes { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 0.75rem; }
+.rc-visitantes:empty { display: none; }
+.rc-visitante { border: 1px solid var(--borda); border-radius: 0.75rem; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.rc-visitante-campos { display: grid; gap: 0.5rem; }
+@media (min-width: 40rem) { .rc-visitante-campos { grid-template-columns: 1.4fr 1fr; } }
+.rc-visitante .linha { flex-wrap: wrap; gap: 0.25rem 1rem; align-items: center; }
+.rc-visitante select { min-height: 2.5rem; flex: 1 1 10rem; }
+.rc-visitante .botao-icone { margin-left: auto; }
+.form-relatorio-culto > .botao-secundario { margin-bottom: 1rem; }
+.rc-lista-visitantes { list-style: none; padding: 0; margin: 0 0 0.75rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.rc-lista-visitantes li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
+.rc-periodo { list-style: none; padding: 0.25rem 0; }
+.rc-periodo li + li { border-top: 1px solid var(--borda); }
+.rc-periodo a { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 1rem; color: inherit; text-decoration: none; }
+.rc-data { display: flex; flex-direction: column; min-width: 4.6rem; font-weight: 600; font-size: 0.9rem; text-transform: capitalize; }
+.rc-data small { font-weight: 400; opacity: 0.75; }
+.rc-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.rc-texto small { opacity: 0.8; overflow-wrap: anywhere; }

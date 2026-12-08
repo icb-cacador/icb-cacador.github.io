@@ -321,6 +321,39 @@ Teremos café da manhã para todos.`, null, 'Helena Prado', `now() - interval '5
        titulo === 'Retiro de casais' ? 'Três dias para cuidar do casamento, com ministrações, momentos a dois e muita comunhão.\nInscrições em breve.' : '']);
   }
   await q(`update eventos set cancelado = true where fixo_id is not null and data_fixa = '2026-12-25'`);
+  // Cultos das últimas 3 semanas (no app real eles vão ficando no histórico) e um relatório preenchido
+  await q(`insert into eventos (fixo_id, data_fixa, titulo, descricao, tipo, proposito, inicio, fim, local, publico, grupos, avisar)
+           select f.id, d, f.titulo, f.descricao, f.tipo, f.proposito, instante_local(d, f.horario),
+                  instante_local(d, f.horario) + make_interval(mins => f.duracao_min), f.local, f.publico, f.grupos, false
+             from eventos_fixos f
+             cross join lateral (select g::date d from generate_series(hoje_local() - 21, hoje_local() - 1, interval '1 day') g) x
+            where f.ativo and extract(dow from d) = f.dia_semana
+              and case f.regra when 'primeira_do_mes' then extract(day from d) <= 7
+                               when 'exceto_primeira' then extract(day from d) > 7 else true end
+           on conflict do nothing`);
+  const domingos = (await q(`select id from eventos where tipo = 'culto' and extract(dow from data_fixa) = 0
+                               and data_fixa < hoje_local() order by data_fixa desc`)).rows.map((r) => r.id as string);
+  // o domingo mais recente fica pendente (aparece no Início da liderança do Raízes); os anteriores têm relatório
+  const relatorios: [number, number, number, string, string, number, number, number][] = [
+    [1, 118, 27, 'Raízes profundas', 'Pr.ª Helena Prado', 2, 1, 1],
+    [2, 104, 22, 'A videira e os ramos', 'Pr. Mateus', 0, 2, 0],
+  ];
+  for (const [i, ad, cr, tema, quem, aj, bat, rec] of relatorios) {
+    if (!domingos[i]) continue;
+    const r = (await q(`insert into culto_relatorios (evento_id, adultos, criancas, tema, ministrou, aceitaram_jesus, batismos, reconciliacoes, preenchido_por)
+                        values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning id`, [domingos[i], ad, cr, tema, quem, aj, bat, rec, ids['Helena Prado']])).rows[0].id;
+    if (i !== 1) continue;
+    for (const [nome, cel, primeira, querGC, decisao] of [
+      ['Marcos Vieira', '(49) 99912-4400', true, true, 'aceitou_jesus'],
+      ['Sabrina Kunz', '(49) 98845-1290', true, false, 'aceitou_jesus'],
+      ['Jorge Antunes', null, false, false, 'reconciliacao'],
+      ['Lúcia Ferraz', '(49) 99130-7781', true, true, null],
+    ] as [string, string | null, boolean, boolean, string | null][]) {
+      await q(`insert into raizes_visitantes (nome, celular, origem, evento_id, culto_relatorio_id, registrado_por, primeira_vez, quer_gc, decisao, criado_em)
+               select $1, $2, 'culto', evento_id, id, preenchido_por, $3, $4, $5, (select fim from eventos where id = evento_id) from culto_relatorios where id = $6`,
+        [nome, cel, primeira, querGC, decisao, r]);
+    }
+  }
   await q(`select set_config('icb.sistema', '', false)`);
 
   // No demo nada é enviado de verdade

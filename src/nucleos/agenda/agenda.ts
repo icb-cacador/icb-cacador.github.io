@@ -4,6 +4,7 @@ import { avisar, h, icone, mensagemDeErro, trocar } from '../base/dom';
 import { estado, nivelPapel } from '../base/sessao';
 import { supabase } from '../base/supabase';
 import { avatar } from '../pessoas/telas';
+import { secaoRelatorioCulto } from './relatorio';
 
 type Proposito = 'missoes' | 'adoracao' | 'comunhao' | 'discipulado' | 'servico';
 interface ItemAgenda {
@@ -45,13 +46,13 @@ const partes = (iso: string | Date) => {
     hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
   return { data: `${p.year}-${p.month}-${p.day}`, hora: `${p.hour}:${p.minute}` };
 };
-const diaLocal = (iso: string | Date) => partes(iso).data;
+export const diaLocal = (iso: string | Date) => partes(iso).data;
 export const horaLocal = (iso: string) => partes(iso).hora.replace(/^0/, '').replace(':00', 'h').replace(':', 'h');
-const somarDias = (data: string, n: number) => {
+export const somarDias = (data: string, n: number) => {
   const d = new Date(data + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 };
-const hojeLocal = () => diaLocal(new Date());
+export const hojeLocal = () => diaLocal(new Date());
 const paraInstante = (data: string, hora: string) => new Date(`${data}T${hora}:00-03:00`).toISOString();
 function rotuloDia(data: string) {
   const hoje = hojeLocal();
@@ -291,6 +292,8 @@ export async function telaEvento(alvo: HTMLElement, params: Record<string, strin
         h('button', { type: 'button', class: 'botao-link' + (e.cancelado ? '' : ' perigo'), onclick: cancelar }, e.cancelado ? 'Desfazer cancelamento' : 'Cancelar esta data'),
         !e.fixo && h('button', { type: 'button', class: 'botao-link perigo', onclick: apagar }, 'Apagar'))),
   );
+  const relatorio = await secaoRelatorioCulto(e);
+  if (relatorio) alvo.firstElementChild?.after(relatorio);
 }
 
 // ---------------------------------------------------------------------
