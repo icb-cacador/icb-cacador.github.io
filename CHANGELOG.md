@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.8.0] — não publicado — Fase 1B, Etapa 2: Aniversariantes e pedidos de oração
+## [0.8.0] — 2026-12-08 — Fase 1B, Etapa 2: Aniversariantes e pedidos de oração
 
 ### Aniversariantes
 - Card no Início com os aniversariantes de hoje e dos próximos 7 dias; botão "Mandar parabéns" (WhatsApp) para quem pode ver o telefone.
