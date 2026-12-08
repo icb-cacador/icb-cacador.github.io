@@ -189,7 +189,7 @@ img { max-width: 100%; }
 .avatar-iniciais { display: inline-grid; place-items: center; color: var(--destaque); font-weight: 600; }
 
 .campo { display: flex; flex-direction: column; gap: 0.35rem; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.75rem; }
-input[type='text'], input[type='search'], input[type='email'], input[type='tel'], input[type='date'], select, textarea {
+input[type='text'], input[type='search'], input[type='email'], input[type='tel'], input[type='date'], input[type='url'], input[type='datetime-local'], input[type='number'], select, textarea {
   font: 400 1rem var(--fonte-texto); color: var(--texto);
   min-height: 3rem; padding: 0.6rem 0.8rem; width: 100%;
   border: 1px solid var(--borda); border-radius: 10px; background: var(--superficie);
@@ -782,3 +782,22 @@ details.cartao.form-detalhe > summary { margin: -0.25rem 0; }
 .lista-grupos.lista-relatorios { display: flex; }
 .relatorio-item { align-items: flex-start; }
 .barras-presenca span { max-width: 3rem; }
+
+/* ---------------------------------------------------------------------
+   Mensagem de domingo, estudos e notificações
+   --------------------------------------------------------------------- */
+.cartao-mensagem { text-decoration: none; color: inherit; overflow: hidden; }
+.cartao-mensagem .culto-capa { width: calc(100% + 2.4rem); margin: -1.1rem -1.2rem 0.75rem; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.cartao-mensagem-texto { display: flex; flex-direction: column; gap: 0.25rem; }
+.cartao-mensagem .culto-titulo { font-size: 1.25rem; line-height: 1.2; }
+.cartao-mensagem .link-seta { margin-top: 0.4rem; font-weight: 600; color: var(--destaque); }
+.culto-capa-grande { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; margin-bottom: 0.9rem; display: block; }
+.mensagem-atual { display: flex; flex-direction: column; gap: 0.4rem; }
+.mensagem-atual .botao { align-self: flex-start; margin-top: 0.6rem; }
+.previa-capa img { width: 100%; max-width: 28rem; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; margin: 0.25rem 0 0.75rem; }
+.cartao-material .botao { align-self: flex-start; margin-top: 0.6rem; }
+.cartao-push { display: flex; gap: 0.9rem; align-items: flex-start; }
+.cartao-push > svg { flex: none; color: var(--destaque); margin-top: 0.15rem; }
+.cartao-push p { margin: 0.2rem 0 0.6rem; }
+.seletor-pessoa .busca-item { flex-direction: row; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.seletor-pessoa .busca-item:disabled { opacity: 0.6; cursor: default; }

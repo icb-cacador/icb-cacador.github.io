@@ -230,7 +230,7 @@ async function desenharGrupo(alvo: HTMLElement, id: string, recarregar: () => un
   // --- Gestão do grupo ---
   const [situacao, estudo] = await Promise.all([
     d.posso_gerir && ehGC ? situacaoRelatorios().then((l) => l.find((x) => x.grupo_id === g.id)).catch(() => undefined) : undefined,
-    ehGC && (d.meu_status === 'ativo' || d.posso_gerir) ? cartaoEstudoDaSemana().catch(() => null) : null,
+    ehGC && estado.veEstudoGC ? cartaoEstudoDaSemana().catch(() => null) : null,
   ]);
   const gestao = d.posso_gerir && h('section', { class: 'cartao' },
     h('h2', null, 'Gestão do grupo'),

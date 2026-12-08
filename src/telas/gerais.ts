@@ -9,6 +9,8 @@ import { desenharBotaoGoogle } from '../nucleos/base/google';
 import { carregarCultura, doTipo, indiceDaSemana } from '../nucleos/cultura/dados';
 import { avatar } from '../nucleos/pessoas/telas';
 import { avisosLideranca } from '../nucleos/grupos/telas';
+import { cartaoCultoInicio } from '../nucleos/culto/telas';
+import { ativarPush, desativarPush, PUSH_AVISO_DISPENSADO, situacaoPush, type SituacaoPush } from '../nucleos/base/push';
 
 // ---------------------------------------------------------------------
 // Login
@@ -151,6 +153,12 @@ export async function telaInicio(alvo: HTMLElement) {
   const cartaoValor = h('section', { class: 'cartao cartao-vidro cartao-valor' }, h('p', { class: 'rotulo' }, 'Valor da semana'), h('p', null, '…'));
   const frase = h('p', { class: 'frase-linha' });
   const avisos = h('div', { class: 'avisos-inicio' });
+  const cartaoCulto = h('section', { class: 'cartao cartao-vidro cartao-culto' },
+    h('p', { class: 'rotulo' }, 'Próximo culto'),
+    h('p', { class: 'culto-dia' }, 'Domingo'),
+    h('p', { class: 'culto-hora' }, icone('relogio', 18), '09:30h'),
+    h('a', { href: '#/culto' }, 'Mensagens de domingo →'),
+  );
 
   trocar(alvo,
     h('section', { class: 'saudacao' },
@@ -160,12 +168,7 @@ export async function telaInicio(alvo: HTMLElement) {
     ),
     avisos,
     cartaoValor,
-    h('section', { class: 'cartao cartao-vidro cartao-culto' },
-      h('p', { class: 'rotulo' }, 'Próximo culto'),
-      h('p', { class: 'culto-dia' }, 'Domingo'),
-      h('p', { class: 'culto-hora' }, icone('relogio', 18), '09:30h'),
-      h('a', { href: '#/agenda' }, 'Ver agenda →'),
-    ),
+    cartaoCulto,
     h('div', { class: 'acesso-titulo' }, h('h2', null, 'Acesso rápido'), frase),
     h('nav', { class: 'acesso-rapido', 'aria-label': 'Acesso rápido' },
       atalho('#/gc', 'gc', 'Meu Grupo da Casa', 'Participantes, encontros e materiais'),
@@ -176,6 +179,7 @@ export async function telaInicio(alvo: HTMLElement) {
   );
 
   void desenharAvisos(avisos);
+  void cartaoCultoInicio().then((c) => c && cartaoCulto.replaceWith(c)).catch(() => undefined);
 
   try {
     const cultura = await carregarCultura();
@@ -201,15 +205,17 @@ export async function telaInicio(alvo: HTMLElement) {
 /** Avisos pessoais do Início: convite de família e perfil incompleto. */
 async function desenharAvisos(lugar: HTMLElement) {
   const eu = estado.pessoa!;
-  const [familia, temGC, lideranca] = await Promise.all([
+  const [familia, temGC, lideranca, push] = await Promise.all([
     supabase.rpc('minha_familia').then((r) => r.data as { convites: { familia: string; convidado_por: string | null }[] } | null),
     temGrupoDaCasa(),
     avisosLideranca().catch(() => [] as HTMLElement[]),
+    cartaoAtivarPush().catch(() => null),
   ]);
   const itens = itensDoPerfil(eu, temGC);
   const pct = Math.round((itens.filter((i) => i.ok).length / itens.length) * 100);
   trocar(lugar,
     ...lideranca,
+    push,
     ...(familia?.convites ?? []).map((c) => h('a', { class: 'cartao cartao-borda cartao-link', href: '#/perfil/familia' },
       icone('casa', 26),
       h('div', null, h('strong', null, 'Convite de família'), h('p', { class: 'pequeno' }, `${c.convidado_por ?? 'Alguém'} convidou você para a ${c.familia}.`)),
@@ -225,6 +231,62 @@ async function desenharAvisos(lugar: HTMLElement) {
       icone('seta', 20)),
   );
   if (!lugar.childElementCount) lugar.remove();
+}
+
+/** Convite para ativar as notificações (some quando ativa ou quando a pessoa dispensa). */
+async function cartaoAtivarPush(): Promise<HTMLElement | null> {
+  if (localStorage.getItem(PUSH_AVISO_DISPENSADO)) return null;
+  const s = await situacaoPush();
+  if (s !== 'inativo' && s !== 'instalar-iphone') return null;
+  const cartao: HTMLElement = h('section', { class: 'cartao cartao-borda cartao-push' },
+    icone('sino', 26),
+    h('div', null,
+      h('strong', null, 'Receba os avisos da igreja'),
+      h('p', { class: 'pequeno' }, s === 'instalar-iphone'
+        ? 'No iPhone, as notificações funcionam com o app instalado na tela de início.'
+        : estado.veEstudoGC ? 'Saiba na hora quando sair o estudo dos Grupos da Casa e a mensagem de domingo.'
+          : 'Saiba quando sair a mensagem de domingo e os avisos da igreja.'),
+      h('div', { class: 'linha linha-botoes' },
+        s === 'instalar-iphone'
+          ? h('a', { class: 'botao botao-primario', href: '#/instalar' }, 'Como instalar')
+          : h('button', { class: 'botao botao-primario', type: 'button', onclick: async () => {
+            try {
+              const r = await ativarPush();
+              if (r === 'ativo') { avisar('Pronto! Você vai receber os avisos neste aparelho.'); cartao.remove(); }
+              else if (r === 'bloqueado') avisar('As notificações estão bloqueadas. Libere nas configurações do navegador.', 'erro');
+            } catch (e) { avisar(mensagemDeErro(e), 'erro'); }
+          } }, 'Ativar notificações'),
+        h('button', { class: 'botao-link', type: 'button', onclick: () => { localStorage.setItem(PUSH_AVISO_DISPENSADO, '1'); cartao.remove(); } }, 'Agora não'))));
+  return cartao;
+}
+
+/** Notificações neste aparelho (Configurações). */
+function controlePush() {
+  const lugar = h('section', { class: 'cartao' }, h('h2', null, 'Notificações'), h('p', { class: 'pequeno' }, 'Verificando…'));
+  const textos: Record<SituacaoPush, string> = {
+    ativo: 'Ativadas neste aparelho. Você recebe a mensagem de domingo e os avisos da igreja.',
+    inativo: 'Desativadas neste aparelho.',
+    bloqueado: 'Bloqueadas pelo navegador. Para liberar, abra as configurações do site (o cadeado ao lado do endereço) e permita notificações.',
+    'instalar-iphone': 'No iPhone, instale o app na tela de início (iOS 16.4 ou mais novo) para receber notificações.',
+    indisponivel: 'Este navegador não recebe notificações.',
+  };
+  const desenhar = async () => {
+    const s = await situacaoPush();
+    const executar = (fn: () => Promise<unknown>, ok: string) => async () => {
+      try { await fn(); avisar(ok); } catch (e) { avisar(mensagemDeErro(e), 'erro'); }
+      await desenhar();
+    };
+    trocar(lugar,
+      h('h2', null, 'Notificações'),
+      h('p', null, textos[s]),
+      s === 'inativo' && h('button', { class: 'botao botao-primario', type: 'button', onclick: executar(ativarPush, 'Notificações ativadas.') }, icone('sino', 20), 'Ativar notificações'),
+      s === 'ativo' && h('button', { class: 'botao botao-secundario', type: 'button', onclick: executar(desativarPush, 'Notificações desativadas neste aparelho.') }, 'Desativar neste aparelho'),
+      s === 'instalar-iphone' && h('a', { class: 'botao botao-secundario', href: '#/instalar' }, 'Como instalar'),
+      estado.veEstudoGC && h('p', { class: 'pequeno' }, 'Como você faz parte da liderança dos Grupos da Casa, também recebe o aviso do estudo da semana.'),
+    );
+  };
+  void desenhar();
+  return lugar;
 }
 
 /** Linha de atalho no estilo lista (ícone, título, descrição e seta). */
@@ -271,6 +333,7 @@ export function telaMais(alvo: HTMLElement) {
     estado.atendeRaizes ? itemMenu('#/raizes', 'coracao', 'Raízes · visitantes', 'Acompanhar quem visitou a igreja') : null,
     estado.atendeRaizes ? itemMenu('#/cartao-visitante', 'ficha', 'QR do cartão do visitante', 'Para o telão e a recepção') : null,
     pode('materiais', 'editar') ? itemMenu('#/gestao/material', 'livro', 'Material da semana', 'Tema e estudo dos Grupos da Casa') : null,
+    pode('ministracoes', 'publicar') ? itemMenu('#/gestao/ministracoes', 'sino', 'Mensagem de domingo', 'Publicar o esboço e agendar a notificação') : null,
     pode('configuracoes', 'editar') ? itemMenu('#/gestao/cadastro', 'ficha', 'Cadastro e privacidade', 'O que cada um vê, bairros, opções do cadastro') : null,
     pode('cultura', 'editar') ? itemMenu('#/cultura/editar', 'lapis', 'Editar Nossa Cultura', 'Visão, valores, frases e Trilho') : null,
     pode('auditoria', 'ver') ? itemMenu('#/gestao/auditoria', 'escudo', 'Auditoria', 'Quem alterou ou viu o quê') : null,
@@ -283,11 +346,13 @@ export function telaMais(alvo: HTMLElement) {
       icone('seta', 20),
     ),
     h('nav', { class: 'menu', 'aria-label': 'Menu' },
+      itemMenu('#/culto', 'biblia', 'Mensagens de domingo', 'Esboço da mensagem e mensagens anteriores'),
+      estado.veEstudoGC && itemMenu('#/estudos', 'livro', 'Estudos dos Grupos da Casa', 'Material da liderança para os encontros'),
       itemMenu('#/ministerios', 'estrela', 'Ministérios', 'Onde servir e as equipes em que você está'),
       itemMenu('#/pessoas', 'pessoas', 'Pessoas da igreja', 'Encontre os irmãos e os aniversariantes'),
       itemMenu('#/perfil/familia', 'casa', 'Minha família', 'Cônjuge, filhos e quem pode buscá-los'),
       itemMenu('#/cultura', 'cultura', 'Nossa Cultura'),
-      itemMenu('#/configuracoes', 'config', 'Configurações', 'Tema, tamanho da letra'),
+      itemMenu('#/configuracoes', 'config', 'Configurações', 'Notificações, tema, tamanho da letra'),
       itemMenu('#/instalar', 'instalar', 'Instalar o app'),
       itemMenu(publico('privacidade.html'), 'escudo', 'Privacidade e termos', 'Como cuidamos dos seus dados'),
     ),
@@ -332,10 +397,7 @@ export function telaConfiguracoes(alvo: HTMLElement) {
         opcaoTema('escuro', 'Escuro'),
       ),
     ),
-    h('section', { class: 'cartao em-breve-cartao' },
-      h('h3', null, 'Notificações'),
-      h('p', null, 'A escolha de avisos por push e e-mail chega junto com o mural e os avisos.'),
-    ),
+    estado.pessoa ? controlePush() : h('section', { class: 'cartao' }, h('h2', null, 'Notificações'), h('p', null, 'Entre no app para ativar as notificações.')),
   );
 }
 

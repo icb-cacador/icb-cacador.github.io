@@ -125,6 +125,20 @@ export async function semearDemo(db: PGlite) {
     await q(`insert into gc_materiais (semana, tema, referencia, link, criado_por)
       values (date_trunc('week', current_date)::date + $1::int, $2, $3, 'https://drive.google.com/', $4)`, [d, tema, ref, ids['Helena Prado']]);
   }
+  // Mensagens de domingo: a desta semana já publicada, as anteriores e a próxima agendada
+  const domingo = `(current_date + ((7 - extract(isodow from current_date)::int) % 7))`;
+  const mensagens: [number, string, string, string | null, string][] = [
+    [-14, 'Você foi feito de propósito', 'Isaías 51:1–16', null, `now() - interval '15 days'`],
+    [-7, 'Sabedoria em meio às provações', 'Tiago 1:2–8', null, `now() - interval '8 days'`],
+    [0, 'Geração cheia do Espírito', 'Atos 2:1–21', 'https://icb-cacador.github.io/logo.png', `now() - interval '1 hour'`],
+    [7, 'A videira e os ramos', 'João 15:1–8', null, `now() + interval '6 days'`],
+  ];
+  for (const [d, titulo, texto, capa, quando] of mensagens) {
+    await q(`insert into ministracoes (data_culto, titulo, texto_base, capa_url, esboco_url, publicar_em, criado_por)
+      values (${domingo} + $1::int, $2, $3, $4, 'https://drive.google.com/file/d/demo/view', ${quando}, $5)`, [d, titulo, texto, capa, ids['Helena Prado']]);
+  }
+  // Os avisos antigos já "saíram" (no demo nada é enviado de verdade)
+  await q(`update notificacoes set status = 'enviada', enviada_em = now(), enviados = 12 where agendada_para <= now()`);
   // Relatórios das semanas anteriores (com presença variada); o da Edina e Josi fica pendente
   const membrosDe = async (g: string) => (await q(`select pessoa_id from grupo_membros where grupo_id = $1 and status = 'ativo' and saiu_em is null order by pessoa_id`, [gc[g]])).rows.map((r) => r.pessoa_id as string);
   for (const [g, lider] of [['Alex e Jadhe', 'Rafael Lima'], ['Glacilda e Shirley', 'Marta Willer'], ['João e Gisele', 'Gabriel Rech'], ['Edina e Josi', 'Eduarda Prudente']] as const) {

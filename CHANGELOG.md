@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.0] — não publicado — Notificações, mensagem de domingo e família por busca
+
+- Notificações push: cada pessoa ativa no próprio aparelho (convite no Início e em Configurações). No iPhone, com o app instalado na tela de início.
+- Mensagem de domingo: pastores e ADM publicam o título, o texto-base, a capa 16:9 e o esboço (PDF) e escolhem quando sai (padrão: sábado, 18:00). No horário, a mensagem aparece no Início e todos que ativaram as notificações recebem um aviso. Página com as mensagens anteriores.
+- Estudo dos Grupos da Casa: agora só líderes, colíderes, supervisores, pastores e ADM veem o material; eles recebem uma notificação quando o estudo é publicado. Nova página "Estudos dos Grupos da Casa".
+- Minha família: o cônjuge é encontrado pela busca de nome (sem precisar de acento) ou e-mail, e recebe uma notificação com o convite.
+- Política de privacidade: inclui as notificações. 26 testes novos (168 no total).
+
 ## [0.5.0] — 2026-12-07 — Fase 1A, Etapa 3: Relatório do GC e cartão do visitante
 
 - Relatório semanal do Grupo da Casa em menos de 1 minuto: teve encontro? (sim/não com motivo), data, presença com toques, visitantes, tema (já vem do material da semana), testemunhos e pedidos de oração, e observações de cuidado privadas (só liderança, supervisão e pastores). Dá para corrigir depois.

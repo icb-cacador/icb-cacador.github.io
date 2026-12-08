@@ -7,6 +7,7 @@ import type { Connect, Plugin } from 'vite';
 import type { PGlite, Transaction } from '@electric-sql/pglite';
 import { join } from 'node:path';
 import { comoSistema, criarBanco, criarUsuario } from '../tests/banco.ts';
+import { gerarChavesVapid } from '../supabase/functions/push/webpush.ts';
 import { semearDemo } from './dados.ts';
 
 type Req = Parameters<Connect.NextHandleFunction>[0];
@@ -232,6 +233,19 @@ export function servidorDemo(raizProjeto: string): Plugin {
                 user_metadata: x.raw_user_meta_data, app_metadata: { provider: 'google' } });
             }
             return responder(200, {});
+          }
+
+          // --- Função "push" simulada: só a chave pública (no demo nada é enviado) ---
+          if (caminho === '/functions/v1/push') {
+            const chave = await emFila(async () => {
+              await comoSistema(db);
+              const atual = (await db.query<{ chave_publica: string | null }>('select chave_publica from push_config')).rows[0]?.chave_publica;
+              if (atual) return atual;
+              const novas = await gerarChavesVapid();
+              await db.query('update push_config set chave_publica = $1, chave_privada = $2', [novas.publica, JSON.stringify(novas.privada)]);
+              return novas.publica;
+            });
+            return responder(200, { chave });
           }
 
           // --- Lista de pessoas para "entrar como" (tela de login do demo) ---

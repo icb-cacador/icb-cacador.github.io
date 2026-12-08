@@ -1,6 +1,7 @@
 // Estado da sessão: usuário logado, sua "pessoa" e suas permissões.
 import type { Session } from '@supabase/supabase-js';
 import { supabase, supabaseConfigurado } from './supabase';
+import { esquecerAparelho } from './push';
 
 export type Papel = 'visitante' | 'membro' | 'lider' | 'pastor' | 'adm';
 
@@ -65,9 +66,11 @@ interface Estado {
   minhasFuncoes: string[];
   /** Serve no Ministério Raízes (ou tem a permissão de acompanhar visitantes)? */
   atendeRaizes: boolean;
+  /** Lidera um Grupo da Casa (líder, colíder ou supervisor), é pastor ou ADM: vê o estudo dos GCs. */
+  veEstudoGC: boolean;
 }
 
-export const estado: Estado = { sessao: null, pessoa: null, config: {}, permissoes: [], minhasFuncoes: [], atendeRaizes: false };
+export const estado: Estado = { sessao: null, pessoa: null, config: {}, permissoes: [], minhasFuncoes: [], atendeRaizes: false, veEstudoGC: false };
 
 const ouvintes = new Set<() => void>();
 export const aoMudarSessao = (fn: () => void) => ouvintes.add(fn);
@@ -90,6 +93,7 @@ async function carregarPessoa() {
     estado.permissoes = [];
     estado.minhasFuncoes = [];
     estado.atendeRaizes = false;
+    estado.veEstudoGC = false;
     return;
   }
   // Logo após o primeiro login o gatilho do banco cria a pessoa; tenta algumas vezes.
@@ -106,15 +110,17 @@ async function carregarPessoa() {
     await new Promise((r) => setTimeout(r, 600));
   }
   const hoje = new Date().toISOString().slice(0, 10);
-  const [perm, func, conf, raizes] = await Promise.all([
+  const [perm, func, conf, raizes, estudo] = await Promise.all([
     supabase.from('permissoes').select('recurso, acao, papeis, funcoes_permitidas'),
     estado.pessoa
       ? supabase.from('funcoes').select('funcao, inicio, fim').eq('pessoa_id', estado.pessoa.id)
       : Promise.resolve({ data: [] as { funcao: string; inicio: string; fim: string | null }[] }),
     supabase.from('configuracoes').select('chave, valor'),
     estado.pessoa ? supabase.rpc('atende_raizes') : Promise.resolve({ data: false }),
+    estado.pessoa ? supabase.rpc('ve_material_gc') : Promise.resolve({ data: false }),
   ]);
   estado.atendeRaizes = raizes.data === true;
+  estado.veEstudoGC = estudo.data === true;
   estado.config = Object.fromEntries(((conf.data ?? []) as { chave: string; valor: unknown }[]).map((c) => [c.chave, c.valor]));
   estado.permissoes = (perm.data as Permissao[]) ?? [];
   estado.minhasFuncoes = ((func.data ?? []) as { funcao: string; inicio: string; fim: string | null }[])
@@ -154,6 +160,7 @@ export async function entrarComGoogle() {
 }
 
 export async function sair() {
+  await esquecerAparelho();
   await supabase.auth.signOut();
   estado.sessao = null;
   await carregarPessoa();

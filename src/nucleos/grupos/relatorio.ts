@@ -353,7 +353,7 @@ export async function telaMaterial(alvo: HTMLElement) {
   semana.addEventListener('change', preencher);
   preencher();
   trocar(alvo,
-    h('p', { class: 'ajuda' }, 'O tema cadastrado aqui já vem preenchido no relatório de todos os Grupos da Casa, e os participantes veem o link do estudo na página do grupo.'),
+    h('p', { class: 'ajuda' }, 'O tema já vem preenchido no relatório de todos os Grupos da Casa. O estudo fica visível só para líderes, colíderes, supervisores, pastores e ADM, e eles recebem uma notificação quando você publica.'),
     h('form', { class: 'cartao', onsubmit: async (e: Event) => {
       e.preventDefault();
       const r = await supabase.from('gc_materiais').upsert({
@@ -375,7 +375,38 @@ export async function telaMaterial(alvo: HTMLElement) {
   );
 }
 
-/** Cartão "Estudo desta semana" para a página do grupo. */
+/** Estudos dos Grupos da Casa (só a liderança vê). */
+export async function telaEstudos(alvo: HTMLElement) {
+  if (!estado.veEstudoGC) {
+    return trocar(alvo, h('section', { class: 'cartao' }, h('h2', null, 'Material da liderança'),
+      h('p', null, 'O estudo dos Grupos da Casa fica com quem conduz os encontros: líderes, colíderes, supervisores e pastores.')));
+  }
+  trocar(alvo, h('div', { class: 'carregando' }, 'Carregando…'));
+  const { data, error } = await supabase.from('gc_materiais').select('id, semana, tema, referencia, link').order('semana', { ascending: false }).limit(30);
+  if (error) return trocar(alvo, h('p', { class: 'erro' }, mensagemDeErro(error)));
+  const lista = (data ?? []) as Material[];
+  const segunda = segundaDe(hoje());
+  const atual = lista.find((m) => m.semana === segunda) ?? lista.find((m) => m.semana > segunda);
+  const resto = lista.filter((m) => m !== atual);
+  const linha = (m: Material) => h('li', null,
+    h('span', null, h('strong', null, m.tema), h('small', { class: 'pequeno' }, [`Semana de ${rotuloSemana(m.semana)}`, m.referencia].filter(Boolean).join(' · '))),
+    m.link && h('a', { href: m.link, target: '_blank', rel: 'noopener', class: 'botao-link' }, 'Abrir'));
+  trocar(alvo,
+    h('p', { class: 'ajuda' }, 'Material para quem conduz e acompanha os encontros. Ele é só da liderança: não encaminhe o link para os participantes.'),
+    atual
+      ? h('section', { class: 'cartao cartao-material' },
+        h('p', { class: 'rotulo' }, atual.semana === segunda ? 'Estudo desta semana' : `Próximo estudo · semana de ${rotuloSemana(atual.semana)}`),
+        h('h2', { class: 'frase-grande' }, atual.tema),
+        atual.referencia && h('p', { class: 'pequeno' }, atual.referencia),
+        atual.link ? h('a', { class: 'botao botao-primario', href: atual.link, target: '_blank', rel: 'noopener' }, 'Abrir o estudo (PDF)')
+          : h('p', { class: 'ajuda' }, 'O PDF do estudo ainda não foi anexado.'))
+      : h('section', { class: 'cartao' }, h('p', null, 'O estudo desta semana ainda não foi publicado.')),
+    resto.length > 0 && h('h2', { class: 'titulo-secao' }, 'Outras semanas'),
+    resto.length > 0 && h('ul', { class: 'lista-simples cartao' }, resto.map(linha)),
+  );
+}
+
+/** Cartão "Estudo desta semana" para a página do grupo (só a liderança recebe o material). */
 export async function cartaoEstudoDaSemana(): Promise<HTMLElement | null> {
   const { data } = await supabase.rpc('material_da_semana');
   const m = data as { tema: string; referencia: string | null; link: string | null } | null;
@@ -384,5 +415,6 @@ export async function cartaoEstudoDaSemana(): Promise<HTMLElement | null> {
     h('p', { class: 'rotulo' }, 'Estudo desta semana'),
     h('strong', null, m.tema),
     m.referencia && h('span', { class: 'pequeno' }, m.referencia),
-    m.link && h('a', { href: m.link, target: '_blank', rel: 'noopener' }, 'Abrir o estudo'));
+    m.link && h('a', { href: m.link, target: '_blank', rel: 'noopener' }, 'Abrir o estudo'),
+    h('a', { href: '#/estudos', class: 'pequeno' }, 'Outras semanas'));
 }

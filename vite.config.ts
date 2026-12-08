@@ -36,6 +36,8 @@ export default defineConfig(async ({ mode }) => ({
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
         globIgnores: ['splash/**'],
+        // Notificações push (public/push-sw.js)
+        importScripts: ['push-sw.js'],
         navigateFallback: 'index.html',
         // Páginas estáticas que não devem cair no app
         navigateFallbackDenylist: [/privacidade\.html$/, /termos\.html$/],

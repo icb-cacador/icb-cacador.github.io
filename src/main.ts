@@ -13,6 +13,7 @@ import app from './config/app.json';
 import { avisar, h, icone, publico, trocar } from './nucleos/base/dom';
 import { aplicarPreferencias } from './nucleos/base/preferencias';
 import { caminhoAtual, encontrarRota, type Rota } from './nucleos/base/roteador';
+import { sincronizarPush } from './nucleos/base/push';
 import { aoMudarSessao, estado, iniciarSessao, nomePapel, pode, precisaBoasVindas } from './nucleos/base/sessao';
 import { avatar } from './nucleos/pessoas/telas';
 import { supabaseConfigurado } from './nucleos/base/supabase';
@@ -26,7 +27,8 @@ import { telaBoasVindas } from './nucleos/pessoas/boas-vindas';
 import {
   telaGrupo, telaMeuGC, telaMinisterios, telaMultiplicar, telaRede, telaSemGC, telaTodosGCs,
 } from './nucleos/grupos/telas';
-import { enviarFila, telaHistoricoRelatorios, telaMaterial, telaRelatorio } from './nucleos/grupos/relatorio';
+import { enviarFila, telaEstudos, telaHistoricoRelatorios, telaMaterial, telaRelatorio } from './nucleos/grupos/relatorio';
+import { telaCulto, telaGestaoMinistracoes } from './nucleos/culto/telas';
 import { telaCartaoVisitante, telaQRVisitante, telaRaizes } from './nucleos/raizes/telas';
 import {
   telaConfiguracoes, telaEmBreve, telaInicio, telaInstalar, telaLogin, telaMais,
@@ -52,6 +54,10 @@ const rotas: Rota[] = [
   { caminho: '/raizes', titulo: 'Raízes · visitantes', aba: 'mais', voltar: '/mais', render: telaRaizes },
   { caminho: '/gestao/material', titulo: 'Material da semana', aba: 'mais', voltar: '/mais',
     permissao: ['materiais', 'editar'], render: telaMaterial },
+  { caminho: '/estudos', titulo: 'Estudos dos Grupos da Casa', aba: 'gc', voltar: '/gc', render: telaEstudos },
+  { caminho: '/culto', titulo: 'Mensagens de domingo', aba: 'inicio', voltar: '/', render: telaCulto },
+  { caminho: '/gestao/ministracoes', titulo: 'Mensagem de domingo', aba: 'mais', voltar: '/mais',
+    permissao: ['ministracoes', 'publicar'], render: telaGestaoMinistracoes },
   { caminho: '/gc/:id/multiplicar', titulo: 'Multiplicar grupo', aba: 'gc', voltar: '/gc/:id', render: telaMultiplicar },
   { caminho: '/ministerios', titulo: 'Ministérios', aba: 'mais', voltar: '/mais', render: telaMinisterios },
   { caminho: '/ministerios/:id', titulo: 'Ministério', aba: 'mais', voltar: '/ministerios', render: telaGrupo },
@@ -163,6 +169,8 @@ async function desenhar() {
   const gestao = [
     estado.atendeRaizes && linkNav('#/raizes', 'coracao', 'Raízes · visitantes', caminho === '/raizes', 'aba so-lateral'),
     pode('materiais', 'editar') && linkNav('#/gestao/material', 'livro', 'Material da semana', caminho === '/gestao/material', 'aba so-lateral'),
+    !pode('materiais', 'editar') && estado.veEstudoGC && linkNav('#/estudos', 'livro', 'Estudos dos GCs', caminho === '/estudos', 'aba so-lateral'),
+    pode('ministracoes', 'publicar') && linkNav('#/gestao/ministracoes', 'sino', 'Mensagem de domingo', caminho === '/gestao/ministracoes', 'aba so-lateral'),
     supervisiona && linkNav('#/gc/rede', 'gc', 'Minha rede de GCs', caminho.startsWith('/gc/rede') || caminho === '/gc/sem-gc', 'aba so-lateral'),
     pode('pessoas', 'ver_todas') && linkNav('#/gestao/pessoas', 'pessoas', 'Pessoas e papéis', caminho === '/gestao/pessoas', 'aba so-lateral'),
     pode('configuracoes', 'editar') && linkNav('#/gestao/cadastro', 'ficha', 'Cadastro e privacidade', caminho === '/gestao/cadastro', 'aba so-lateral'),
@@ -232,4 +240,6 @@ window.addEventListener('offline', () => avisar('Você está sem internet. Algum
   }
   await desenhar();
   void enviarFila(); // relatórios guardados no celular sem internet
+  void sincronizarPush();
+  aoMudarSessao(() => void sincronizarPush());
 })();

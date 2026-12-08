@@ -49,11 +49,12 @@ beforeAll(async () => {
 }, 60_000);
 
 describe('Material da semana', () => {
-  it('pastor cadastra o tema; membro só lê', async () => {
+  it('pastor cadastra o tema; só a liderança dos GCs lê', async () => {
     await como('pastor', `insert into gc_materiais (semana, tema, referencia, link) values ($1, 'A videira e os ramos', 'Jo 15.1-8', 'https://drive.google.com/x')`, [semanaPassada]);
     await expect(como('ana', `insert into gc_materiais (semana, tema) values ($1, 'X')`, [semana])).rejects.toThrow(/row-level security/);
-    const r = await como('ana', `select tema from gc_materiais`);
-    expect(r.rows[0].tema).toBe('A videira e os ramos');
+    expect((await como('ana', `select tema from gc_materiais`)).rows).toHaveLength(0);
+    expect((await como('lider', `select tema from gc_materiais`)).rows[0].tema).toBe('A videira e os ramos');
+    expect((await como('sup', `select tema from gc_materiais`)).rows[0].tema).toBe('A videira e os ramos');
   });
   it('a semana sempre começa na segunda-feira', async () => {
     await expect(como('pastor', `insert into gc_materiais (semana, tema) values ($1::date + 2, 'X')`, [semana])).rejects.toThrow(/check/);

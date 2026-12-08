@@ -1,2 +1,7 @@
 # Configuração mínima do Supabase CLI (usada por "supabase db push" no deploy).
 project_id = "icb-cacador"
+
+# Função de notificações push: a chave pública é lida pelo app sem login e o
+# envio é protegido pelo segredo do agendador (cabeçalho x-segredo).
+[functions.push]
+verify_jwt = false

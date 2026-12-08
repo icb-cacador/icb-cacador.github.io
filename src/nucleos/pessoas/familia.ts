@@ -80,11 +80,13 @@ export async function telaFamilia(alvo: HTMLElement) {
   const filhos = f.membros.filter((m) => m.papel === 'filho');
   const temConjuge = adultos.length >= 2;
 
-  const emailConjuge = h('input', { type: 'email', placeholder: 'e-mail da conta Google do seu cônjuge', required: true, autocomplete: 'off' });
-  const formConjuge = h('form', { class: 'form-linha', onsubmit: acao(async () => {
-    const nome = await rpc('convidar_conjuge', { p_familia: familiaId, p_email: emailConjuge.value });
-    avisar(`Convite enviado para ${nome}. Assim que aceitar, aparece aqui.`);
-  }) }, emailConjuge, h('button', { class: 'botao botao-primario', type: 'submit' }, 'Convidar'));
+  const formConjuge = buscaConjuge(async (pessoa) => {
+    if (!confirm(`Convidar ${pessoa.nome} para a ${f.familia!.nome}? A pessoa precisa aceitar no app.`)) return;
+    await acao(async () => {
+      const nome = await rpc('convidar_para_familia', { p_familia: familiaId, p_pessoa: pessoa.id });
+      avisar(`Convite enviado para ${nome}. Assim que aceitar, aparece aqui.`);
+    })();
+  });
 
   const nomeFilho = h('input', { type: 'text', required: true, autocomplete: 'off' });
   const nascFilho = h('input', { type: 'date', required: true, max: new Date().toISOString().slice(0, 10) });
@@ -117,7 +119,7 @@ export async function telaFamilia(alvo: HTMLElement) {
           h('span', null, h('strong', null, m.nome, m.eu && h('span', { class: 'pequeno' }, ' (você)')),
             h('small', null, m.status === 'convidado' ? 'Convite enviado — aguardando aceitar' : m.eu ? 'Responsável' : 'Cônjuge · Responsável'))))),
       !temConjuge && h('div', { class: 'convidar' },
-        h('p', { class: 'pequeno' }, 'Convide o seu cônjuge. Ele(a) precisa já ter entrado no app uma vez.'),
+        h('p', { class: 'pequeno' }, 'Convide o seu cônjuge: procure pelo nome (ou pelo e-mail). Ele(a) precisa já ter entrado no app uma vez.'),
         formConjuge),
     ),
     h('section', { class: 'cartao' },
@@ -139,6 +141,29 @@ export async function telaFamilia(alvo: HTMLElement) {
       await rpc('sair_da_familia', { p_familia: familiaId });
     }, undefined) }, 'Sair desta família'),
   );
+}
+
+/** Procura quem já entrou no app (nome sem acento ou e-mail) para convidar como cônjuge. */
+function buscaConjuge(aoEscolher: (p: { id: string; nome: string }) => void) {
+  const resultados = h('ul', { class: 'lista-busca' });
+  let timer = 0;
+  const entrada = h('input', { type: 'search', placeholder: 'Nome ou e-mail do seu cônjuge', 'aria-label': 'Buscar cônjuge', autocomplete: 'off',
+    oninput: () => {
+      clearTimeout(timer);
+      const t = entrada.value.trim();
+      if (t.length < 3) return trocar(resultados, t ? h('li', { class: 'pequeno' }, 'Digite pelo menos 3 letras.') : null);
+      timer = window.setTimeout(async () => {
+        const { data, error } = await supabase.rpc('buscar_para_familia', { p_termo: t });
+        if (error) return avisar(mensagemDeErro(error), 'erro');
+        const lista = (data ?? []) as { id: string; nome: string; foto_url: string | null; em_familia: boolean }[];
+        trocar(resultados, lista.length
+          ? lista.map((x) => h('li', null, h('button', { type: 'button', class: 'busca-item', disabled: x.em_familia,
+            onclick: () => { entrada.value = ''; trocar(resultados); aoEscolher(x); } },
+            avatar(x, 32), h('strong', null, x.nome), x.em_familia && h('small', { class: 'pequeno' }, 'Já faz parte de uma família'))))
+          : h('li', { class: 'pequeno' }, 'Ninguém encontrado. A pessoa precisa entrar no app uma vez com a conta Google dela.'));
+      }, 300);
+    } });
+  return h('div', { class: 'seletor-pessoa' }, entrada, resultados);
 }
 
 // ---------------------------------------------------------------------

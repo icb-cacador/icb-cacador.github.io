@@ -1,0 +1,207 @@
+// Testes: família por busca, notificações push (fila e destinatários),
+// estudo dos GCs só para a liderança e ministração do culto agendada.
+import { beforeAll, describe, expect, it } from 'vitest';
+import type { PGlite } from '@electric-sql/pglite';
+import { comoSistema, comoUsuario, criarBanco, criarUsuario } from './banco';
+
+let db: PGlite;
+const u: Record<string, string> = {};
+const p: Record<string, string> = {};
+let gc = '';
+let louvor = '';
+let semana = '';
+let domingo = ''; // próximo domingo
+
+async function sistema<T = any>(sql: string, params: unknown[] = []) {
+  await comoSistema(db);
+  return (await db.query<T>(sql, params)).rows;
+}
+async function como<T = any>(quem: string | null, sql: string, params: unknown[] = []) {
+  await comoUsuario(db, quem ? u[quem] : null);
+  return db.query<T>(sql, params);
+}
+async function rpc(quem: string | null, fn: string, ...args: unknown[]) {
+  const ph = args.map((_, i) => `$${i + 1}`).join(', ');
+  return (await como<{ r: any }>(quem, `select ${fn}(${ph}) as r`, args)).rows[0].r;
+}
+async function servico<T = any>(sql: string, params: unknown[] = []) {
+  await comoSistema(db);
+  await db.exec('set role service_role');
+  try {
+    return (await db.query<T>(sql, params)).rows;
+  } finally {
+    await db.exec('reset role');
+  }
+}
+const inscrever = (quem: string, n: number) =>
+  rpc(quem, 'salvar_push', `https://push.exemplo.com/${quem}/${n}`, 'chave', 'segredo', 'Teste');
+
+beforeAll(async () => {
+  db = await criarBanco();
+  const nomes = ['adm', 'pastor', 'sup', 'lider', 'colider', 'anfitriao', 'liderlouvor', 'ana', 'josé', 'maria'];
+  for (const n of nomes) u[n] = await criarUsuario(db, `${n}@exemplo.com`, { josé: 'José Antônio Souza', maria: 'Maria Souza' }[n] ?? n[0].toUpperCase() + n.slice(1));
+  for (const n of nomes) p[n] = (await sistema('select id from pessoas where auth_user_id = $1', [u[n]]))[0].id;
+  await sistema(`update pessoas set papel = 'adm' where id = $1`, [p.adm]);
+  await sistema(`update pessoas set papel = 'pastor' where id = $1`, [p.pastor]);
+  gc = (await sistema(`select id from grupos where tipo = 'grupo_da_casa' order by nome limit 1`))[0].id;
+  louvor = (await sistema(`select id from grupos where nome = 'Louvor'`))[0].id;
+  const rede = (await sistema(`select id from grupos where tipo = 'rede'`))[0].id;
+  await sistema(`insert into funcoes (pessoa_id, grupo_id, funcao) values
+      ($1, $2, 'supervisor'), ($3, $4, 'lider'), ($5, $4, 'colider'), ($6, $4, 'anfitriao'), ($7, $8, 'lider')`,
+    [p.sup, rede, p.lider, gc, p.colider, p.anfitriao, p.liderlouvor, louvor]);
+  const s = await sistema(`select date_trunc('week', current_date)::date::text a,
+                                  (current_date + (7 - extract(isodow from current_date)::int))::text b`);
+  semana = s[0].a;
+  domingo = s[0].b;
+  for (const n of nomes) await inscrever(n, 1);
+}, 60_000);
+
+describe('Família: achar quem já está no app', () => {
+  it('busca sem acento e sem maiúsculas, com pelo menos 3 letras', async () => {
+    await rpc('maria', 'criar_familia', 'Família Souza');
+    const r = (await como('maria', `select nome, em_familia from buscar_para_familia('jose ANTO')`)).rows;
+    expect(r).toEqual([{ nome: 'José Antônio Souza', em_familia: false }]);
+    expect((await como('maria', `select * from buscar_para_familia('jo')`)).rows).toHaveLength(0);
+  });
+  it('não devolve a própria pessoa nem quem não entrou no app', async () => {
+    await sistema(`insert into pessoas (nome) values ('Mariana Sem Login')`);
+    const r = (await como('maria', `select nome from buscar_para_familia('mari')`)).rows;
+    expect(r).toEqual([]);
+  });
+  it('acha pelo e-mail exato', async () => {
+    const r = (await como('maria', `select nome from buscar_para_familia('josé@exemplo.com')`)).rows;
+    expect(r.map((x) => x.nome)).toEqual(['José Antônio Souza']);
+  });
+  it('quem é anônimo não busca', async () => {
+    await expect(como(null, `select * from buscar_para_familia('jose')`)).rejects.toThrow(/permission denied/);
+  });
+  it('convida pela busca e a pessoa recebe um push', async () => {
+    const fam = (await como('maria', `select (minha_familia() -> 'familia' ->> 'id') id`)).rows[0].id;
+    const nome = await rpc('maria', 'convidar_para_familia', fam, p['josé']);
+    expect(nome).toBe('José Antônio Souza');
+    const n = await sistema(`select titulo, publico, pessoas from notificacoes where origem = 'familia'`);
+    expect(n).toEqual([{ titulo: 'Convite de família', publico: 'pessoas', pessoas: [p['josé']] }]);
+    await rpc('josé', 'responder_convite_familia', fam, true);
+    const r = (await como('maria', `select em_familia from buscar_para_familia('jose')`)).rows;
+    expect(r[0].em_familia).toBe(true);
+  });
+  it('quem não é responsável não convida', async () => {
+    const fam = (await como('maria', `select (minha_familia() -> 'familia' ->> 'id') id`)).rows[0].id;
+    await expect(rpc('ana', 'convidar_para_familia', fam, p.sup)).rejects.toThrow(/responsável/);
+  });
+});
+
+describe('Push: inscrições', () => {
+  it('cada um vê só os seus aparelhos', async () => {
+    expect((await como('ana', 'select * from push_inscricoes')).rows).toHaveLength(1);
+    expect(await rpc('ana', 'meus_aparelhos_push')).toBe(1);
+  });
+  it('aparelho usado por outra pessoa passa a ser dela', async () => {
+    await rpc('sup', 'salvar_push', 'https://push.exemplo.com/ana/1', 'k', 's', null);
+    expect(await rpc('ana', 'meus_aparelhos_push')).toBe(0);
+    await inscrever('ana', 1);
+  });
+  it('só aceita endereço https', async () => {
+    await expect(rpc('ana', 'salvar_push', 'http://x', 'k', 's', null)).rejects.toThrow(/inválida/);
+  });
+  it('remover só o próprio', async () => {
+    await rpc('sup', 'remover_push', 'https://push.exemplo.com/ana/1');
+    expect(await rpc('ana', 'meus_aparelhos_push')).toBe(1);
+  });
+  it('a fila e as chaves ficam fora do alcance do app', async () => {
+    await expect(como('pastor', 'select * from push_config')).rejects.toThrow(/permission denied/);
+    await expect(rpc('pastor', 'push_reservar', 10)).rejects.toThrow(/permission denied/);
+    await expect(como('ana', `select * from push_destinos(gen_random_uuid())`)).rejects.toThrow(/permission denied/);
+    expect((await como('ana', 'select * from notificacoes')).rows).toHaveLength(0);
+  });
+});
+
+describe('Estudo dos Grupos da Casa', () => {
+  it('ao publicar, avisa só líder, colíder, supervisor, pastores e ADM', async () => {
+    await como('pastor', `insert into gc_materiais (semana, tema, referencia, link) values ($1, 'A videira', 'Jo 15', 'https://drive.google.com/x')`, [semana]);
+    const [n] = await sistema(`select id, publico, url, corpo from notificacoes where origem = 'gc_material'`);
+    expect(n.publico).toBe('lideres_gc');
+    expect(n.url).toBe('#/estudos');
+    expect(n.corpo).toMatch(/^A videira · Jo 15 — semana de/);
+    const destinos = await servico(`select endpoint from push_destinos($1)`, [n.id]);
+    const quem = destinos.map((d) => d.endpoint.split('/')[3]).sort();
+    expect(quem).toEqual(['adm', 'colider', 'lider', 'pastor', 'sup']);
+  });
+  it('anfitrião, líder de ministério e membros não veem o estudo', async () => {
+    for (const q of ['anfitriao', 'liderlouvor', 'ana']) {
+      expect((await como(q, 'select * from gc_materiais')).rows).toHaveLength(0);
+      expect(await rpc(q, 'material_da_semana', null)).toBeNull();
+    }
+    expect((await rpc('colider', 'material_da_semana', null)).tema).toBe('A videira');
+  });
+  it('corrigir o texto não manda outro push', async () => {
+    await como('pastor', `update gc_materiais set tema = 'A videira verdadeira' where semana = $1`, [semana]);
+    const n = await sistema(`select corpo from notificacoes where origem = 'gc_material'`);
+    expect(n).toHaveLength(1);
+    expect(n[0].corpo).toMatch(/^A videira verdadeira/);
+  });
+  it('semana que já passou não gera push', async () => {
+    await como('pastor', `insert into gc_materiais (semana, tema) values ($1::date - 14, 'Antigo')`, [semana]);
+    expect(await sistema(`select 1 from notificacoes where origem = 'gc_material'`)).toHaveLength(1);
+  });
+});
+
+describe('Ministração do culto', () => {
+  it('padrão: publica no sábado anterior às 18:00 (Brasília) e agenda o push para todos', async () => {
+    await como('pastor', `insert into ministracoes (data_culto, titulo, texto_base, esboco_url) values ($1, 'Geração cheia do Espírito', 'Atos 2', 'https://drive.google.com/e')`, [domingo]);
+    const [m] = await sistema(`select id, to_char(publicar_em at time zone 'America/Sao_Paulo', 'ID HH24:MI') q from ministracoes`);
+    expect(m.q).toBe('6 18:00');
+    const [n] = await sistema(`select titulo, corpo, publico, url, status, agendada_para = (select publicar_em from ministracoes) mesma from notificacoes where origem = 'ministracao'`);
+    expect(n.publico).toBe('todos');
+    expect(n.url).toBe('#/culto');
+    expect(n.titulo).toMatch(/^Culto de (Santa Ceia|Celebração): Geração cheia do Espírito$/);
+    expect(n.corpo).toMatch(/^Atos 2 · Domingo, \d\d\/\d\d, às 09:30\. O esboço/);
+    expect(n.mesma).toBe(true);
+  });
+  it('mudar o horário reagenda o push; membro só vê depois da hora', async () => {
+    const amanha = await sistema(`select (now() + interval '1 day') t`);
+    await como('pastor', `update ministracoes set publicar_em = $1 where data_culto = $2`, [amanha[0].t, domingo]);
+    expect((await sistema(`select count(*)::int c from notificacoes where origem = 'ministracao' and agendada_para = $1`, [amanha[0].t]))[0].c).toBe(1);
+    expect((await como('ana', 'select * from ministracoes')).rows).toHaveLength(0);
+    await como('pastor', `update ministracoes set publicar_em = now() - interval '1 minute' where data_culto = $1`, [domingo]);
+    expect((await como('ana', 'select titulo from ministracoes')).rows).toHaveLength(1);
+  });
+  it('só pastor e ADM publicam', async () => {
+    await expect(como('lider', `insert into ministracoes (data_culto, titulo) values ($1::date + 7, 'X')`, [domingo])).rejects.toThrow(/row-level security/);
+    await expect(rpc('lider', 'ministracoes_gestao')).rejects.toThrow(/pastores/);
+  });
+  it('a data precisa ser um domingo', async () => {
+    await expect(como('pastor', `insert into ministracoes (data_culto, titulo) values ($1::date + 1, 'X')`, [domingo])).rejects.toThrow(/check/);
+  });
+  it('apagar cancela o push que ainda não saiu', async () => {
+    await como('pastor', `insert into ministracoes (data_culto, titulo) values ($1::date + 7, 'Próxima')`, [domingo]);
+    await como('pastor', `delete from ministracoes where titulo = 'Próxima'`);
+    const [n] = await sistema(`select n.status from notificacoes n where n.origem = 'ministracao' and n.titulo like '%Próxima'`);
+    expect(n.status).toBe('cancelada');
+  });
+});
+
+describe('Envio (sistema)', () => {
+  it('reserva só o que venceu, uma vez; conclui e remove aparelhos inválidos', async () => {
+    const r1 = await servico(`select id, titulo from push_reservar(50)`);
+    const titulos = r1.map((x) => x.titulo);
+    expect(titulos).toContain('Novo estudo dos Grupos da Casa');
+    expect(titulos.some((t) => t.startsWith('Culto de'))).toBe(true);
+    expect(await servico(`select * from push_reservar(50)`)).toHaveLength(0);
+    const culto = r1.find((x) => x.titulo.startsWith('Culto de'))!;
+    const destinos = await servico(`select inscricao_id from push_destinos($1)`, [culto.id]);
+    expect(destinos.length).toBeGreaterThanOrEqual(10);
+    await servico(`select push_concluir($1, 9, 1, $2)`, [culto.id, [destinos[0].inscricao_id]]);
+    const [n] = await sistema(`select status, enviados, falhas from notificacoes where id = $1`, [culto.id]);
+    expect(n).toEqual({ status: 'enviada', enviados: 9, falhas: 1 });
+    expect(await sistema(`select 1 from push_inscricoes where id = $1`, [destinos[0].inscricao_id])).toHaveLength(0);
+  });
+  it('editar a ministração depois do envio não manda de novo', async () => {
+    await como('pastor', `update ministracoes set titulo = 'Novo título' where data_culto = $1`, [domingo]);
+    expect(await sistema(`select 1 from notificacoes where origem = 'ministracao' and status = 'agendada'`)).toHaveLength(0);
+  });
+  it('pastor vê a situação do envio', async () => {
+    const r = (await como('pastor', 'select titulo, push_status, push_enviados from ministracoes_gestao()')).rows;
+    expect(r.find((x) => x.titulo === 'Novo título')).toMatchObject({ push_status: 'enviada', push_enviados: 9 });
+  });
+});
