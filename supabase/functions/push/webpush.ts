@@ -89,7 +89,8 @@ export async function enviarPush(insc: Inscricao, dados: unknown, chaves: Chaves
       'Content-Encoding': 'aes128gcm',
       'Content-Type': 'application/octet-stream',
       TTL: String(24 * 3600),
-      Urgency: 'normal',
+      // Alta: o Android entrega na hora mesmo com o celular em repouso (com 'normal' pode segurar até a pessoa abrir o celular)
+      Urgency: 'high',
     },
     body: corpo as BodyInit,
   });
