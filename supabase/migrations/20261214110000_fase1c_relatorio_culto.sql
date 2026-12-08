@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Fase 1C, Etapa 1 — Relatório de culto
--- Preenche: a liderança do Raízes (na Etapa 3, também quem estiver escalado no Boas-vindas).
--- Veem: quem preenche, pastores e ADM.
+-- Preenche e vê: a liderança (pastores, ADM e a liderança do Raízes) e o Boas-vindas.
+-- Até as escalas (Etapa 3), "Boas-vindas" = quem serve no Raízes; depois, quem estiver escalado no culto.
 -- Pessoas (adultos e crianças), tema, decisões (aceitar Jesus, batismo, reconciliação) e visitantes.
 -- Visitantes e decisões com nome entram no acompanhamento do Raízes.
 -- =====================================================================
@@ -16,18 +16,25 @@ returns boolean language sql stable security definer set search_path = public as
   select coalesce(public.lidera_grupo(public.grupo_raizes()), false)
 $$;
 
--- Posso preencher o relatório deste culto?
-create or replace function public.pode_relatar_culto(p_evento uuid)
+-- Serve no Raízes (participante ativo do ministério; o Boas-vindas faz parte dele)
+create or replace function public.serve_raizes()
 returns boolean language sql stable security definer set search_path = public as $$
-  select public.lidera_raizes()
-     and exists (select 1 from public.eventos e where e.id = p_evento and e.tipo = 'culto' and not e.cancelado
-                   and (e.inicio at time zone 'America/Sao_Paulo')::date <= public.hoje_local())
+  select coalesce(public.participa_do_grupo(public.grupo_raizes()), false)
 $$;
 
 create or replace function public.ve_relatorios_culto()
 returns boolean language sql stable security definer set search_path = public as $$
-  select public.lidera_raizes() or public.tem_papel_minimo('pastor')
+  select public.lidera_raizes() or public.serve_raizes() or public.tem_papel_minimo('pastor')
 $$;
+
+-- Posso preencher o relatório deste culto?
+create or replace function public.pode_relatar_culto(p_evento uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select public.ve_relatorios_culto()
+     and exists (select 1 from public.eventos e where e.id = p_evento and e.tipo = 'culto' and not e.cancelado
+                   and (e.inicio at time zone 'America/Sao_Paulo')::date <= public.hoje_local())
+$$;
+
 
 create table public.culto_relatorios (
   id               uuid primary key default gen_random_uuid(),
@@ -68,7 +75,7 @@ declare v_id uuid; v jsonb; d jsonb := coalesce(p_dados, '{}'::jsonb); v_nome te
         n_jesus int; n_batismo int; n_recon int;
 begin
   if not public.pode_relatar_culto(p_evento) then
-    raise exception 'Só a liderança do Raízes preenche o relatório, a partir do dia do culto.' using errcode = '42501';
+    raise exception 'Só a liderança e o Boas-vindas (Raízes) preenchem o relatório, a partir do dia do culto.' using errcode = '42501';
   end if;
   for v in select * from jsonb_array_elements(coalesce(d->'visitantes', '[]'::jsonb)) loop
     if length(trim(coalesce(v->>'nome', ''))) < 2 then raise exception 'Informe o nome de cada visitante.'; end if;
@@ -140,13 +147,13 @@ language sql stable security definer set search_path = public as $$
    order by e.inicio desc
 $$;
 
--- Para o Início da liderança do Raízes: cultos de domingo dos últimos 3 dias ainda sem relatório
+-- Para o Início de quem é do Raízes (liderança e Boas-vindas): cultos de domingo dos últimos 3 dias ainda sem relatório
 -- (as reuniões de oração podem ter relatório, mas não ficam cobrando)
 create or replace function public.relatorios_culto_pendentes()
 returns table (evento_id uuid, titulo text, inicio timestamptz)
 language sql stable security definer set search_path = public as $$
   select e.id, e.titulo, e.inicio from public.eventos e
-   where public.lidera_raizes() and e.tipo = 'culto' and not e.cancelado
+   where (public.lidera_raizes() or public.serve_raizes()) and e.tipo = 'culto' and not e.cancelado
      and extract(dow from e.inicio at time zone 'America/Sao_Paulo') = 0
      and e.fim < now() and e.inicio > now() - interval '3 days'
      and not exists (select 1 from public.culto_relatorios r where r.evento_id = e.id)
@@ -180,12 +187,12 @@ end $$;
 -- Permissões de execução
 -- =====================================================================
 revoke execute on function
-  public.grupo_raizes(), public.lidera_raizes(), public.pode_relatar_culto(uuid), public.ve_relatorios_culto(),
+  public.grupo_raizes(), public.lidera_raizes(), public.serve_raizes(), public.pode_relatar_culto(uuid), public.ve_relatorios_culto(),
   public.salvar_relatorio_culto(uuid, jsonb), public.relatorio_culto(uuid), public.relatorios_culto(date, date),
   public.relatorios_culto_pendentes()
   from public, anon;
 grant execute on function
-  public.lidera_raizes(), public.pode_relatar_culto(uuid), public.ve_relatorios_culto(),
+  public.lidera_raizes(), public.serve_raizes(), public.pode_relatar_culto(uuid), public.ve_relatorios_culto(),
   public.salvar_relatorio_culto(uuid, jsonb), public.relatorio_culto(uuid), public.relatorios_culto(date, date),
   public.relatorios_culto_pendentes()
   to authenticated;

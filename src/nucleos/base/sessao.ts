@@ -69,7 +69,7 @@ interface Estado {
   atendeRaizes: boolean;
   /** Lidera um Grupo da Casa (líder, colíder ou supervisor), é pastor ou ADM: vê o estudo dos GCs. */
   veEstudoGC: boolean;
-  /** Liderança do Raízes, pastor ou ADM: vê os relatórios de culto. */
+  /** Pastor, ADM ou quem é do Raízes (liderança e Boas-vindas): vê e preenche os relatórios de culto. */
   veRelatoriosCulto: boolean;
 }
 

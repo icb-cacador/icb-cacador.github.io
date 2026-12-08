@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.11.0] — não publicado — Fase 1C, Etapa 1: Agenda
+## [0.11.0] — 2026-12-08 — Fase 1C, Etapa 1: Agenda
 
 - Aba **Agenda** (antes "em breve"): lista dos próximos 60 dias e visão do mês, com filtros (Tudo, Cultos, Meu GC, Ministérios, Eventos) e cor por propósito.
 - Cultos fixos que aparecem sozinhos pelas próximas 12 semanas: domingo 9h30 Culto de Celebração (no 1º domingo do mês, Culto de Santa Ceia), quinta 15h30 Reunião de Oração e sexta 19h30 Oração e Louvor. Pastores e ADM mudam os fixos em "Cultos fixos" e podem mudar ou cancelar uma data só (feriado); quem é do público recebe o aviso do cancelamento.
@@ -8,9 +8,9 @@
 - Eventos criados por pastores, ADM e líderes de ministério, para a igreja toda, para grupos/ministérios escolhidos ou só para a liderança. Cada evento tem propósito (obrigatório), data e horário (pode terminar em outro dia), local, responsável e descrição; o público recebe uma notificação.
 - Página do evento com "Abrir no mapa", "Google Agenda" e arquivo .ics para outros calendários.
 - Card "Próximos na agenda" no Início e a categoria "Agenda" nas preferências de notificação.
-- **Relatório do culto** (na página de cada culto, a partir do dia): adultos e crianças (com total), tema, quem ministrou, decisões (aceitaram Jesus, batismo, reconciliação), observações e visitantes que não preencheram o cartão. Preenche a liderança do Raízes; veem também pastores e ADM.
+- **Relatório do culto** (na página de cada culto, a partir do dia): adultos e crianças (com total), tema, quem ministrou, decisões (aceitaram Jesus, batismo, reconciliação), observações e visitantes que não preencheram o cartão. Preenchem a liderança (pastores, ADM e liderança do Raízes) e o Boas-vindas — por enquanto, quem serve no Raízes; com as escalas (Etapa 3), quem estiver escalado naquele culto.
 - Visitantes do relatório (com celular, primeira vez, quer GC e decisão) entram no acompanhamento do Raízes, com o culto e a decisão em destaque. Quem tem nome já entra na contagem das decisões.
-- Mais → **Relatórios de culto**: totais de 30 dias, 3 meses ou 12 meses (média aos domingos, visitantes, decisões) e a lista dos cultos, com os domingos pendentes marcados. Card no Início da liderança do Raízes quando falta o relatório do último domingo.
+- Mais → **Relatórios de culto**: totais de 30 dias, 3 meses ou 12 meses (média aos domingos, visitantes, decisões) e a lista dos cultos, com os domingos pendentes marcados. Card no Início de quem é do Raízes quando falta o relatório do último domingo.
 - 15 testes novos (246 no total).
 
 ## [0.10.0] — 2026-12-08 — Fase 1B, Etapa 4: Chat

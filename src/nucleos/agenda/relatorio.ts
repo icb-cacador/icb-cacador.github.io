@@ -1,6 +1,6 @@
 // Relatório de culto: pessoas (adultos e crianças), tema, quem ministrou, decisões e visitantes.
-// Preenche: liderança do Raízes (na Etapa 3, também quem estiver escalado no Boas-vindas).
-// Veem: quem preenche, pastores e ADM. Visitantes e decisões com nome entram no acompanhamento do Raízes.
+// Preenchem e veem: pastores, ADM, a liderança do Raízes e o Boas-vindas (até a Etapa 3, quem serve no Raízes;
+// depois, quem estiver escalado no culto). Visitantes e decisões com nome entram no acompanhamento do Raízes.
 import { avisar, h, icone, mensagemDeErro, trocar } from '../base/dom';
 import { estado } from '../base/sessao';
 import { supabase } from '../base/supabase';
@@ -55,7 +55,7 @@ export async function secaoRelatorioCulto(evento: { id: string; tipo: string; in
       numeros(r, d.visitantes.length),
       r.tema && h('p', null, h('strong', null, 'Tema: '), r.tema, r.ministrou && ` · ${r.ministrou}`),
       h('p', { class: 'pequeno' }, `Preenchido por ${r.preenchido_por_nome ?? 'alguém'}`),
-    ] : h('p', { class: 'pequeno' }, d.pode_preencher ? 'Ainda sem relatório. Leva 2 minutos.' : 'A liderança do Raízes ainda não preencheu.'),
+    ] : h('p', { class: 'pequeno' }, d.pode_preencher ? 'Ainda sem relatório. Leva 2 minutos.' : 'Ainda sem relatório.'),
     h('div', { class: 'linha' },
       d.pode_preencher && h('a', { class: `botao ${r ? 'botao-secundario' : 'botao-primario'}`, href: `#/agenda/${evento.id}/relatorio` },
         icone('lapis', 18), r ? 'Editar relatório' : 'Preencher relatório'),
@@ -72,7 +72,7 @@ export async function telaRelatorioCulto(alvo: HTMLElement, params: Record<strin
   const ev = ((evs ?? []) as { id: string; titulo: string; inicio: string; fim: string; tipo: string }[])[0];
   if (!ev || !d || ev.tipo !== 'culto') {
     return trocar(alvo, h('section', { class: 'em-breve' }, h('h2', null, 'Relatório não disponível'),
-      h('p', null, 'Os relatórios de culto são da liderança do Raízes, dos pastores e da ADM.'),
+      h('p', null, 'Os relatórios de culto são da liderança e do Boas-vindas (Raízes).'),
       h('a', { class: 'botao botao-secundario', href: '#/agenda' }, 'Ver a agenda')));
   }
   const r = d.relatorio;
@@ -184,7 +184,7 @@ const PERIODOS: [string, string, number][] = [['30', '30 dias', 30], ['90', '3 m
 export async function telaRelatoriosCulto(alvo: HTMLElement) {
   if (!estado.veRelatoriosCulto) {
     return trocar(alvo, h('section', { class: 'em-breve' }, h('h2', null, 'Só para a liderança'),
-      h('p', null, 'Os relatórios de culto são da liderança do Raízes, dos pastores e da ADM.')));
+      h('p', null, 'Os relatórios de culto são da liderança e do Boas-vindas (Raízes).')));
   }
   let periodo = '30';
   const corpo = h('div');
@@ -226,11 +226,11 @@ export async function telaRelatoriosCulto(alvo: HTMLElement) {
         : h('p', { class: 'vazio' }, 'Nenhum culto no período.'),
     );
   };
-  trocar(alvo, h('p', { class: 'ajuda' }, 'Números dos cultos, preenchidos pela liderança do Raízes. Toque num culto para ver ou preencher.'), chips, corpo);
+  trocar(alvo, h('p', { class: 'ajuda' }, 'Números dos cultos, preenchidos pela liderança e pelo Boas-vindas. Toque num culto para ver ou preencher.'), chips, corpo);
   await desenhar();
 }
 
-/** Início da liderança do Raízes: cultos recentes ainda sem relatório. */
+/** Início de quem é do Raízes (liderança e Boas-vindas): cultos recentes ainda sem relatório. */
 export async function cartaoRelatoriosPendentes(): Promise<HTMLElement | null> {
   const { data } = await supabase.rpc('relatorios_culto_pendentes');
   const pend = (data ?? []) as { evento_id: string; titulo: string; inicio: string }[];

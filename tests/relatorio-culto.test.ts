@@ -43,12 +43,15 @@ beforeAll(async () => {
 }, 60_000);
 
 describe('Relatório de culto', () => {
-  it('só a liderança do Raízes preenche, a partir do dia do culto e só em cultos', async () => {
-    await expect(salvar('ana', culto, { adultos: 10 })).rejects.toThrow(/liderança do Raízes/);
-    await expect(salvar('servoRaizes', culto, { adultos: 10 })).rejects.toThrow(/liderança do Raízes/);
-    await expect(salvar('pastor', culto, { adultos: 10 })).rejects.toThrow(/liderança do Raízes/);
+  it('preenchem a liderança e o Boas-vindas (Raízes), a partir do dia do culto e só em cultos', async () => {
+    await expect(salvar('ana', culto, { adultos: 10 })).rejects.toThrow(/preenchem o relatório/);
     await expect(salvar('liderRaizes', futuro, { adultos: 10 })).rejects.toThrow(/a partir do dia/);
-    await expect(salvar('liderRaizes', evento, { adultos: 10 })).rejects.toThrow(/liderança do Raízes/);
+    await expect(salvar('servoRaizes', futuro, { adultos: 10 })).rejects.toThrow(/a partir do dia/);
+    await expect(salvar('pastor', evento, { adultos: 10 })).rejects.toThrow(/preenchem o relatório/);
+    for (const quem of ['pastor', 'liderRaizes', 'servoRaizes', 'ana']) {
+      const pode = (await como(quem, 'select pode_relatar_culto($1) p', [culto])).rows[0].p;
+      expect([quem, pode]).toEqual([quem, quem !== 'ana']);
+    }
   });
 
   it('salva números, tema e visitantes; visitantes e decisões entram no Raízes', async () => {
@@ -75,19 +78,19 @@ describe('Relatório de culto', () => {
     expect(lista.find((x) => x.nome === 'Rui Prado').culto).toMatch(/^Culto teste · \d\d\/\d\d$/);
   });
 
-  it('editar não duplica visitantes e acrescenta os novos', async () => {
-    await salvar('liderRaizes', culto, { adultos: 130, criancas: 25, visitantes: [{ nome: 'carla  nunes' }, { nome: 'Zeca Lima', decisao: 'batismo' }] });
+  it('o Boas-vindas edita: não duplica visitantes e acrescenta os novos', async () => {
+    await salvar('servoRaizes', culto, { adultos: 130, criancas: 25, visitantes: [{ nome: 'carla  nunes' }, { nome: 'Zeca Lima', decisao: 'batismo' }] });
     expect((await sistema(`select count(*)::int n from raizes_visitantes`))[0].n).toBe(4);
     const r = (await sistema(`select adultos, batismos from culto_relatorios where evento_id = $1`, [culto]))[0];
     expect(r).toEqual({ adultos: 130, batismos: 1 });
   });
 
-  it('veem: liderança do Raízes e pastores; membro e quem só serve no Raízes não', async () => {
+  it('veem: liderança, pastores e o Boas-vindas; membro não', async () => {
     expect((await como('pastor', 'select relatorio_culto($1) r', [culto])).rows[0].r.relatorio.adultos).toBe(130);
-    expect((await como('pastor', 'select relatorio_culto($1) r', [culto])).rows[0].r.pode_preencher).toBe(false);
+    expect((await como('pastor', 'select relatorio_culto($1) r', [culto])).rows[0].r.pode_preencher).toBe(true);
     expect((await como('liderRaizes', 'select relatorio_culto($1) r', [culto])).rows[0].r.visitantes).toHaveLength(4);
+    expect((await como('servoRaizes', 'select relatorio_culto($1) r', [culto])).rows[0].r.pode_preencher).toBe(true);
     expect((await como('ana', 'select relatorio_culto($1) r', [culto])).rows[0].r).toBeNull();
-    expect((await como('servoRaizes', 'select relatorio_culto($1) r', [culto])).rows[0].r).toBeNull();
     expect((await como('ana', 'select * from culto_relatorios')).rows).toHaveLength(0);
   });
 
@@ -107,6 +110,8 @@ describe('Relatório de culto', () => {
       returning id, inicio > now() - interval '3 days' recente`);
     const pend = (await como('liderRaizes', 'select evento_id from relatorios_culto_pendentes()')).rows.map((x) => x.evento_id);
     if (dom.recente) expect(pend).toContain(dom.id); else expect(pend).not.toContain(dom.id);
+    const pendServo = (await como('servoRaizes', 'select evento_id from relatorios_culto_pendentes()')).rows.map((x) => x.evento_id);
+    expect(pendServo).toEqual(pend);
     const ehDomingo = (await sistema(`select extract(dow from inicio at time zone 'America/Sao_Paulo') = 0 d from eventos where id = $1`, [outro]))[0].d;
     if (!ehDomingo) expect(pend).not.toContain(outro);
     expect(pend).not.toContain(culto);
