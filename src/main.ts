@@ -29,6 +29,7 @@ import {
 } from './nucleos/grupos/telas';
 import { enviarFila, telaEstudos, telaHistoricoRelatorios, telaMaterial, telaRelatorio } from './nucleos/grupos/relatorio';
 import { telaCulto, telaGestaoMinistracoes } from './nucleos/culto/telas';
+import { telaAviso, telaAvisos, telaNovoAviso } from './nucleos/comunicacao/avisos';
 import { telaCartaoVisitante, telaQRVisitante, telaRaizes } from './nucleos/raizes/telas';
 import {
   telaConfiguracoes, telaEmBreve, telaInicio, telaInstalar, telaLogin, telaMais,
@@ -55,6 +56,10 @@ const rotas: Rota[] = [
   { caminho: '/gestao/material', titulo: 'Material da semana', aba: 'mais', voltar: '/mais',
     permissao: ['materiais', 'editar'], render: telaMaterial },
   { caminho: '/estudos', titulo: 'Estudos dos Grupos da Casa', aba: 'gc', voltar: '/gc', render: telaEstudos },
+  { caminho: '/avisos', titulo: 'Avisos', aba: 'inicio', voltar: '/', render: telaAvisos },
+  { caminho: '/avisos/novo', titulo: 'Novo aviso', aba: 'inicio', voltar: '/avisos', render: telaNovoAviso },
+  { caminho: '/avisos/:id', titulo: 'Aviso', aba: 'inicio', voltar: '/avisos', render: telaAviso },
+  { caminho: '/avisos/:id/editar', titulo: 'Editar aviso', aba: 'inicio', voltar: '/avisos/:id', render: telaNovoAviso },
   { caminho: '/culto', titulo: 'Mensagens de domingo', aba: 'inicio', voltar: '/', render: telaCulto },
   { caminho: '/gestao/ministracoes', titulo: 'Mensagem de domingo', aba: 'mais', voltar: '/mais',
     permissao: ['ministracoes', 'publicar'], render: telaGestaoMinistracoes },

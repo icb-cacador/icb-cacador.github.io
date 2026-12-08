@@ -59,7 +59,7 @@ async function enviarFila() {
       const remover: string[] = [];
       const lista = destinos ?? [];
       for (let i = 0; i < lista.length; i += 20) {
-        await Promise.all(lista.slice(i, i + 20).map(async (d: { inscricao_id: string; endpoint: string; p256dh: string; auth: string }) => {
+        await Promise.all(lista.slice(i, i + 20).map(async (d: { inscricao_id: string; pessoa_id: string; endpoint: string; p256dh: string; auth: string }) => {
           try {
             const r = await enviarPush(d, dados, vapid, CONTATO);
             if (r.ok) enviados++;
@@ -69,7 +69,11 @@ async function enviarFila() {
           }
         }));
       }
-      const { error: e3 } = await banco.rpc('push_concluir', { p_notificacao: n.id, p_enviados: enviados, p_falhas: falhas, p_remover: remover });
+      // Quem estava na lista conta como entregue (no horário de silêncio a pessoa nem aparece: fica para depois)
+      const pessoas = [...new Set(lista.map((d: { pessoa_id: string }) => d.pessoa_id))];
+      const { error: e3 } = await banco.rpc('push_concluir', {
+        p_notificacao: n.id, p_enviados: enviados, p_falhas: falhas, p_remover: remover, p_pessoas: pessoas,
+      });
       if (e3) throw e3;
       total++;
     }

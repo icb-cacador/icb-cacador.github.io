@@ -137,6 +137,20 @@ export async function semearDemo(db: PGlite) {
     await q(`insert into ministracoes (data_culto, titulo, texto_base, capa_url, esboco_url, publicar_em, criado_por)
       values (${domingo} + $1::int, $2, $3, $4, 'https://drive.google.com/file/d/demo/view', ${quando}, $5)`, [d, titulo, texto, capa, ids['Helena Prado']]);
   }
+  // Avisos oficiais: igreja toda (um fixado), da rede e de um GC; um agendado
+  const avisosDemo: [string, string, string | null, string, string, string | null, boolean?][] = [
+    ['Mutirão de limpeza no sábado', `Sábado, às 8h, vamos cuidar juntos da nossa casa. Traga luvas e disposição!
+
+Teremos café da manhã para todos.`, null, 'Helena Prado', `now() - interval '5 hours'`, `current_date + 6`],
+    ['Ceia no próximo domingo', 'No primeiro domingo do mês celebramos a Santa Ceia. Prepare o coração.', null, 'Helena Prado', `now() - interval '2 days'`, null],
+    ['Reunião de líderes da rede', 'Quinta-feira, 20h, no salão. Vamos alinhar a multiplicação dos GCs.', rede, 'Mateus Miotto Borges', `now() - interval '1 day'`, null, true],
+    ['Encontro especial nesta semana', 'Nesta semana o encontro será na casa da Josi. Levem um prato para a mesa da fartura!', gc['Edina e Josi'], 'Eduarda Prudente', `now() - interval '3 hours'`, null],
+    ['Batismo em janeiro', 'Inscrições abertas para o batismo de janeiro. Fale com o seu líder de GC.', null, 'Helena Prado', `now() + interval '2 days'`, null],
+  ];
+  for (const [titulo, texto, grupo, autor, quando, fixar, lideranca] of avisosDemo) {
+    await q(`insert into avisos (titulo, texto, grupo_id, criado_por, publicar_em, fixado_ate, so_lideranca)
+      values ($1, $2, $3, $4, ${quando}, ${fixar ?? 'null'}, $5)`, [titulo, texto, grupo, ids[autor], lideranca ?? false]);
+  }
   // Os avisos antigos já "saíram" (no demo nada é enviado de verdade)
   await q(`update notificacoes set status = 'enviada', enviada_em = now(), enviados = 12 where agendada_para <= now()`);
   // Relatórios das semanas anteriores (com presença variada); o da Edina e Josi fica pendente

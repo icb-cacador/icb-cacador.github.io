@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0] — não publicado — Fase 1B, Etapa 1: Avisos oficiais e preferências de notificação
+
+- Avisos oficiais: pastores e ADM publicam para a igreja toda ou qualquer grupo; líderes, para o próprio GC ou ministério; supervisores, para a rede (chega a todos os GCs dela). Opção "só para a liderança".
+- O aviso chega por push a quem é do público escolhido, pode ser agendado, fixado no Início e editado ou apagado (o push pendente é cancelado).
+- Página "Avisos" e os avisos recentes e fixados no Início.
+- Preferências de notificação (Configurações): escolher o que receber (avisos, mensagem de domingo, estudo dos GCs, família) e horário de silêncio (padrão 22:00 às 07:00). Quem está no silêncio recebe quando ele acabar, uma vez só.
+- 15 testes novos (183 no total).
+
 ## [0.6.0] — 2026-12-08 — Notificações, mensagem de domingo e família por busca
 
 - Notificações push: cada pessoa ativa no próprio aparelho (convite no Início e em Configurações). No iPhone, com o app instalado na tela de início.

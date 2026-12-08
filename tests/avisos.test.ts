@@ -54,6 +54,8 @@ beforeAll(async () => {
   semana = s[0].a;
   domingo = s[0].b;
   for (const n of nomes) await inscrever(n, 1);
+  // Testes não dependem da hora em que rodam: ninguém em horário de silêncio
+  await sistema(`insert into preferencias_notificacao (pessoa_id, silencio) select id, false from pessoas`);
 }, 60_000);
 
 describe('Família: achar quem já está no app', () => {
@@ -189,9 +191,9 @@ describe('Envio (sistema)', () => {
     expect(titulos.some((t) => t.startsWith('Culto de'))).toBe(true);
     expect(await servico(`select * from push_reservar(50)`)).toHaveLength(0);
     const culto = r1.find((x) => x.titulo.startsWith('Culto de'))!;
-    const destinos = await servico(`select inscricao_id from push_destinos($1)`, [culto.id]);
+    const destinos = await servico(`select inscricao_id, pessoa_id from push_destinos($1)`, [culto.id]);
     expect(destinos.length).toBeGreaterThanOrEqual(10);
-    await servico(`select push_concluir($1, 9, 1, $2)`, [culto.id, [destinos[0].inscricao_id]]);
+    await servico(`select push_concluir($1, 9, 1, $2, $3)`, [culto.id, [destinos[0].inscricao_id], destinos.map((d) => d.pessoa_id)]);
     const [n] = await sistema(`select status, enviados, falhas from notificacoes where id = $1`, [culto.id]);
     expect(n).toEqual({ status: 'enviada', enviados: 9, falhas: 1 });
     expect(await sistema(`select 1 from push_inscricoes where id = $1`, [destinos[0].inscricao_id])).toHaveLength(0);

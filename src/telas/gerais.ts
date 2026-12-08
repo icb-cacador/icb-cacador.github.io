@@ -10,6 +10,7 @@ import { carregarCultura, doTipo, indiceDaSemana } from '../nucleos/cultura/dado
 import { avatar } from '../nucleos/pessoas/telas';
 import { avisosLideranca } from '../nucleos/grupos/telas';
 import { cartaoCultoInicio } from '../nucleos/culto/telas';
+import { cartoesAvisosInicio } from '../nucleos/comunicacao/avisos';
 import { ativarPush, desativarPush, PUSH_AVISO_DISPENSADO, situacaoPush, type SituacaoPush } from '../nucleos/base/push';
 
 // ---------------------------------------------------------------------
@@ -205,17 +206,19 @@ export async function telaInicio(alvo: HTMLElement) {
 /** Avisos pessoais do Início: convite de família e perfil incompleto. */
 async function desenharAvisos(lugar: HTMLElement) {
   const eu = estado.pessoa!;
-  const [familia, temGC, lideranca, push] = await Promise.all([
+  const [familia, temGC, lideranca, push, avisosOficiais] = await Promise.all([
     supabase.rpc('minha_familia').then((r) => r.data as { convites: { familia: string; convidado_por: string | null }[] } | null),
     temGrupoDaCasa(),
     avisosLideranca().catch(() => [] as HTMLElement[]),
     cartaoAtivarPush().catch(() => null),
+    cartoesAvisosInicio().catch(() => null),
   ]);
   const itens = itensDoPerfil(eu, temGC);
   const pct = Math.round((itens.filter((i) => i.ok).length / itens.length) * 100);
   trocar(lugar,
     ...lideranca,
     push,
+    avisosOficiais,
     ...(familia?.convites ?? []).map((c) => h('a', { class: 'cartao cartao-borda cartao-link', href: '#/perfil/familia' },
       icone('casa', 26),
       h('div', null, h('strong', null, 'Convite de família'), h('p', { class: 'pequeno' }, `${c.convidado_por ?? 'Alguém'} convidou você para a ${c.familia}.`)),
@@ -282,11 +285,49 @@ function controlePush() {
       s === 'inativo' && h('button', { class: 'botao botao-primario', type: 'button', onclick: executar(ativarPush, 'Notificações ativadas.') }, icone('sino', 20), 'Ativar notificações'),
       s === 'ativo' && h('button', { class: 'botao botao-secundario', type: 'button', onclick: executar(desativarPush, 'Notificações desativadas neste aparelho.') }, 'Desativar neste aparelho'),
       s === 'instalar-iphone' && h('a', { class: 'botao botao-secundario', href: '#/instalar' }, 'Como instalar'),
-      estado.veEstudoGC && h('p', { class: 'pequeno' }, 'Como você faz parte da liderança dos Grupos da Casa, também recebe o aviso do estudo da semana.'),
     );
+    if (s === 'ativo') lugar.append(await preferenciasNotificacao());
   };
   void desenhar();
   return lugar;
+}
+
+/** O que receber e horário de silêncio (vale para todos os aparelhos da pessoa). */
+async function preferenciasNotificacao(): Promise<HTMLElement> {
+  const { data } = await supabase.from('preferencias_notificacao').select('categorias, silencio, silencio_inicio, silencio_fim').maybeSingle();
+  const pref = (data ?? { categorias: {}, silencio: true, silencio_inicio: '22:00:00', silencio_fim: '07:00:00' }) as
+    { categorias: Record<string, boolean>; silencio: boolean; silencio_inicio: string; silencio_fim: string };
+  const status = h('span', { class: 'status-salvo', 'aria-live': 'polite' });
+  const salvar = async (mudanca: Partial<typeof pref>) => {
+    Object.assign(pref, mudanca);
+    status.textContent = 'Salvando…';
+    const r = await supabase.from('preferencias_notificacao').upsert({ pessoa_id: estado.pessoa!.id, ...pref });
+    if (r.error) { status.textContent = ''; return avisar(mensagemDeErro(r.error), 'erro'); }
+    status.textContent = 'Salvo ✓';
+  };
+  const categorias: [string, string, string][] = [
+    ['avisos', 'Avisos', 'Da igreja e dos grupos de que você participa'],
+    ['culto', 'Mensagem de domingo', 'Quando sai o esboço da mensagem'],
+    ...(estado.veEstudoGC ? [['estudo_gc', 'Estudo dos Grupos da Casa', 'Para a liderança dos GCs'] as [string, string, string]] : []),
+    ['familia', 'Família', 'Convites para fazer parte de uma família'],
+  ];
+  const interruptor = (titulo: string, descricao: string, ligado: boolean, mudar: (v: boolean) => void) =>
+    h('label', { class: 'interruptor' },
+      h('span', null, h('strong', null, titulo), h('small', null, descricao)),
+      h('input', { type: 'checkbox', role: 'switch', checked: ligado, onchange: (e: Event) => mudar((e.target as HTMLInputElement).checked) }));
+  const hora = (v: string) => v.slice(0, 5);
+  const inicio = h('input', { type: 'time', value: hora(pref.silencio_inicio), onchange: (e: Event) => salvar({ silencio_inicio: (e.target as HTMLInputElement).value }) });
+  const fim = h('input', { type: 'time', value: hora(pref.silencio_fim), onchange: (e: Event) => salvar({ silencio_fim: (e.target as HTMLInputElement).value }) });
+  const horas = h('div', { class: 'grade-2', hidden: !pref.silencio }, h('label', { class: 'campo' }, 'Das', inicio), h('label', { class: 'campo' }, 'Até', fim));
+  return h('div', { class: 'preferencias-push' },
+    h('div', { class: 'linha' }, h('h3', null, 'O que receber'), status),
+    ...categorias.map(([chave, titulo, descricao]) => interruptor(titulo, descricao, pref.categorias[chave] !== false,
+      (v) => salvar({ categorias: { ...pref.categorias, [chave]: v } }))),
+    h('h3', null, 'Horário de silêncio'),
+    interruptor('Não incomodar à noite', 'Os avisos chegam quando o silêncio acabar', pref.silencio,
+      (v) => { horas.hidden = !v; void salvar({ silencio: v }); }),
+    horas,
+  );
 }
 
 /** Linha de atalho no estilo lista (ícone, título, descrição e seta). */
@@ -346,6 +387,7 @@ export function telaMais(alvo: HTMLElement) {
       icone('seta', 20),
     ),
     h('nav', { class: 'menu', 'aria-label': 'Menu' },
+      itemMenu('#/avisos', 'sino', 'Avisos', 'Avisos da igreja e dos seus grupos'),
       itemMenu('#/culto', 'biblia', 'Mensagens de domingo', 'Esboço da mensagem e mensagens anteriores'),
       estado.veEstudoGC && itemMenu('#/estudos', 'livro', 'Estudos dos Grupos da Casa', 'Material da liderança para os encontros'),
       itemMenu('#/ministerios', 'estrela', 'Ministérios', 'Onde servir e as equipes em que você está'),
