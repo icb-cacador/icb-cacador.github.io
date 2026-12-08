@@ -273,10 +273,40 @@ Teremos café da manhã para todos.`, null, 'Helena Prado', `now() - interval '5
   for (const [i, quem, texto] of comentariosDemo) {
     await q(`insert into post_comentarios (post_id, autor_id, texto, criado_em) values ($1, $2, $3, now() - interval '8 hours')`, [postIds[i], ids[quem], texto]);
   }
+  // Conversas: a do GC Edina e Josi, a do GC Alex e Jadhe e duas diretas
+  const conversaDoGrupo = async (g: string) => (await q('select id from conversas where grupo_id = $1', [g])).rows[0].id as string;
+  const conversaDireta = async (a: string, b: string) => (await q(
+    `insert into conversas (pessoa_a, pessoa_b) values (least($1::uuid, $2::uuid), greatest($1::uuid, $2::uuid)) returning id`, [a, b])).rows[0].id as string;
+  const chatEdina = await conversaDoGrupo(gc['Edina e Josi']);
+  const chatAlex = await conversaDoGrupo(gc['Alex e Jadhe']);
+  const chatHelena = await conversaDireta(ids['Josiane Kurtz'], ids['Helena Prado']);
+  const chatPatricia = await conversaDireta(ids['Josiane Kurtz'], ids['Patrícia Gioppo']);
+  const mensagensDemo: [string, string, string, string][] = [
+    [chatEdina, 'Eduarda Prudente', 'Boa noite, pessoal! Lembrando que quinta o GC é na casa da Josi, 19h30.', '26 hours'],
+    [chatEdina, 'Renata Berger', 'Combinado! Eu levo um suco.', '25 hours'],
+    [chatEdina, 'Josiane Kurtz', 'Vai ser uma alegria receber vocês! 💚', '25 hours'],
+    [chatEdina, 'Patrícia Gioppo', 'Posso levar minha vizinha? Ela foi no culto domingo e gostou muito.', '24 hours'],
+    [chatEdina, 'Eduarda Prudente', 'Claro, Patrícia! Visitante é sempre bem-vindo.', '23 hours'],
+    [chatEdina, 'Renata Berger', 'Gente, vamos orar pela mãe da Fernanda? Ela vai fazer a cirurgia amanhã cedo.', '40 minutes'],
+    [chatEdina, 'Eduarda Prudente', 'Orando! 🙏 Fernanda, conte com a gente.', '25 minutes'],
+    [chatAlex, 'Rafael Lima', 'Domingo depois do culto tem almoço do GC, cada um leva um prato.', '2 days'],
+    [chatAlex, 'Camila Lima', 'Eu levo a sobremesa!', '2 days'],
+    [chatHelena, 'Helena Prado', 'Oi, Josi! Tudo bem? Você ainda tem aquele contato da costureira?', '3 hours'],
+    [chatHelena, 'Helena Prado', 'Preciso ajustar o vestido para o casamento da minha sobrinha.', '3 hours'],
+    [chatPatricia, 'Josiane Kurtz', 'Patrícia, obrigada pela carona ontem!', '2 days'],
+    [chatPatricia, 'Patrícia Gioppo', 'Imagina, sempre que precisar! 😊', '2 days'],
+  ];
+  for (const [c, quem, texto, ha] of mensagensDemo) {
+    await q(`insert into mensagens (conversa_id, autor_id, texto, criado_em) values ($1, $2, $3, now() - $4::interval)`, [c, ids[quem], texto, ha]);
+  }
+  // A Josiane já tinha lido até ontem no GC e tudo da Patrícia
+  await q(`update conversa_estado set lida_ate = now() - interval '22 hours' where conversa_id = $1 and pessoa_id = $2`, [chatEdina, ids['Josiane Kurtz']]);
+  await q(`insert into conversa_estado (conversa_id, pessoa_id, lida_ate) values ($1, $2, now())
+           on conflict (conversa_id, pessoa_id) do update set lida_ate = now()`, [chatPatricia, ids['Josiane Kurtz']]);
   await q(`select set_config('icb.sistema', '', false)`);
 
   // No demo nada é enviado de verdade
-  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo')`);
+  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat')`);
 
   // Pedido de exclusão aguardando o ADM
   await q(`select set_config('icb.sistema', '1', false)`);

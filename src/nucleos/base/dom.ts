@@ -67,6 +67,9 @@ const ICONES: Record<string, string> = {
   sino: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
   biblia: 'M6 3h12v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 7v6M9.5 9.5h5',
   foto: 'M4 6h16v13H4zM4 16l5-5 4 4 2.5-2.5L20 17M15.5 9.5v.01',
+  mensagem: 'M4 5h16v11H10l-4 4v-4H4zM8 9.5h8M8 12.5h5',
+  enviar: 'M4 12l16-8-6 16-2.5-6.5zM11.5 13.5L20 4',
+  mudo: 'M6 16v-5a6 6 0 0 1 9.5-4.9M18 11v5l2 2H8M10 21h4M3 3l18 18',
   bolo: 'M4 21h16M5 21v-8h14v8M5 16.5c2.3 1.3 4.7-1.3 7 0s4.7 1.3 7 0M9 13V9M15 13V9M12 13V8M9 6.5v.01M12 5.5v.01M15 6.5v.01',
 };
 

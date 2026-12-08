@@ -14,6 +14,7 @@ import { cartaoCultoInicio } from '../nucleos/culto/telas';
 import { cartoesAvisosInicio } from '../nucleos/comunicacao/avisos';
 import { cartaoAniversariantesInicio } from '../nucleos/comunicacao/aniversarios';
 import { cartaoMuralInicio } from '../nucleos/comunicacao/mural';
+import { cartaoConversasInicio, souMembroDoChat } from '../nucleos/comunicacao/chat';
 import { ativarPush, desativarPush, PUSH_AVISO_DISPENSADO, situacaoPush, type SituacaoPush } from '../nucleos/base/push';
 
 // ---------------------------------------------------------------------
@@ -209,7 +210,7 @@ export async function telaInicio(alvo: HTMLElement) {
 /** Avisos pessoais do Início: convite de família e perfil incompleto. */
 async function desenharAvisos(lugar: HTMLElement) {
   const eu = estado.pessoa!;
-  const [familia, temGC, lideranca, push, avisosOficiais, aniversarios, mural] = await Promise.all([
+  const [familia, temGC, lideranca, push, avisosOficiais, aniversarios, mural, conversas] = await Promise.all([
     supabase.rpc('minha_familia').then((r) => r.data as { convites: { familia: string; convidado_por: string | null }[] } | null),
     temGrupoDaCasa(),
     avisosLideranca().catch(() => [] as HTMLElement[]),
@@ -217,12 +218,14 @@ async function desenharAvisos(lugar: HTMLElement) {
     cartoesAvisosInicio().catch(() => null),
     cartaoAniversariantesInicio().catch(() => null),
     cartaoMuralInicio().catch(() => null),
+    cartaoConversasInicio().catch(() => null),
   ]);
   const itens = itensDoPerfil(eu, temGC);
   const pct = Math.round((itens.filter((i) => i.ok).length / itens.length) * 100);
   trocar(lugar,
     ...lideranca,
     push,
+    conversas,
     avisosOficiais,
     aniversarios,
     mural,
@@ -319,6 +322,7 @@ async function preferenciasNotificacao(): Promise<HTMLElement> {
     ['aniversarios', 'Aniversários', 'No dia do aniversário de quem é do seu GC ou que você lidera'],
     ['oracao', 'Pedidos de oração', 'Quando oram por você e pedidos para a liderança'],
     ['mural', 'Mural', 'Reações e comentários nos seus posts e posts nos seus grupos'],
+    ['chat', 'Conversas', 'Mensagens novas nas suas conversas (dá para silenciar cada uma)'],
     ['familia', 'Família', 'Convites para fazer parte de uma família'],
   ];
   const interruptor = (titulo: string, descricao: string, ligado: boolean, mudar: (v: boolean) => void) =>
@@ -398,6 +402,7 @@ export function telaMais(alvo: HTMLElement) {
     ),
     h('nav', { class: 'menu', 'aria-label': 'Menu' },
       itemMenu('#/avisos', 'sino', 'Avisos', 'Avisos da igreja e dos seus grupos'),
+      souMembroDoChat() && itemMenu('#/conversas', 'mensagem', 'Conversas', 'Chat dos seus grupos e conversas diretas'),
       itemMenu('#/mural', 'foto', 'Mural', 'Fotos, testemunhos e recados da igreja e dos grupos'),
       itemMenu('#/oracao', 'coracao', 'Pedidos de oração', 'Peça oração e ore pelos irmãos'),
       itemMenu('#/aniversariantes', 'bolo', 'Aniversariantes', 'Do mês, por grupo, e PDF para imprimir'),

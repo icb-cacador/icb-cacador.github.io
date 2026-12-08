@@ -1,5 +1,6 @@
 // "Pessoas da igreja" (diretório) e as telas de gestão do cadastro.
 import { avisar, h, icone, mensagemDeErro, trocar } from '../base/dom';
+import { botaoConversar } from '../comunicacao/chat';
 import { estado, nomePapel, pode, recarregarPessoa, type Papel } from '../base/sessao';
 import { supabase } from '../base/supabase';
 import { avatar } from './telas';
@@ -47,6 +48,7 @@ export async function telaDiretorio(alvo: HTMLElement) {
         h('span', { class: 'pequeno' }, [p.grupos, p.bairro].filter(Boolean).join(' · ') || (p.papel === 'visitante' ? 'Visitante' : '')),
         p.aniversario && h('span', { class: 'pequeno' }, '🎂 ', p.aniversario),
       ),
+      botaoConversar(p),
       p.telefone && h('a', { class: 'botao-icone', href: linkWhatsApp(p.telefone), target: '_blank', rel: 'noopener', 'aria-label': `WhatsApp de ${p.nome}` }, icone('conversa', 20)),
     )));
   };

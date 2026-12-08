@@ -1,6 +1,16 @@
 # Changelog
 
-## [0.9.0] — não publicado — Fase 1B, Etapa 3: Mural
+## [0.10.0] — não publicado — Fase 1B, Etapa 4: Chat
+
+- Conversas (Mais → Conversas, card no Início quando há mensagens não lidas e menu lateral no computador). Só texto nesta etapa.
+- Cada Grupo da Casa, ministério e equipe já tem a sua conversa (atalho "Conversa do grupo" na página do grupo). Só participam as pessoas do grupo e quem tem função nele; quem entra ou sai do grupo entra ou sai da conversa sozinho. Pastores e supervisão não leem os grupos de que não fazem parte.
+- Conversa direta entre membros ("Nova conversa" ou o botão de mensagem em Pessoas da igreja). Só as duas pessoas leem; nem a gestão vê o conteúdo nas notificações.
+- Visitantes não têm chat.
+- Mensagens chegam na hora (tempo real); quem envia pode apagar a própria mensagem ("Mensagem apagada").
+- Push juntando as mensagens de cada conversa (ex.: "3 mensagens novas · Eduarda: …"), 1 minuto depois e no máximo a cada 5 minutos; quem abre a conversa não recebe. Cada conversa pode ser silenciada, e há a categoria "Conversas" nas preferências de notificação.
+- 14 testes novos (231 no total).
+
+## [0.9.0] — 2026-12-08 — Fase 1B, Etapa 3: Mural
 
 - Mural da igreja toda (Mais → Mural e card no Início com o post mais recente): membros publicam na hora; visitantes veem e reagem.
 - Mural de cada grupo (link "Mural do grupo" na página do GC ou ministério): só quem participa e a liderança veem; ao publicar, o grupo recebe uma notificação.

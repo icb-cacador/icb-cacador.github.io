@@ -12,6 +12,7 @@ import {
 } from './dados';
 import { cartaoEstudoDaSemana, rotuloSemana, situacaoRelatorios, type Situacao } from './relatorio';
 import { atalhoMuralGrupo } from '../comunicacao/mural';
+import { atalhoChatGrupo } from '../comunicacao/chat';
 
 const SITUACAO: Record<Situacao['situacao'], [string, string]> = {
   enviado: ['Relatório enviado', 'selo-lider'],
@@ -256,7 +257,10 @@ async function desenharGrupo(alvo: HTMLElement, id: string, recarregar: () => un
   trocar(alvo,
     topo,
     estudo,
-    d.participantes && g.ativo && h('section', { class: 'cartao cartao-atalho' }, atalhoMuralGrupo(g.id, ehGC)),
+    d.participantes && g.ativo && h('section', { class: 'cartao cartao-atalho' },
+      (d.meu_status === 'ativo' || d.lideranca.some((l) => l.pessoa_id === estado.pessoa?.id && l.funcao !== 'supervisor'))
+        && atalhoChatGrupo(g.id, ehGC),
+      atalhoMuralGrupo(g.id, ehGC)),
     pedidos,
     lideranca,
     participantes,

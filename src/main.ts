@@ -12,6 +12,7 @@ import './estilos/app.css';
 import { telaAniversariantes } from './nucleos/comunicacao/aniversarios';
 import { telaNovoPedidoOracao, telaOracao, telaPedidoOracao } from './nucleos/comunicacao/oracao';
 import { telaMural, telaMuralGrupo, telaNovoPost, telaPost } from './nucleos/comunicacao/mural';
+import { souMembroDoChat, telaConversa, telaConversas, telaNovaConversa } from './nucleos/comunicacao/chat';
 import { registerSW } from 'virtual:pwa-register';
 import app from './config/app.json';
 import { avisar, h, icone, publico, trocar } from './nucleos/base/dom';
@@ -72,6 +73,9 @@ const rotas: Rota[] = [
   { caminho: '/mural/novo', titulo: 'Publicar no mural', aba: 'inicio', voltar: '/mural', render: telaNovoPost },
   { caminho: '/mural/:id', titulo: 'Post do mural', aba: 'inicio', voltar: '/mural', render: telaPost },
   { caminho: '/gc/:id/mural', titulo: 'Mural do grupo', aba: 'gc', voltar: '/gc/:id', render: telaMuralGrupo },
+  { caminho: '/conversas', titulo: 'Conversas', aba: 'mais', voltar: '/mais', render: telaConversas },
+  { caminho: '/conversas/nova', titulo: 'Nova conversa', aba: 'mais', voltar: '/conversas', render: telaNovaConversa },
+  { caminho: '/conversas/:id', titulo: 'Conversa', aba: 'mais', voltar: '/conversas', render: telaConversa },
   { caminho: '/culto', titulo: 'Mensagens de domingo', aba: 'inicio', voltar: '/', render: telaCulto },
   { caminho: '/gestao/ministracoes', titulo: 'Mensagem de domingo', aba: 'mais', voltar: '/mais',
     permissao: ['ministracoes', 'publicar'], render: telaGestaoMinistracoes },
@@ -201,10 +205,11 @@ async function desenhar() {
         h('img', { src: publico('simbolo.png'), alt: '', width: 40, height: 33 }),
         h('span', null, app.nome),
       ),
-      ABAS.map((a) => linkNav(a.href, a.id, a.rotulo, rota.aba === a.id && !caminho.startsWith('/pessoas')
+      ABAS.map((a) => linkNav(a.href, a.id, a.rotulo, rota.aba === a.id && !caminho.startsWith('/pessoas') && !caminho.startsWith('/conversas')
         && !caminho.startsWith('/ministerios') && !caminho.startsWith('/gc/rede') && caminho !== '/gc/sem-gc')),
       linkNav('#/ministerios', 'estrela', 'Ministérios', caminho.startsWith('/ministerios'), 'aba so-lateral'),
       linkNav('#/pessoas', 'pessoas', 'Pessoas da igreja', caminho === '/pessoas', 'aba so-lateral'),
+      souMembroDoChat() && linkNav('#/conversas', 'mensagem', 'Conversas', caminho.startsWith('/conversas'), 'aba so-lateral'),
       gestao.length > 0 && h('p', { class: 'lateral-titulo so-lateral' }, 'Gestão'),
       gestao,
       h('a', { class: 'lateral-perfil so-lateral', href: '#/perfil' },
