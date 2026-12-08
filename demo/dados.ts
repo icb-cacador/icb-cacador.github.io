@@ -214,6 +214,31 @@ Teremos café da manhã para todos.`, null, 'Helena Prado', `now() - interval '5
   await q(`insert into negocios (pessoa_id, nome, categoria, contato, instagram) values ($1, 'Doces da Pati', 'Alimentação', '(49) 98800-0001', '@docesdapati')`,
     [ids['Patrícia Gioppo']]);
 
+  // Aniversariantes: Josiane hoje, Gabriel daqui a 2 dias, Larissa (escondeu o aniversário) daqui a 5
+  for (const [nome, dias, ano] of [['Josiane Kurtz', 0, 1988], ['Gabriel Rech', 2, 1979], ['Larissa Melo', 5, 1995]] as const) {
+    await q(`update pessoas set nascimento = make_date($2, extract(month from current_date + $3::int)::int, extract(day from current_date + $3::int)::int)
+             where id = $1`, [ids[nome], ano, dias]);
+  }
+  await q(`update pessoas set privacidade = privacidade || '{"aniversario": false}' where id = $1`, [ids['Larissa Melo']]);
+
+  // Pedidos de oração
+  const pedidosDemo: [string, string, 'igreja' | 'lideranca', boolean, string][] = [
+    ['Josiane Kurtz', 'Pela recuperação da cirurgia da minha mãe, que é na sexta-feira. Que Deus guie as mãos dos médicos.', 'igreja', false, '3 hours'],
+    ['Pedro Antunes', 'Estou procurando emprego há dois meses. Orem para que Deus abra uma porta.', 'igreja', true, '1 day'],
+    ['Fernanda Sorgatto', 'Pelo meu casamento. Estamos passando por um momento difícil.', 'lideranca', false, '2 days'],
+    ['Renata Berger', 'Gratidão: meu filho passou no vestibular! Orem pela adaptação dele na faculdade.', 'igreja', false, '4 days'],
+  ];
+  const pedidoIds: string[] = [];
+  for (const [nome, texto, vis, anon, ha] of pedidosDemo) {
+    pedidoIds.push((await q(`insert into pedidos_oracao (pessoa_id, texto, visibilidade, anonimo, criado_em) values ($1, $2, $3, $4, now() - $5::interval) returning id`,
+      [ids[nome], texto, vis, anon, ha])).rows[0].id);
+  }
+  for (const [i, quem] of [[0, 'Eduarda Prudente'], [0, 'Bruna Costa'], [0, 'Helena Prado'], [1, 'Marta Willer'], [3, 'Camila Lima']] as const) {
+    await q(`insert into oracoes (pedido_id, pessoa_id, dia, criado_em) values ($1, $2, current_date - 1, now() - interval '20 hours')`, [pedidoIds[i], ids[quem]]);
+  }
+  // No demo nada é enviado de verdade
+  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido')`);
+
   // Pedido de exclusão aguardando o ADM
   await q(`select set_config('icb.sistema', '1', false)`);
   await q(`update pessoas set exclusao_solicitada_em = now() - interval '2 days' where id = $1`, [ids['Otávio Ramos']]);

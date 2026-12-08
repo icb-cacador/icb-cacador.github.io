@@ -9,6 +9,8 @@ import '@fontsource/dm-sans/latin-500.css';
 import '@fontsource/dm-sans/latin-600.css';
 import './estilos/app.css';
 
+import { telaAniversariantes } from './nucleos/comunicacao/aniversarios';
+import { telaNovoPedidoOracao, telaOracao, telaPedidoOracao } from './nucleos/comunicacao/oracao';
 import { registerSW } from 'virtual:pwa-register';
 import app from './config/app.json';
 import { avisar, h, icone, publico, trocar } from './nucleos/base/dom';
@@ -61,6 +63,10 @@ const rotas: Rota[] = [
   { caminho: '/avisos/novo', titulo: 'Novo aviso', aba: 'inicio', voltar: '/avisos', render: telaNovoAviso },
   { caminho: '/avisos/:id', titulo: 'Aviso', aba: 'inicio', voltar: '/avisos', render: telaAviso },
   { caminho: '/avisos/:id/editar', titulo: 'Editar aviso', aba: 'inicio', voltar: '/avisos/:id', render: telaNovoAviso },
+  { caminho: '/aniversariantes', titulo: 'Aniversariantes', aba: 'mais', voltar: '/mais', render: telaAniversariantes },
+  { caminho: '/oracao', titulo: 'Pedidos de oração', aba: 'mais', voltar: '/mais', render: telaOracao },
+  { caminho: '/oracao/novo', titulo: 'Pedir oração', aba: 'mais', voltar: '/oracao', render: telaNovoPedidoOracao },
+  { caminho: '/oracao/:id', titulo: 'Pedido de oração', aba: 'mais', voltar: '/oracao', render: telaPedidoOracao },
   { caminho: '/culto', titulo: 'Mensagens de domingo', aba: 'inicio', voltar: '/', render: telaCulto },
   { caminho: '/gestao/ministracoes', titulo: 'Mensagem de domingo', aba: 'mais', voltar: '/mais',
     permissao: ['ministracoes', 'publicar'], render: telaGestaoMinistracoes },

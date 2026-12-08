@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.8.0] — não publicado — Fase 1B, Etapa 2: Aniversariantes e pedidos de oração
+
+### Aniversariantes
+- Card no Início com os aniversariantes de hoje e dos próximos 7 dias; botão "Mandar parabéns" (WhatsApp) para quem pode ver o telefone.
+- Página do mês (Mais → Aniversariantes) com navegação entre meses, filtro por rede, supervisão, GC ou ministério e "Gerar PDF" (impressão / Salvar como PDF).
+- Respeita a privacidade "mostrar meu aniversário"; a liderança e os pastores veem todos de quem cuidam.
+- Notificação às 08:00: por padrão para o Grupo da Casa e a liderança do aniversariante; pastores e ADM escolhem (GC + liderança, só liderança, igreja toda ou ninguém). O aniversariante recebe uma mensagem de parabéns.
+
+### Pedidos de oração
+- Pedir oração para a igreja toda (membros) ou só para a liderança (líder do GC, supervisão e pastores); opção de não mostrar o nome (pastores e ADM sempre veem).
+- "Orei por você" uma vez por dia por pessoa; o autor recebe um resumo ("3 pessoas oraram…"), no máximo a cada 3 horas.
+- Pedido para a liderança avisa por push quem cuida da pessoa.
+- O autor encerra ou apaga o pedido; pastores e ADM podem ocultar.
+
+### Notificações e app
+- Novas categorias em Configurações: Aniversários e Pedidos de oração.
+- Notificações com prioridade alta (chegam na hora com o celular bloqueado), um só logo e toque abrindo a tela certa.
+- Símbolo da igreja com a proporção original em todas as telas; diagnóstico de abertura em Configurações.
+
 ## [0.7.0] — 2026-12-08 — Fase 1B, Etapa 1: Avisos oficiais e preferências de notificação
 
 - Avisos oficiais: pastores e ADM publicam para a igreja toda ou qualquer grupo; líderes, para o próprio GC ou ministério; supervisores, para a rede (chega a todos os GCs dela). Opção "só para a liderança".

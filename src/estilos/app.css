@@ -830,3 +830,56 @@ details.cartao.form-detalhe > summary { margin: -0.25rem 0; }
 /* Diagnóstico de abertura (Configurações) */
 .diagnostico summary { cursor: pointer; font-weight: 600; }
 .diagnostico-abertura ol { margin: 0.25rem 0 0.75rem; padding-left: 1.25rem; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+
+/* ---------------------------------------------------------------------
+   Aniversariantes
+   --------------------------------------------------------------------- */
+.lista-aniversariantes { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.aniversariante { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.aniversariante > div { flex: 1; min-width: 10rem; display: grid; }
+.aniversariante-hoje strong { color: var(--destaque); }
+.aniversario-dia + .aniversario-dia { margin-top: 0.9rem; }
+.aniversario-dia .rotulo { margin-bottom: 0.4rem; }
+.navegar-mes { justify-content: space-between; align-items: center; }
+.mes-titulo { margin: 0; font-size: 1.3rem; }
+.filtro-grupos summary, .config-aniversarios summary { cursor: pointer; font-weight: 600; }
+.opcoes-grupos { display: grid; gap: 0.1rem; margin-top: 0.5rem; max-height: 18rem; overflow: auto; }
+.botao-pequeno { min-height: 2.4rem; padding: 0.35rem 0.85rem; font-size: 0.9rem; }
+
+/* Folha de impressão (Gerar PDF): só ela aparece no papel */
+.folha-impressao { display: none; }
+@media print {
+  html.modo-impressao body > *:not(.folha-impressao) { display: none !important; }
+  html.modo-impressao .folha-impressao { display: block; color: #000; background: #fff; font-family: 'DM Sans', system-ui, sans-serif; }
+  .folha-impressao header { border-bottom: 2px solid #2f6f73; margin-bottom: 1rem; }
+  .folha-impressao h1 { font-family: 'Lora', serif; font-size: 20pt; margin: 0 0 0.2rem; color: #2f6f73; }
+  .folha-impressao header p { margin: 0 0 0.6rem; font-size: 10pt; color: #444; }
+  .folha-impressao table { width: 100%; border-collapse: collapse; font-size: 11pt; }
+  .folha-impressao th { text-align: left; border-bottom: 1px solid #999; padding: 0.3rem; }
+  .folha-impressao td { padding: 0.3rem; border-bottom: 1px solid #ddd; vertical-align: top; }
+  .folha-impressao td:first-child { white-space: nowrap; }
+  .folha-impressao tr { break-inside: avoid; }
+  .folha-impressao footer { margin-top: 1rem; font-size: 9pt; color: #666; }
+}
+
+/* ---------------------------------------------------------------------
+   Pedidos de oração
+   --------------------------------------------------------------------- */
+.chips { display: flex; gap: 0.5rem; margin: 1rem 0 0.25rem; }
+.chip { min-height: 2.5rem; padding: 0.3rem 1rem; border-radius: 999px; border: 1px solid var(--borda); background: var(--superficie); color: var(--texto); font: inherit; cursor: pointer; }
+.chip.ativo { background: var(--destaque); border-color: var(--destaque); color: #fff; }
+[data-tema='escuro'] .chip.ativo { color: #121a1a; }
+.lista-pedidos { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
+.pedido-oracao { display: grid; gap: 0.6rem; }
+.pedido-topo { display: flex; align-items: center; gap: 0.65rem; }
+.pedido-topo > div { display: grid; }
+.pedido-texto { color: var(--texto); text-decoration: none; white-space: pre-line; font-size: 1.05rem; line-height: 1.5; }
+.pedido-rodape { justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.pedido-acoes { justify-content: flex-end; gap: 1rem; }
+.pedido-oculto, .pedido-encerrado { opacity: 0.75; }
+.selo-aviso { margin: 0; font-size: 0.85rem; padding: 0.3rem 0.6rem; border-radius: 0.5rem; background: var(--destaque-suave); }
+.opcao-descrita { align-items: flex-start; }
+.opcao-descrita span { display: grid; }
+.opcao-descrita small { opacity: 0.8; }
+.form-oracao fieldset { border: 0; padding: 0; margin: 0; }
+.form-oracao legend { font-weight: 600; margin-bottom: 0.25rem; }

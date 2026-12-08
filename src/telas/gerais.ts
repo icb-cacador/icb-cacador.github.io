@@ -12,6 +12,7 @@ import { avatar } from '../nucleos/pessoas/telas';
 import { avisosLideranca } from '../nucleos/grupos/telas';
 import { cartaoCultoInicio } from '../nucleos/culto/telas';
 import { cartoesAvisosInicio } from '../nucleos/comunicacao/avisos';
+import { cartaoAniversariantesInicio } from '../nucleos/comunicacao/aniversarios';
 import { ativarPush, desativarPush, PUSH_AVISO_DISPENSADO, situacaoPush, type SituacaoPush } from '../nucleos/base/push';
 
 // ---------------------------------------------------------------------
@@ -207,12 +208,13 @@ export async function telaInicio(alvo: HTMLElement) {
 /** Avisos pessoais do Início: convite de família e perfil incompleto. */
 async function desenharAvisos(lugar: HTMLElement) {
   const eu = estado.pessoa!;
-  const [familia, temGC, lideranca, push, avisosOficiais] = await Promise.all([
+  const [familia, temGC, lideranca, push, avisosOficiais, aniversarios] = await Promise.all([
     supabase.rpc('minha_familia').then((r) => r.data as { convites: { familia: string; convidado_por: string | null }[] } | null),
     temGrupoDaCasa(),
     avisosLideranca().catch(() => [] as HTMLElement[]),
     cartaoAtivarPush().catch(() => null),
     cartoesAvisosInicio().catch(() => null),
+    cartaoAniversariantesInicio().catch(() => null),
   ]);
   const itens = itensDoPerfil(eu, temGC);
   const pct = Math.round((itens.filter((i) => i.ok).length / itens.length) * 100);
@@ -220,6 +222,7 @@ async function desenharAvisos(lugar: HTMLElement) {
     ...lideranca,
     push,
     avisosOficiais,
+    aniversarios,
     ...(familia?.convites ?? []).map((c) => h('a', { class: 'cartao cartao-borda cartao-link', href: '#/perfil/familia' },
       icone('casa', 26),
       h('div', null, h('strong', null, 'Convite de família'), h('p', { class: 'pequeno' }, `${c.convidado_por ?? 'Alguém'} convidou você para a ${c.familia}.`)),
@@ -310,6 +313,8 @@ async function preferenciasNotificacao(): Promise<HTMLElement> {
     ['avisos', 'Avisos', 'Da igreja e dos grupos de que você participa'],
     ['culto', 'Mensagem de domingo', 'Quando sai o esboço da mensagem'],
     ...(estado.veEstudoGC ? [['estudo_gc', 'Estudo dos Grupos da Casa', 'Para a liderança dos GCs'] as [string, string, string]] : []),
+    ['aniversarios', 'Aniversários', 'No dia do aniversário de quem é do seu GC ou que você lidera'],
+    ['oracao', 'Pedidos de oração', 'Quando oram por você e pedidos para a liderança'],
     ['familia', 'Família', 'Convites para fazer parte de uma família'],
   ];
   const interruptor = (titulo: string, descricao: string, ligado: boolean, mudar: (v: boolean) => void) =>
@@ -389,6 +394,8 @@ export function telaMais(alvo: HTMLElement) {
     ),
     h('nav', { class: 'menu', 'aria-label': 'Menu' },
       itemMenu('#/avisos', 'sino', 'Avisos', 'Avisos da igreja e dos seus grupos'),
+      itemMenu('#/oracao', 'coracao', 'Pedidos de oração', 'Peça oração e ore pelos irmãos'),
+      itemMenu('#/aniversariantes', 'bolo', 'Aniversariantes', 'Do mês, por grupo, e PDF para imprimir'),
       itemMenu('#/culto', 'biblia', 'Mensagens de domingo', 'Esboço da mensagem e mensagens anteriores'),
       estado.veEstudoGC && itemMenu('#/estudos', 'livro', 'Estudos dos Grupos da Casa', 'Material da liderança para os encontros'),
       itemMenu('#/ministerios', 'estrela', 'Ministérios', 'Onde servir e as equipes em que você está'),
