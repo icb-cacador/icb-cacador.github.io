@@ -11,6 +11,7 @@ import './estilos/app.css';
 
 import { telaAniversariantes } from './nucleos/comunicacao/aniversarios';
 import { telaNovoPedidoOracao, telaOracao, telaPedidoOracao } from './nucleos/comunicacao/oracao';
+import { telaMural, telaMuralGrupo, telaNovoPost, telaPost } from './nucleos/comunicacao/mural';
 import { registerSW } from 'virtual:pwa-register';
 import app from './config/app.json';
 import { avisar, h, icone, publico, trocar } from './nucleos/base/dom';
@@ -67,6 +68,10 @@ const rotas: Rota[] = [
   { caminho: '/oracao', titulo: 'Pedidos de oração', aba: 'mais', voltar: '/mais', render: telaOracao },
   { caminho: '/oracao/novo', titulo: 'Pedir oração', aba: 'mais', voltar: '/oracao', render: telaNovoPedidoOracao },
   { caminho: '/oracao/:id', titulo: 'Pedido de oração', aba: 'mais', voltar: '/oracao', render: telaPedidoOracao },
+  { caminho: '/mural', titulo: 'Mural', aba: 'inicio', voltar: '/', render: telaMural },
+  { caminho: '/mural/novo', titulo: 'Publicar no mural', aba: 'inicio', voltar: '/mural', render: telaNovoPost },
+  { caminho: '/mural/:id', titulo: 'Post do mural', aba: 'inicio', voltar: '/mural', render: telaPost },
+  { caminho: '/gc/:id/mural', titulo: 'Mural do grupo', aba: 'gc', voltar: '/gc/:id', render: telaMuralGrupo },
   { caminho: '/culto', titulo: 'Mensagens de domingo', aba: 'inicio', voltar: '/', render: telaCulto },
   { caminho: '/gestao/ministracoes', titulo: 'Mensagem de domingo', aba: 'mais', voltar: '/mais',
     permissao: ['ministracoes', 'publicar'], render: telaGestaoMinistracoes },

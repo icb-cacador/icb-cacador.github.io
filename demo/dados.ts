@@ -236,8 +236,47 @@ Teremos café da manhã para todos.`, null, 'Helena Prado', `now() - interval '5
   for (const [i, quem] of [[0, 'Eduarda Prudente'], [0, 'Bruna Costa'], [0, 'Helena Prado'], [1, 'Marta Willer'], [3, 'Camila Lima']] as const) {
     await q(`insert into oracoes (pedido_id, pessoa_id, dia, criado_em) values ($1, $2, current_date - 1, now() - interval '20 hours')`, [pedidoIds[i], ids[quem]]);
   }
+  // Mural (as fotos são geradas pelo servidor do demo, pelo nome do arquivo)
+  await q(`select set_config('icb.sistema', '1', false)`);
+  const fotoDemo = (quem: string, n: number) => `${ids[quem]}/00000000-0000-4000-8000-00000000000${n}.jpg`;
+  const postsDemo: [string, string | null, string, string[], string][] = [
+    ['Helena Prado', null, 'Que culto abençoado ontem! Obrigada a cada voluntário do louvor, da recepção e do Kids. Vocês fazem a diferença. 💚',
+      [fotoDemo('Helena Prado', 1), fotoDemo('Helena Prado', 2), fotoDemo('Helena Prado', 3)], '20 hours'],
+    ['Eduarda Prudente', gc['Edina e Josi'], 'Encontro de ontem foi lindo! Obrigada, Josi, pelo bolo. Quinta que vem é na casa da Renata.',
+      [fotoDemo('Eduarda Prudente', 1)], '1 day'],
+    ['Pedro Antunes', null, 'Testemunho: depois de dois meses procurando, comecei num emprego novo hoje! Obrigado a todos que oraram. Deus é fiel!',
+      [], '2 days'],
+    ['Camila Lima', gc['Alex e Jadhe'], 'Alguém do GC consegue carona para o culto de domingo? Nosso carro está na oficina.', [], '3 days'],
+    ['Renata Berger', null, 'Fotos do batismo no domingo 🙌', [fotoDemo('Renata Berger', 1), fotoDemo('Renata Berger', 2)], '5 days'],
+  ];
+  const postIds: string[] = [];
+  for (const [autor, grupo, texto, fotos, ha] of postsDemo) {
+    postIds.push((await q(`insert into posts (autor_id, grupo_id, texto, fotos, criado_em) values ($1, $2, $3, $4, now() - $5::interval) returning id`,
+      [ids[autor], grupo, texto, fotos, ha])).rows[0].id);
+  }
+  const reacoesDemo: [number, string, string][] = [
+    [0, 'Rafael Lima', 'amor'], [0, 'Josiane Kurtz', 'amor'], [0, 'Marta Willer', 'gloria'], [0, 'Sofia Ramos', 'amor'], [0, 'Tiago Rocha', 'gloria'],
+    [1, 'Josiane Kurtz', 'amor'], [1, 'Renata Berger', 'amor'],
+    [2, 'Helena Prado', 'gloria'], [2, 'Sérgio Moreira', 'gloria'], [2, 'Luiz Andrade', 'oracao'], [2, 'Camila Lima', 'gloria'], [2, 'Josiane Kurtz', 'gloria'],
+    [3, 'Rafael Lima', 'oracao'],
+    [4, 'Helena Prado', 'gloria'], [4, 'Gabriel Rech', 'amor'],
+  ];
+  for (const [i, quem, tipo] of reacoesDemo) {
+    await q(`insert into post_reacoes (post_id, pessoa_id, tipo, criado_em) values ($1, $2, $3, now() - interval '10 hours')`, [postIds[i], ids[quem], tipo]);
+  }
+  const comentariosDemo: [number, string, string][] = [
+    [0, 'Rafael Lima', 'Foi demais! A presença de Deus estava muito forte.'],
+    [2, 'Sérgio Moreira', 'Glória a Deus, Pedro! Estávamos orando no GC.'],
+    [2, 'Helena Prado', 'Que alegria! Deus é fiel. 🙌'],
+    [3, 'Diego Costa', 'Passo aí às 9h, Camila.'],
+  ];
+  for (const [i, quem, texto] of comentariosDemo) {
+    await q(`insert into post_comentarios (post_id, autor_id, texto, criado_em) values ($1, $2, $3, now() - interval '8 hours')`, [postIds[i], ids[quem], texto]);
+  }
+  await q(`select set_config('icb.sistema', '', false)`);
+
   // No demo nada é enviado de verdade
-  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido')`);
+  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo')`);
 
   // Pedido de exclusão aguardando o ADM
   await q(`select set_config('icb.sistema', '1', false)`);

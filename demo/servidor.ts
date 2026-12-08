@@ -185,13 +185,134 @@ async function executarRpc(tx: Transaction, funcao: string, args: Record<string,
 }
 
 // ---------------------------------------------------------------------
+// Storage simulado (em memória). Usa ve_foto_mural / eu() do próprio banco.
+// ---------------------------------------------------------------------
+type Arquivos = Map<string, { tipo: string; dados: Buffer }>;
+const tokens = new Map<string, { caminho: string; ate: number }>();
+
+function lerBruto(req: Req): Promise<Buffer> {
+  return new Promise((ok, falha) => {
+    const partes: Buffer[] = [];
+    req.on('data', (c: Buffer) => partes.push(c));
+    req.on('end', () => ok(Buffer.concat(partes)));
+    req.on('error', falha);
+  });
+}
+
+async function storageDemo(req: Req, res: Res, caminho: string, url: URL, db: PGlite,
+  emFila: <T>(fn: () => Promise<T>) => Promise<T>, arquivos: Arquivos): Promise<{ status: number; dados: unknown } | null> {
+  const sub = usuarioDoToken(req);
+  const comoQuem = <T>(fn: (tx: Transaction) => Promise<T>) => emFila(() => db.transaction(async (tx) => {
+    await tx.query(`select set_config('request.jwt.claim.sub', $1, true)`, [sub ?? '']);
+    await tx.exec(sub ? 'set local role authenticated' : 'set local role anon');
+    return fn(tx);
+  }));
+  const eu = () => comoQuem(async (tx) => (await tx.query<any>(
+    `select eu()::text eu, tem_papel_minimo('membro') membro, tem_papel_minimo('pastor') pastor`)).rows[0]);
+
+  // Arquivo pelo link assinado (não precisa de login, como no Supabase)
+  let m = caminho.match(/^\/storage\/v1\/object\/sign\/mural\/(.+)$/);
+  if (m && req.method === 'GET') {
+    const t = tokens.get(url.searchParams.get('token') ?? '');
+    const arq = t && t.ate > Date.now() && t.caminho === decodeURIComponent(m[1]) ? arquivos.get(t.caminho) : undefined;
+    if (!arq) return { status: 400, dados: { statusCode: '400', error: 'InvalidJWT', message: 'Link inválido ou vencido' } };
+    res.statusCode = 200;
+    res.setHeader('Content-Type', arq.tipo);
+    res.setHeader('Cache-Control', 'private, max-age=3600');
+    res.end(arq.dados);
+    return null;
+  }
+  if (!sub) return { status: 401, dados: { message: 'Faça login' } };
+
+  // Links assinados: só para quem pode ver a foto
+  if (caminho === '/storage/v1/object/sign/mural' && req.method === 'POST') {
+    const { paths = [], expiresIn = 3600 } = (await lerCorpo(req)) ?? {};
+    const vejo = await comoQuem(async (tx) => (await tx.query<any>(
+      `select p, ve_foto_mural(p) ok from unnest($1::text[]) p`, [paths])).rows);
+    return { status: 200, dados: vejo.map(({ p, ok }) => {
+      if (!ok || !arquivos.has(p)) return { path: p, signedURL: null, error: 'Either the object does not exist or you do not have access to it' };
+      const token = crypto.randomUUID();
+      tokens.set(token, { caminho: p, ate: Date.now() + Number(expiresIn) * 1000 });
+      return { path: p, signedURL: `/object/sign/mural/${p}?token=${token}`, error: null };
+    }) };
+  }
+
+  // Enviar: só membros, e só na própria pasta
+  m = caminho.match(/^\/storage\/v1\/object\/mural\/(.+)$/);
+  if (m && (req.method === 'POST' || req.method === 'PUT')) {
+    const nome = decodeURIComponent(m[1]);
+    const quem = await eu();
+    if (!quem?.membro || nome.split('/')[0] !== quem.eu) {
+      return { status: 403, dados: { statusCode: '403', error: 'Unauthorized', message: 'new row violates row-level security policy' } };
+    }
+    let dados = await lerBruto(req);
+    let tipo = String(req.headers['content-type'] ?? 'image/jpeg');
+    // O supabase-js manda Blob como multipart/form-data: tira o arquivo de dentro
+    const limite = tipo.match(/boundary=(?:"([^"]+)"|([^;]+))/);
+    if (tipo.startsWith('multipart/') && limite) {
+      const sep = Buffer.from(`--${limite[1] ?? limite[2]}`);
+      let i = dados.indexOf(sep);
+      while (i >= 0) {
+        const fim = dados.indexOf(sep, i + sep.length);
+        if (fim < 0) break;
+        const parte = dados.subarray(i + sep.length + 2, fim - 2);
+        const corte = parte.indexOf('\r\n\r\n');
+        const cab = parte.subarray(0, corte).toString();
+        const ct = cab.match(/content-type:\s*([^\r\n]+)/i)?.[1];
+        if (ct && !ct.startsWith('text/')) {
+          dados = Buffer.from(parte.subarray(corte + 4));
+          tipo = ct;
+          break;
+        }
+        i = fim;
+      }
+    }
+    if (dados.length > 3 * 1024 * 1024) return { status: 413, dados: { message: 'A foto é grande demais.' } };
+    arquivos.set(nome, { tipo, dados });
+    return { status: 200, dados: { Key: `mural/${nome}`, Id: crypto.randomUUID() } };
+  }
+
+  // Apagar: da própria pasta (pastores/ADM, de qualquer uma)
+  if (caminho === '/storage/v1/object/mural' && req.method === 'DELETE') {
+    const { prefixes = [] } = (await lerCorpo(req)) ?? {};
+    const quem = await eu();
+    const apagados = (prefixes as string[]).filter((p) => (quem?.pastor || p.split('/')[0] === quem?.eu) && arquivos.delete(p));
+    return { status: 200, dados: apagados.map((p) => ({ name: p, bucket_id: 'mural' })) };
+  }
+  return { status: 404, dados: { message: 'Rota de storage desconhecida no modo demonstração' } };
+}
+
+/** Fotos de exemplo para os posts semeados: paisagens simples em SVG, convertidas em JPEG. */
+async function fotosDeExemplo(db: PGlite, arquivos: Arquivos) {
+  const sharp = (await import('sharp')).default;
+  await comoSistema(db);
+  const fotos = (await db.query<{ f: string }>('select unnest(fotos) f from posts')).rows.map((r) => r.f);
+  const paletas = [['#2f6f73', '#c6d5d0', '#f3e7c9'], ['#6e9c9a', '#e3e8e4', '#f2b33d'], ['#1f4f52', '#7fa6a4', '#f7d27a'],
+    ['#8a6e52', '#d6ccba', '#fbe7b0'], ['#4f5d5c', '#b9ccc7', '#f0e9dd'], ['#2b4f6b', '#9cc2d6', '#fde3b0']];
+  for (const [i, f] of fotos.entries()) {
+    const [a, b, c] = paletas[i % paletas.length];
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="${i % 2 ? 1500 : 900}">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs>
+      <rect width="100%" height="100%" fill="url(#g)"/>
+      <circle cx="${300 + (i * 170) % 600}" cy="${220 + (i * 60) % 200}" r="90" fill="${c}" opacity="0.9"/>
+      <path d="M0 ${i % 2 ? 1100 : 640} Q300 ${i % 2 ? 950 : 520} 600 ${i % 2 ? 1080 : 620} T1200 ${i % 2 ? 1000 : 580} V${i % 2 ? 1500 : 900} H0Z" fill="${a}" opacity="0.85"/>
+      <path d="M0 ${i % 2 ? 1250 : 760} Q400 ${i % 2 ? 1150 : 680} 800 ${i % 2 ? 1260 : 760} T1200 ${i % 2 ? 1220 : 720} V${i % 2 ? 1500 : 900} H0Z" fill="${a}"/>
+      <text x="60" y="${i % 2 ? 1420 : 850}" font-family="sans-serif" font-size="42" fill="#fff" opacity="0.8">Foto de exemplo ${i + 1}</text>
+    </svg>`;
+    arquivos.set(f, { tipo: 'image/jpeg', dados: await sharp(Buffer.from(svg)).jpeg({ quality: 80 }).toBuffer() });
+  }
+}
+
+// ---------------------------------------------------------------------
 // Plugin do Vite
 // ---------------------------------------------------------------------
 export function servidorDemo(raizProjeto: string): Plugin {
   let banco: Promise<PGlite> | null = null;
+  const arquivos: Arquivos = new Map();
   const iniciar = async () => {
     const db = await criarBanco(join(raizProjeto, 'supabase', 'migrations'));
     await semearDemo(db);
+    await fotosDeExemplo(db, arquivos);
     console.log('\n  [demo] Banco de demonstração pronto (dados fictícios).\n');
     return db;
   };
@@ -265,6 +386,13 @@ export function servidorDemo(raizProjeto: string): Plugin {
             const email = `${nome.toLowerCase().normalize('NFD').replace(/[^a-z]+/g, '.')}.${Date.now() % 10000}@exemplo.com`;
             const id = await emFila(() => criarUsuario(db, email, nome));
             return responder(200, { auth_id: id, email, nome });
+          }
+
+          // --- Storage simulado (bucket "mural", com as mesmas regras do banco) ---
+          if (caminho.startsWith('/storage/v1/')) {
+            const s = await storageDemo(req, res, caminho, url, db, emFila, arquivos);
+            if (s) return responder(s.status, s.dados);
+            return;
           }
 
           // --- PostgREST simulado -------------------------------------------

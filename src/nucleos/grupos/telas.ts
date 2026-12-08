@@ -11,6 +11,7 @@ import {
   type GrupoDetalhe, type GrupoLista, type PessoaDoGrupo,
 } from './dados';
 import { cartaoEstudoDaSemana, rotuloSemana, situacaoRelatorios, type Situacao } from './relatorio';
+import { atalhoMuralGrupo } from '../comunicacao/mural';
 
 const SITUACAO: Record<Situacao['situacao'], [string, string]> = {
   enviado: ['Relatório enviado', 'selo-lider'],
@@ -255,6 +256,7 @@ async function desenharGrupo(alvo: HTMLElement, id: string, recarregar: () => un
   trocar(alvo,
     topo,
     estudo,
+    d.participantes && g.ativo && h('section', { class: 'cartao cartao-atalho' }, atalhoMuralGrupo(g.id, ehGC)),
     pedidos,
     lideranca,
     participantes,

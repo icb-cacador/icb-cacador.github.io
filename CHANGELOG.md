@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.9.0] — não publicado — Fase 1B, Etapa 3: Mural
+
+- Mural da igreja toda (Mais → Mural e card no Início com o post mais recente): membros publicam na hora; visitantes veem e reagem.
+- Mural de cada grupo (link "Mural do grupo" na página do GC ou ministério): só quem participa e a liderança veem; ao publicar, o grupo recebe uma notificação.
+- Até 4 fotos por post, reduzidas no celular antes de enviar (até 1600 px). Ficam num armazenamento privado: só quem pode ver o post vê as fotos.
+- Reações ❤️ 🙏 🙌 e comentários (comentar é para membros). O autor recebe um resumo ("3 pessoas reagiram e 1 comentou…"), no máximo a cada 3 horas.
+- Moderação: pastores e ADM ocultam posts e comentários em qualquer mural; a liderança do grupo, no mural do grupo. O autor apaga o próprio post.
+- Nova categoria "Mural" nas preferências de notificação.
+- 15 testes novos (217 no total).
+
 ## [0.8.0] — 2026-12-08 — Fase 1B, Etapa 2: Aniversariantes e pedidos de oração
 
 ### Aniversariantes

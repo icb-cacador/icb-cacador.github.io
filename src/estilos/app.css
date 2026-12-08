@@ -883,3 +883,66 @@ details.cartao.form-detalhe > summary { margin: -0.25rem 0; }
 .opcao-descrita small { opacity: 0.8; }
 .form-oracao fieldset { border: 0; padding: 0; margin: 0; }
 .form-oracao legend { font-weight: 600; margin-bottom: 0.25rem; }
+
+/* ---------------------------------------------------------------------
+   Mural
+   --------------------------------------------------------------------- */
+.lista-posts { display: grid; gap: 0.85rem; margin-top: 0.85rem; }
+.post { display: grid; gap: 0.7rem; }
+.post-topo { display: flex; align-items: center; gap: 0.65rem; }
+.post-topo > div { display: grid; }
+.post-topo small a { color: inherit; text-decoration: none; }
+.post-texto { margin: 0; white-space: pre-line; font-size: 1.05rem; line-height: 1.5; overflow-wrap: anywhere; }
+.post-oculto { opacity: 0.75; }
+.post-fotos { display: grid; gap: 4px; border-radius: 10px; overflow: hidden; margin: 0 -0.25rem; }
+.post-fotos.fotos-2 { grid-template-columns: 1fr 1fr; }
+.post-fotos.fotos-3 { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
+.post-fotos.fotos-3 .post-foto:first-child { grid-row: span 2; }
+.post-fotos.fotos-4 { grid-template-columns: 1fr 1fr; }
+.post-foto { display: block; padding: 0; border: 0; background: var(--salvia); cursor: zoom-in; aspect-ratio: 1; }
+.post-fotos.fotos-1 .post-foto { aspect-ratio: auto; max-height: 70vh; }
+.post-fotos.fotos-3 .post-foto:first-child { aspect-ratio: auto; }
+.post-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.post-fotos.fotos-1 .post-foto img { max-height: 70vh; object-fit: contain; }
+.post-foto-indisponivel { display: grid; place-items: center; min-height: 8rem; color: var(--texto-suave); font-size: 0.85rem; cursor: default; }
+.post-rodape { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+.post-reacoes { display: flex; gap: 0.4rem; }
+.reacao { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 2.5rem; min-width: 2.75rem; padding: 0.2rem 0.7rem;
+  border-radius: 999px; border: 1px solid var(--borda); background: var(--superficie); color: var(--texto); font: inherit; font-size: 1.05rem; cursor: pointer; }
+.reacao span { font-size: 0.9rem; font-weight: 600; }
+.reacao.ativa { background: var(--destaque-suave); border-color: var(--destaque); }
+.reacao:disabled { opacity: 0.6; cursor: default; }
+.post-comentarios-link { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--texto-suave); text-decoration: none; font-size: 0.95rem; min-height: 2.5rem; }
+.post-acoes { justify-content: flex-end; gap: 1rem; }
+.vazio { text-align: center; }
+
+.lista-comentarios { list-style: none; padding: 0; margin: 0.5rem 0 0.85rem; display: grid; gap: 0.75rem; }
+.comentario { display: flex; gap: 0.55rem; align-items: flex-start; }
+.comentario-corpo { display: grid; gap: 0.2rem; min-width: 0; }
+.comentario-balao { background: var(--salvia); border-radius: 12px; padding: 0.45rem 0.75rem; }
+.comentario-balao p { margin: 0.1rem 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+.comentario-corpo small { display: flex; gap: 0.75rem; align-items: center; padding-left: 0.4rem; }
+.comentario-oculto { opacity: 0.65; }
+.form-comentario { display: grid; gap: 0.5rem; }
+.form-comentario textarea { width: 100%; }
+
+.form-post { display: grid; gap: 1rem; }
+.form-post select, .form-post textarea { width: 100%; }
+.fotos-previa { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+.fotos-previa:empty { display: none; }
+.foto-previa { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--salvia); }
+.foto-previa img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.foto-tirar { position: absolute; top: 4px; right: 4px; width: 1.9rem; height: 1.9rem; border-radius: 50%; border: 0;
+  background: rgb(0 0 0 / 0.6); color: #fff; font-size: 0.9rem; cursor: pointer; }
+.form-post .campo > .botao { justify-self: start; }
+
+.foto-cheia { position: fixed; inset: 0; z-index: 1000; background: rgb(0 0 0 / 0.92); display: grid; place-items: center; padding: 1rem; cursor: zoom-out; }
+.foto-cheia img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.foto-fechar { position: absolute; top: max(0.75rem, env(safe-area-inset-top)); right: 0.75rem; width: 2.75rem; height: 2.75rem;
+  border-radius: 50%; border: 0; background: rgb(255 255 255 / 0.15); color: #fff; font-size: 1.1rem; cursor: pointer; }
+
+.cartao-mural-inicio { align-items: center; }
+.mural-inicio-foto { width: 3.5rem; height: 3.5rem; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+.mural-inicio-texto { margin: 0.15rem 0 0; }
+.cartao-atalho { padding: 0; }
+.cartao-atalho .atalho { border: 0; }
