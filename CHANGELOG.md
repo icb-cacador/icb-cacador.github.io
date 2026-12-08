@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.6.0] — não publicado — Notificações, mensagem de domingo e família por busca
+## [0.6.0] — 2026-12-08 — Notificações, mensagem de domingo e família por busca
 
 - Notificações push: cada pessoa ativa no próprio aparelho (convite no Início e em Configurações). No iPhone, com o app instalado na tela de início.
 - Mensagem de domingo: pastores e ADM publicam o título, o texto-base, a capa 16:9 e o esboço (PDF) e escolhem quando sai (padrão: sábado, 18:00). No horário, a mensagem aparece no Início e todos que ativaram as notificações recebem um aviso. Página com as mensagens anteriores.
