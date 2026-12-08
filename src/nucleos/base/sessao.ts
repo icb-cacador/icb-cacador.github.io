@@ -1,6 +1,7 @@
 // Estado da sessão: usuário logado, sua "pessoa" e suas permissões.
 import type { Session } from '@supabase/supabase-js';
 import { supabase, supabaseConfigurado } from './supabase';
+import { marcar } from './diagnostico';
 import { esquecerAparelho } from './push';
 
 export type Papel = 'visitante' | 'membro' | 'lider' | 'pastor' | 'adm';
@@ -131,6 +132,7 @@ async function carregarPessoa() {
 export async function iniciarSessao() {
   if (!supabaseConfigurado) return;
   const { data } = await supabase.auth.getSession();
+  marcar('sessão lida');
   estado.sessao = data.session;
   await carregarPessoa();
   limparUrlDeRetorno();
@@ -171,7 +173,8 @@ export async function sair() {
 /** Remove ?code=… da barra de endereço depois do login. */
 function limparUrlDeRetorno() {
   const url = new URL(window.location.href);
-  if (url.searchParams.has('code') || url.searchParams.has('error')) {
+  if (url.searchParams.has('code') || url.searchParams.has('error') || url.searchParams.has('de')) {
+    url.searchParams.delete('de'); // origem da abertura (notificação), já registrada no diagnóstico
     url.searchParams.delete('code');
     url.searchParams.delete('error');
     url.searchParams.delete('error_description');

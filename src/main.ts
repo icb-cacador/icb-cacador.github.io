@@ -1,4 +1,5 @@
 // Ponto de entrada do app ICB Caçador.
+import { concluirMedicao, marcar } from './nucleos/base/diagnostico';
 // Fontes só com acentos do português (subsets latin), para o app ficar leve
 import '@fontsource/lora/latin-500.css';
 import '@fontsource/lora/latin-600.css';
@@ -243,12 +244,16 @@ window.addEventListener('offline', () => avisar('Você está sem internet. Algum
 // Início
 // ---------------------------------------------------------------------
 (async () => {
+  marcar('início do código');
   try {
     await iniciarSessao();
   } catch (e) {
     console.error(e);
   }
+  marcar('dados da pessoa carregados');
   await desenhar();
+  marcar('primeira tela pronta');
+  concluirMedicao();
   void enviarFila(); // relatórios guardados no celular sem internet
   void sincronizarPush();
   aoMudarSessao(() => void sincronizarPush());

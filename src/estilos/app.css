@@ -826,3 +826,7 @@ details.cartao.form-detalhe > summary { margin: -0.25rem 0; }
 .form-aviso .botao-primario { margin-top: 0.75rem; }
 .preferencias-push { margin-top: 1rem; border-top: 1px solid var(--borda); padding-top: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
 .preferencias-push h3 { margin: 0.5rem 0 0; font-size: 1rem; }
+
+/* Diagnóstico de abertura (Configurações) */
+.diagnostico summary { cursor: pointer; font-weight: 600; }
+.diagnostico-abertura ol { margin: 0.25rem 0 0.75rem; padding-left: 1.25rem; font-variant-numeric: tabular-nums; font-size: 0.9rem; }

@@ -1,4 +1,5 @@
 // Telas gerais do app: login, Início, Mais, Configurações, Instalar e "Em breve".
+import { aberturasMedidas } from '../nucleos/base/diagnostico';
 import app from '../config/app.json';
 import { avisar, h, icone, mensagemDeErro, publico, trocar } from '../nucleos/base/dom';
 import { ESCALAS, lerPreferencias, salvarPreferencias, type Tema } from '../nucleos/base/preferencias';
@@ -440,6 +441,24 @@ export function telaConfiguracoes(alvo: HTMLElement) {
       ),
     ),
     estado.pessoa ? controlePush() : h('section', { class: 'cartao' }, h('h2', null, 'Notificações'), h('p', null, 'Entre no app para ativar as notificações.')),
+    diagnosticoAbertura(),
+  );
+}
+
+/** Tempos das últimas aberturas do app neste aparelho (para investigar lentidão). */
+function diagnosticoAbertura() {
+  const lista = aberturasMedidas();
+  const hora = (iso: string) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const seg = (ms: number) => `${(ms / 1000).toFixed(1).replace('.', ',')} s`;
+  return h('details', { class: 'cartao diagnostico' },
+    h('summary', null, 'Diagnóstico de abertura'),
+    h('p', { class: 'ajuda' }, 'Tempo de cada etapa ao abrir o app, contado desde que a página começou a abrir. Serve para investigar lentidão.'),
+    lista.length
+      ? lista.map((a) => h('div', { class: 'diagnostico-abertura' },
+        h('p', null, h('strong', null, `${hora(a.quando)} · ${a.origem}`)),
+        h('ol', null, a.marcas.map(([nome, ms]) => h('li', null, `${seg(ms)} — ${nome}`))),
+      ))
+      : h('p', null, 'Nenhuma abertura medida ainda.'),
   );
 }
 

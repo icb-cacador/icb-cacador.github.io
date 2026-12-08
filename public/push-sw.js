@@ -26,6 +26,9 @@ self.addEventListener('notificationclick', (evento) => {
         return;
       }
     }
-    return self.clients.openWindow(destino);
+    // App fechado: abre marcando a origem (medição da abertura em Configurações)
+    const u = new URL(destino);
+    u.searchParams.set('de', 'notificacao');
+    return self.clients.openWindow(u.href);
   })());
 });
