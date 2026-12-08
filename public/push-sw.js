@@ -5,7 +5,7 @@ self.addEventListener('push', (evento) => {
   const escopo = self.registration.scope;
   evento.waitUntil(self.registration.showNotification(d.titulo || 'ICB Caçador', {
     body: d.corpo || '',
-    icon: new URL('icons/notificacao-192.png', escopo).href,
+    // Só o selo (o Android sempre mostra o ícone pequeno; sem 'icon' não aparece um segundo logo à direita)
     badge: new URL('icons/selo-96.png', escopo).href,
     tag: d.tag,
     lang: 'pt-BR',
