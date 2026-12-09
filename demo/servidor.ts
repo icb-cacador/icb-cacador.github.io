@@ -222,7 +222,51 @@ async function storageDemo(req: Req, res: Res, caminho: string, url: URL, db: PG
     res.end(arq.dados);
     return null;
   }
+  // Comprovantes de pagamento (bucket privado): link assinado aberto, como no Supabase
+  m = caminho.match(/^\/storage\/v1\/object\/sign\/comprovantes\/(.+)$/);
+  if (m && req.method === 'GET') {
+    const t = tokens.get(url.searchParams.get('token') ?? '');
+    const chave = 'comprovantes:' + decodeURIComponent(m[1]);
+    const arq = t && t.ate > Date.now() && t.caminho === chave ? arquivos.get(chave) : undefined;
+    if (!arq) return { status: 400, dados: { statusCode: '400', error: 'InvalidJWT', message: 'Link inválido ou vencido' } };
+    res.statusCode = 200;
+    res.setHeader('Content-Type', arq.tipo);
+    res.end(arq.dados);
+    return null;
+  }
   if (!sub) return { status: 401, dados: { message: 'Faça login' } };
+  m = caminho.match(/^\/storage\/v1\/object\/(sign\/)?comprovantes\/(.+)$/);
+  if (m && req.method === 'POST') {
+    const nome = decodeURIComponent(m[2]);
+    const pode = await comoQuem(async (tx) => (await tx.query<any>(`select confere_comprovante($1) ok`, [nome])).rows[0].ok);
+    if (!pode) return { status: 403, dados: { statusCode: '403', error: 'Unauthorized', message: 'new row violates row-level security policy' } };
+    if (m[1]) { // link assinado
+      const { expiresIn = 600 } = (await lerCorpo(req)) ?? {};
+      if (!arquivos.has('comprovantes:' + nome)) return { status: 400, dados: { message: 'Object not found' } };
+      const token = crypto.randomUUID();
+      tokens.set(token, { caminho: 'comprovantes:' + nome, ate: Date.now() + Number(expiresIn) * 1000 });
+      return { status: 200, dados: { signedURL: `/object/sign/comprovantes/${nome}?token=${token}` } };
+    }
+    let dados = await lerBruto(req);
+    let tipo = String(req.headers['content-type'] ?? 'application/octet-stream');
+    const limite = tipo.match(/boundary=(?:"([^"]+)"|([^;]+))/);
+    if (tipo.startsWith('multipart/') && limite) {
+      const sep = Buffer.from(`--${limite[1] ?? limite[2]}`);
+      let i = dados.indexOf(sep);
+      while (i >= 0) {
+        const fim = dados.indexOf(sep, i + sep.length);
+        if (fim < 0) break;
+        const parte = dados.subarray(i + sep.length + 2, fim - 2);
+        const corte = parte.indexOf('\r\n\r\n');
+        const ct = parte.subarray(0, corte).toString().match(/content-type:\s*([^\r\n]+)/i)?.[1];
+        if (ct && !ct.startsWith('text/')) { dados = Buffer.from(parte.subarray(corte + 4)); tipo = ct; break; }
+        i = fim;
+      }
+    }
+    if (dados.length > 5 * 1024 * 1024) return { status: 413, dados: { message: 'Arquivo grande demais.' } };
+    arquivos.set('comprovantes:' + nome, { tipo, dados });
+    return { status: 200, dados: { Key: `comprovantes/${nome}`, Id: crypto.randomUUID() } };
+  }
 
   // Links assinados: só para quem pode ver a foto
   if (caminho === '/storage/v1/object/sign/mural' && req.method === 'POST') {

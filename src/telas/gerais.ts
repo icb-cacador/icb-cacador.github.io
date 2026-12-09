@@ -17,6 +17,7 @@ import { cartaoMuralInicio } from '../nucleos/comunicacao/mural';
 import { cartaoConversasInicio, souMembroDoChat } from '../nucleos/comunicacao/chat';
 import { cartaoAgendaInicio } from '../nucleos/agenda/agenda';
 import { cartaoRelatoriosPendentes } from '../nucleos/agenda/relatorio';
+import { cartaoPagamentosInicio } from '../nucleos/agenda/inscricoes';
 import { ativarPush, desativarPush, PUSH_AVISO_DISPENSADO, situacaoPush, type SituacaoPush } from '../nucleos/base/push';
 
 // ---------------------------------------------------------------------
@@ -212,7 +213,7 @@ export async function telaInicio(alvo: HTMLElement) {
 /** Avisos pessoais do Início: convite de família e perfil incompleto. */
 async function desenharAvisos(lugar: HTMLElement) {
   const eu = estado.pessoa!;
-  const [familia, temGC, lideranca, push, avisosOficiais, aniversarios, mural, conversas, agenda, relatorios] = await Promise.all([
+  const [familia, temGC, lideranca, push, avisosOficiais, aniversarios, mural, conversas, agenda, relatorios, pagamentos] = await Promise.all([
     supabase.rpc('minha_familia').then((r) => r.data as { convites: { familia: string; convidado_por: string | null }[] } | null),
     temGrupoDaCasa(),
     avisosLideranca().catch(() => [] as HTMLElement[]),
@@ -223,12 +224,14 @@ async function desenharAvisos(lugar: HTMLElement) {
     cartaoConversasInicio().catch(() => null),
     cartaoAgendaInicio().catch(() => null),
     estado.veRelatoriosCulto ? cartaoRelatoriosPendentes().catch(() => null) : null,
+    cartaoPagamentosInicio().catch(() => null),
   ]);
   const itens = itensDoPerfil(eu, temGC);
   const pct = Math.round((itens.filter((i) => i.ok).length / itens.length) * 100);
   trocar(lugar,
     ...lideranca,
     relatorios,
+    pagamentos,
     push,
     conversas,
     agenda,
@@ -393,6 +396,7 @@ export function telaMais(alvo: HTMLElement) {
       ? itemMenu('#/gestao/pessoas', 'pessoas', 'Pessoas e papéis', 'Quem é Visitante, Membro, Líder, Pastor ou ADM')
       : null,
     estado.atendeRaizes ? itemMenu('#/raizes', 'coracao', 'Raízes · visitantes', 'Acompanhar quem visitou a igreja') : null,
+    pode('financeiro', 'conferir') ? itemMenu('#/financeiro/pagamentos', 'dinheiro', 'Pagamentos a conferir', 'Inscrições pagas por Pix') : null,
     estado.veRelatoriosCulto ? itemMenu('#/cultos/relatorios', 'ficha', 'Relatórios de culto', 'Pessoas, visitantes e decisões') : null,
     estado.atendeRaizes ? itemMenu('#/cartao-visitante', 'ficha', 'QR do cartão do visitante', 'Para o telão e a recepção') : null,
     pode('materiais', 'editar') ? itemMenu('#/gestao/material', 'livro', 'Material da semana', 'Tema e estudo dos Grupos da Casa') : null,

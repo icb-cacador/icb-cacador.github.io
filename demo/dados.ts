@@ -318,9 +318,37 @@ Teremos café da manhã para todos.`, null, 'Helena Prado', `now() - interval '5
              values ($1, $2, $3, instante_local(hoje_local() + $4::int, $5::time), instante_local(hoje_local() + $4::int + $6::int, $7::time),
                      $8, $9, $10, $11, $11, false, $12)`,
       [titulo, tipo, prop, dias, ini, duracao, fim, local, pub, grupos, ids[por],
-       titulo === 'Retiro de casais' ? 'Três dias para cuidar do casamento, com ministrações, momentos a dois e muita comunhão.\nInscrições em breve.' : '']);
+       titulo === 'Retiro de casais' ? 'Três dias para cuidar do casamento, com ministrações, momentos a dois e muita comunhão.' : '']);
   }
   await q(`update eventos set cancelado = true where fixo_id is not null and data_fixa = '2026-12-25'`);
+  // Inscrições: retiro pago (Pix) e treinamento gratuito com vagas; Marta é da tesouraria
+  await q(`insert into funcoes (pessoa_id, funcao) values ($1, 'tesoureiro')`, [ids['Marta Willer']]);
+  await q(`update eventos set inscricoes = true, vagas = 30, valor_adulto = 350, valor_crianca = 0, idade_crianca = 5,
+             perguntas = '[{"id":"camiseta","texto":"Tamanho da camiseta de cada um","obrigatoria":true},{"id":"alimentacao","texto":"Alguma restrição alimentar?"}]'
+           where titulo = 'Retiro de casais'`);
+  await q(`update eventos set inscricoes = true, vagas = 15 where titulo = 'Treinamento de professores do Kids'`);
+  const evId = async (t: string) => (await q(`select id from eventos where titulo = $1`, [t])).rows[0].id as string;
+  const retiroId = await evId('Retiro de casais');
+  const inscricoesDemo: [string, string[], string[], string, string, string | null][] = [
+    // responsável, pessoas da família, convidados, camiseta, pagamento, quem confirmou
+    ['Rafael Lima', ['Rafael Lima', 'Camila Lima'], [], 'M e P', 'pago', 'Marta Willer'],
+    ['Eduarda Prudente', ['Eduarda Prudente'], ['Marcos Prudente'], 'P e G', 'pendente', null],
+    ['Sérgio Moreira', ['Sérgio Moreira'], ['Ana Moreira'], 'GG e M', 'pendente', null],
+  ];
+  for (const [resp, pessoasF, conv, camiseta, pag, quem] of inscricoesDemo) {
+    const total = (pessoasF.length + conv.length) * 350;
+    const i = (await q(`insert into inscricoes (evento_id, responsavel_id, valor_total, pagamento, pago_em, pago_por, respostas, criado_em)
+                        values ($1, $2, $3, $4, case when $4 = 'pago' then now() - interval '1 day' end, $5, $6, now() - interval '3 days') returning id`,
+      [retiroId, ids[resp], total, pag, quem ? ids[quem] : null, JSON.stringify({ camiseta })])).rows[0].id;
+    for (const n of pessoasF) await q(`insert into inscricao_pessoas (inscricao_id, pessoa_id, nome, valor) values ($1, $2, $3, 350)`, [i, ids[n], n]);
+    for (const n of conv) await q(`insert into inscricao_pessoas (inscricao_id, nome, valor) values ($1, $2, 350)`, [i, n]);
+  }
+  // Alerta de saúde de quem vai ao retiro (com consentimento)
+  await q(`insert into consentimentos (pessoa_id, tipo, aceito, registrado_por) values ($1, 'saude', true, $1)`, [ids['Camila Lima']]);
+  await q(`insert into pessoa_saude (pessoa_id, restricoes_alimentares, alergias) values ($1, 'Intolerância à lactose', 'Dipirona')`, [ids['Camila Lima']]);
+  const kids = await evId('Treinamento de professores do Kids');
+  const ik = (await q(`insert into inscricoes (evento_id, responsavel_id, pagamento) values ($1, $2, 'gratis') returning id`, [kids, ids['Camila Lima']])).rows[0].id;
+  await q(`insert into inscricao_pessoas (inscricao_id, pessoa_id, nome) values ($1, $2, 'Camila Lima')`, [ik, ids['Camila Lima']]);
   // Cultos das últimas 3 semanas (no app real eles vão ficando no histórico) e um relatório preenchido
   await q(`insert into eventos (fixo_id, data_fixa, titulo, descricao, tipo, proposito, inicio, fim, local, publico, grupos, avisar)
            select f.id, d, f.titulo, f.descricao, f.tipo, f.proposito, instante_local(d, f.horario),

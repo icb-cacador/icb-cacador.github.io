@@ -34,6 +34,13 @@ export async function telaGerirPessoas(alvo: HTMLElement) {
   const pessoas = (data ?? []) as Pessoa[];
   const lista = h('ul', { class: 'lista-pessoas' });
   const podeMudar = pode('pessoas', 'alterar_papel');
+  // Tesouraria (função geral, sem grupo): confere os pagamentos das inscrições
+  const podeFuncoes = pode('funcoes', 'gerir');
+  const tesouraria = new Set<string>();
+  if (podeFuncoes) {
+    const { data: t } = await supabase.from('funcoes').select('pessoa_id').eq('funcao', 'tesoureiro').is('grupo_id', null).is('fim', null);
+    for (const x of (t ?? []) as { pessoa_id: string }[]) tesouraria.add(x.pessoa_id);
+  }
 
   const contagem = h('p', { class: 'pequeno' });
   const desenhar = (filtro: string, papel: string) => {
@@ -42,7 +49,7 @@ export async function telaGerirPessoas(alvo: HTMLElement) {
       (!f || p.nome.toLowerCase().includes(f) || (p.email ?? '').toLowerCase().includes(f)) &&
       (!papel || p.papel === papel));
     contagem.textContent = `${visiveis.length} de ${pessoas.length} pessoa(s)`;
-    trocar(lista, ...visiveis.map((p) => itemPessoa(p, podeMudar)));
+    trocar(lista, ...visiveis.map((p) => itemPessoa(p, podeMudar, podeFuncoes ? tesouraria : null)));
   };
 
   const busca = h('input', { type: 'search', placeholder: 'Buscar por nome ou e-mail', 'aria-label': 'Buscar pessoas' });
@@ -68,7 +75,7 @@ export async function telaGerirPessoas(alvo: HTMLElement) {
   atualizar();
 }
 
-function itemPessoa(p: Pessoa, podeMudar: boolean) {
+function itemPessoa(p: Pessoa, podeMudar: boolean, tesouraria: Set<string> | null) {
   const souEu = p.id === estado.pessoa?.id;
   const seletor = h('select', {
     'aria-label': `Papel de ${p.nome}`,
@@ -99,7 +106,23 @@ function itemPessoa(p: Pessoa, podeMudar: boolean) {
     h('div', { class: 'pessoa-info' },
       h('strong', null, p.nome || 'Sem nome', souEu && h('span', { class: 'pequeno' }, ' (você)')),
       h('span', { class: 'pequeno' }, p.email ?? ''),
+      tesouraria && caixaTesouraria(p, tesouraria),
     ),
     seletor,
   );
+}
+
+function caixaTesouraria(p: Pessoa, tesouraria: Set<string>) {
+  const cx = h('input', { type: 'checkbox', checked: tesouraria.has(p.id) }) as HTMLInputElement;
+  cx.addEventListener('change', async () => {
+    cx.disabled = true;
+    const r = cx.checked
+      ? await supabase.from('funcoes').insert({ pessoa_id: p.id, funcao: 'tesoureiro' })
+      : await supabase.from('funcoes').delete().eq('pessoa_id', p.id).eq('funcao', 'tesoureiro').is('grupo_id', null);
+    cx.disabled = false;
+    if (r.error) { cx.checked = !cx.checked; return avisar(mensagemDeErro(r.error), 'erro'); }
+    if (cx.checked) tesouraria.add(p.id); else tesouraria.delete(p.id);
+    avisar(cx.checked ? `${p.nome} agora confere os pagamentos.` : `${p.nome} saiu da tesouraria.`);
+  });
+  return h('label', { class: 'checkbox checkbox-pequeno' }, cx, 'Tesouraria');
 }

@@ -15,6 +15,7 @@ import { telaMural, telaMuralGrupo, telaNovoPost, telaPost } from './nucleos/com
 import { souMembroDoChat, telaConversa, telaConversas, telaNovaConversa } from './nucleos/comunicacao/chat';
 import { telaAgenda, telaCultosFixos, telaEvento, telaFormEvento } from './nucleos/agenda/agenda';
 import { telaRelatorioCulto, telaRelatoriosCulto } from './nucleos/agenda/relatorio';
+import { telaInscritos, telaPagamentos } from './nucleos/agenda/inscricoes';
 import { registerSW } from 'virtual:pwa-register';
 import app from './config/app.json';
 import { avisar, h, icone, publico, trocar } from './nucleos/base/dom';
@@ -89,6 +90,8 @@ const rotas: Rota[] = [
   { caminho: '/agenda/fixos', titulo: 'Cultos fixos', aba: 'agenda', voltar: '/agenda', render: telaCultosFixos },
   { caminho: '/agenda/:id', titulo: 'Evento', aba: 'agenda', voltar: '/agenda', render: telaEvento },
   { caminho: '/agenda/:id/editar', titulo: 'Editar evento', aba: 'agenda', voltar: '/agenda/:id', render: telaFormEvento },
+  { caminho: '/agenda/:id/inscritos', titulo: 'Inscritos', aba: 'agenda', voltar: '/agenda/:id', render: telaInscritos },
+  { caminho: '/financeiro/pagamentos', titulo: 'Pagamentos a conferir', aba: 'mais', voltar: '/mais', render: telaPagamentos },
   { caminho: '/agenda/:id/relatorio', titulo: 'Relatório do culto', aba: 'agenda', voltar: '/agenda/:id', render: telaRelatorioCulto },
   { caminho: '/cultos/relatorios', titulo: 'Relatórios de culto', aba: 'mais', voltar: '/mais', render: telaRelatoriosCulto },
   { caminho: '/crescer', titulo: 'Crescer', aba: 'crescer', render: telaCrescer },

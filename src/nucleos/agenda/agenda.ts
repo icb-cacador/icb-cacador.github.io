@@ -5,6 +5,7 @@ import { estado, nivelPapel } from '../base/sessao';
 import { supabase } from '../base/supabase';
 import { avatar } from '../pessoas/telas';
 import { secaoRelatorioCulto } from './relatorio';
+import { camposInscricao, configInscricao, secaoInscricao } from './inscricoes';
 
 type Proposito = 'missoes' | 'adoracao' | 'comunhao' | 'discipulado' | 'servico';
 interface ItemAgenda {
@@ -47,6 +48,7 @@ const partes = (iso: string | Date) => {
   return { data: `${p.year}-${p.month}-${p.day}`, hora: `${p.hour}:${p.minute}` };
 };
 export const diaLocal = (iso: string | Date) => partes(iso).data;
+export const horaHHMM = (iso: string) => partes(iso).hora;
 export const horaLocal = (iso: string) => partes(iso).hora.replace(/^0/, '').replace(':00', 'h').replace(':', 'h');
 export const somarDias = (data: string, n: number) => {
   const d = new Date(data + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n);
@@ -292,8 +294,12 @@ export async function telaEvento(alvo: HTMLElement, params: Record<string, strin
         h('button', { type: 'button', class: 'botao-link' + (e.cancelado ? '' : ' perigo'), onclick: cancelar }, e.cancelado ? 'Desfazer cancelamento' : 'Cancelar esta data'),
         !e.fixo && h('button', { type: 'button', class: 'botao-link perigo', onclick: apagar }, 'Apagar'))),
   );
-  const relatorio = await secaoRelatorioCulto(e);
+  const [inscricao, relatorio] = await Promise.all([
+    secaoInscricao(e.id, () => telaEvento(alvo, params)).catch(() => null),
+    secaoRelatorioCulto(e),
+  ]);
   if (relatorio) alvo.firstElementChild?.after(relatorio);
+  if (inscricao) alvo.firstElementChild?.after(inscricao);
 }
 
 // ---------------------------------------------------------------------
@@ -365,6 +371,7 @@ export async function telaFormEvento(alvo: HTMLElement, params: Record<string, s
   desenharResp();
 
   const avisarPush = h('input', { type: 'checkbox', checked: true }) as HTMLInputElement;
+  const inscricao = camposInscricao(editando ? await configInscricao(editando.id) : null);
   if (editando) {
     titulo.value = editando.titulo;
     tipo.value = editando.tipo;
@@ -393,6 +400,7 @@ export async function telaFormEvento(alvo: HTMLElement, params: Record<string, s
       grupos: publico.value === 'grupos' ? [...escolhidos] : [], responsavel_id: responsavel?.id ?? null,
     };
     if (!editando) dados.avisar = avisarPush.checked;
+    try { Object.assign(dados, inscricao.valores()); } catch (e) { return avisar((e as Error).message, 'erro'); }
     botao.setAttribute('disabled', '');
     const r = editando
       ? await supabase.from('eventos').update(dados).eq('id', editando.id).select('id').single()
@@ -423,6 +431,7 @@ export async function telaFormEvento(alvo: HTMLElement, params: Record<string, s
       caixaGrupos,
       h('div', { class: 'campo' }, 'Responsável', h('p', { class: 'pequeno' }, nomeResp), buscaResp, listaResp),
       h('label', { class: 'campo' }, 'Descrição (opcional)', descricao),
+      tipo.value !== 'culto' && inscricao.el,
       !editando && h('label', { class: 'checkbox' }, avisarPush, 'Avisar o público por notificação'),
       botao));
 }

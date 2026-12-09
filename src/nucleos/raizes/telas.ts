@@ -92,7 +92,7 @@ export async function telaCartaoVisitante(alvo: HTMLElement) {
 // =====================================================================
 // QR Code do cartão (para imprimir ou mostrar no telão)
 // =====================================================================
-function svgQR(texto: string, tamanho = 280) {
+export function svgQR(texto: string, tamanho = 280, rotulo = `QR Code para ${texto}`) {
   const qr = qrcode(0, 'M');
   qr.addData(texto);
   qr.make();
@@ -104,7 +104,7 @@ function svgQR(texto: string, tamanho = 280) {
   svg.setAttribute('width', String(tamanho));
   svg.setAttribute('height', String(tamanho));
   svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', `QR Code para ${texto}`);
+  svg.setAttribute('aria-label', rotulo);
   svg.setAttribute('shape-rendering', 'crispEdges');
   const fundo = document.createElementNS(ns, 'rect');
   fundo.setAttribute('width', '100%');

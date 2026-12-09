@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.12.0] — não publicado — Fase 1C, Etapa 2: Inscrições e Pix
+
+- **Inscrições em eventos**: ao criar ou editar um evento, "Este evento tem inscrição" com vagas (opcional), valor por adulto e por criança (até uma idade; em branco = igual ao adulto, 0 = grátis), data para encerrar e perguntas próprias (obrigatórias ou não). Vagas esgotadas encerram as inscrições.
+- Na página do evento, "Quero me inscrever": qualquer pessoa com login (também Visitante) inscreve a si, o cônjuge e os filhos da família cadastrada, e convidados só pelo nome. O total é calculado na hora; dá para cancelar enquanto o pagamento não foi confirmado.
+- **Pix**: inscrição paga mostra o QR Code com o valor e o "Pix copia e cola" (padrão BR Code do Banco Central, gerado no app, sem taxas), e a chave para copiar. Pix da igreja editável pela ADM em Cadastro e privacidade.
+- **Conferência manual**: a tesouraria (nova marcação "Tesouraria" em Pessoas e papéis), pastores, ADM e quem gere o evento confirmam o pagamento, com comprovante (foto ou PDF, guardado em área privada) e observação; a pessoa recebe "Pagamento confirmado ✓". Fica registrado quem confirmou e quando (auditoria).
+- Mais → **Pagamentos a conferir** (todos os eventos) e card no Início da tesouraria.
+- **Inscritos** do evento: totais (pessoas, crianças, confirmado, a conferir), filtros, respostas, cancelar, exportar planilha (CSV) e **alertas de saúde e alimentação** dos inscritos para quem gere o evento (só de quem autorizou; a consulta fica na auditoria).
+- 10 testes novos (256 no total).
+
 ## [0.11.0] — 2026-12-08 — Fase 1C, Etapa 1: Agenda
 
 - Aba **Agenda** (antes "em breve"): lista dos próximos 60 dias e visão do mês, com filtros (Tudo, Cultos, Meu GC, Ministérios, Eventos) e cor por propósito.

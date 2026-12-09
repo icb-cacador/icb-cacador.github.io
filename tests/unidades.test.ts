@@ -63,3 +63,21 @@ describe('Montagem de telas', () => {
     expect(mensagemDeErro(new Error('weird internal'))).toBe('Algo deu errado. Tente de novo.');
   });
 });
+
+describe('Pix (BR Code)', () => {
+  it('reproduz o exemplo do manual do Banco Central', async () => {
+    const { codigoPix } = await import('../src/nucleos/base/pix');
+    expect(codigoPix({ chave: '123e4567-e12b-12d1-a456-426655440000', recebedor: 'Fulano de Tal', cidade: 'BRASILIA' }))
+      .toBe('00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D');
+  });
+  it('limita nome a 25, tira acentos e põe o valor', async () => {
+    const { codigoPix, crc16 } = await import('../src/nucleos/base/pix');
+    const c = codigoPix({ chave: 'contato.icbcacador@gmail.com', recebedor: 'Associação Evangélica Casa da Bênção', cidade: 'Caçador',
+      valor: 720, identificador: 'INSC-ab12 cd34' });
+    expect(c).toContain('5925Associacao Evangelica Cas');
+    expect(c).toContain('6007CACADOR');
+    expect(c).toContain('5406720.00');
+    expect(c).toContain('62160512INSCab12cd34');
+    expect(c.slice(-4)).toBe(crc16(c.slice(0, -4)));
+  });
+});

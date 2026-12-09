@@ -1124,3 +1124,43 @@ details.inativo summary { opacity: 0.6; }
 .rc-data small { font-weight: 400; opacity: 0.75; }
 .rc-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .rc-texto small { opacity: 0.8; overflow-wrap: anywhere; }
+
+/* Inscrições */
+.inscricao-campos { border: 1px solid var(--borda); border-radius: 0.75rem; padding: 0.5rem 1rem 1rem; margin: 0.5rem 0 1rem; min-width: 0; }
+.inscricao-campos legend { font-weight: 700; padding: 0 0.4rem; }
+.inscricao-config { margin-top: 0.5rem; }
+.inscricao-config .grade-2 { grid-template-columns: 1fr 1fr; }
+.inscricao-config .grade-2 > * { min-width: 0; }
+.pergunta-linha, .convidado-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; margin-bottom: 0.5rem; }
+.pergunta-linha input[type=text], .convidado-linha input[type=text] { flex: 1 1 12rem; min-width: 0; }
+.inscricao h2 { margin-bottom: 0.25rem; }
+.inscricao > .linha { justify-content: space-between; align-items: center; }
+.form-inscricao { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.75rem; }
+.form-inscricao .rotulo { margin: 0; }
+.familia-inscricao { display: flex; flex-direction: column; }
+.inscricao-total { font-weight: 700; font-size: 1.05rem; margin: 0.25rem 0; }
+.inscricao .atalho { margin-top: 0.75rem; }
+.inscritos-nomes { list-style: none; padding: 0; margin: 0.25rem 0 0.5rem; }
+.inscritos-nomes li { display: flex; gap: 0.5rem; align-items: baseline; padding: 0.2rem 0; }
+.inscritos-nomes li .pequeno { margin-left: auto; }
+.pix { border-top: 1px solid var(--borda); margin-top: 0.75rem; padding-top: 0.75rem; }
+.pix-qr { display: flex; justify-content: center; margin: 0.5rem 0; }
+.pix-qr svg { border-radius: 0.75rem; max-width: 100%; height: auto; }
+.pix-botoes { flex-wrap: wrap; gap: 0.25rem 1rem; align-items: center; }
+.pix-botoes .botao-link { overflow-wrap: anywhere; text-align: left; }
+.lista-inscritos { list-style: none; padding: 0; margin: 0.5rem 0 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.inscrito > .linha:first-child { justify-content: space-between; align-items: center; gap: 0.5rem; }
+.inscrito p { margin: 0.2rem 0; }
+.inscrito > .linha:last-child { flex-wrap: wrap; align-items: flex-start; gap: 0.25rem 1rem; margin-top: 0.4rem; }
+.acoes-pagamento { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: center; }
+.confirmar-pagamento > summary { list-style: none; cursor: pointer; display: inline-flex; }
+.confirmar-pagamento > summary::-webkit-details-marker { display: none; }
+.confirmar-pagamento[open] { width: 100%; border: 1px solid var(--borda); border-radius: 0.75rem; padding: 0.75rem; }
+.confirmar-pagamento[open] > summary { margin-bottom: 0.5rem; }
+.confirmar-pagamento input[type=file] { max-width: 100%; }
+.alertas-saude { margin-top: 0.75rem; border-left: 4px solid var(--erro); padding-left: 0.75rem; }
+.alertas-saude ul { padding-left: 1rem; }
+.checkbox-pequeno { min-height: 2rem; font-size: 0.85rem; }
+.checkbox-pequeno input { width: 1.05rem; height: 1.05rem; }
+.form-inscricao[hidden] { display: none; }
+.inscricao-config .grade-2 { align-items: end; }

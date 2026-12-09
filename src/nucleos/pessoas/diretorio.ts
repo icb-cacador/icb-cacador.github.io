@@ -156,6 +156,7 @@ export async function telaGestaoCadastro(alvo: HTMLElement) {
         await desenharBairros();
       } }, novoBairro, h('button', { class: 'botao botao-secundario', type: 'submit' }, 'Adicionar')),
     ),
+    cartaoPix(podeEditar, salvarConfig),
     h('section', { class: 'cartao' },
       h('h2', null, '"Como conheceu a igreja"'),
       h('p', { class: 'pequeno' }, 'Uma opção por linha.'),
@@ -167,6 +168,26 @@ export async function telaGestaoCadastro(alvo: HTMLElement) {
     ),
   );
   await desenharBairros();
+}
+
+// ---------------------------------------------------------------------
+// Pix da igreja (QR Code das inscrições)
+// ---------------------------------------------------------------------
+function cartaoPix(podeEditar: boolean, salvarConfig: (chave: string, valor: unknown) => Promise<void>) {
+  const pix = { chave: '', recebedor: '', cidade: 'CACADOR', ...(estado.config.pix ?? {}) } as { chave: string; recebedor: string; cidade: string };
+  const chave = h('input', { type: 'text', maxlength: 77, value: pix.chave, disabled: !podeEditar }) as HTMLInputElement;
+  const recebedor = h('input', { type: 'text', maxlength: 60, value: pix.recebedor, disabled: !podeEditar }) as HTMLInputElement;
+  const cidade = h('input', { type: 'text', maxlength: 15, value: pix.cidade, disabled: !podeEditar }) as HTMLInputElement;
+  return h('section', { class: 'cartao' },
+    h('h2', null, 'Pix da igreja'),
+    h('p', { class: 'pequeno' }, 'Usado no QR Code das inscrições pagas. O nome do recebedor deve ser igual ao cadastrado no banco (o Pix usa só as primeiras 25 letras, sem acento).'),
+    h('label', { class: 'campo' }, 'Chave Pix', chave),
+    h('label', { class: 'campo' }, 'Nome do recebedor', recebedor),
+    h('label', { class: 'campo' }, 'Cidade', cidade),
+    podeEditar && h('button', { class: 'botao botao-secundario', type: 'button', onclick: () => {
+      if (!chave.value.trim() || !recebedor.value.trim() || !cidade.value.trim()) return avisar('Preencha chave, recebedor e cidade.', 'erro');
+      void salvarConfig('pix', { chave: chave.value.trim(), recebedor: recebedor.value.trim(), cidade: cidade.value.trim().toUpperCase() });
+    } }, 'Salvar Pix'));
 }
 
 // ---------------------------------------------------------------------
