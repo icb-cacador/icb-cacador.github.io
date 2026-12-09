@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.13.0] — não publicado — Fase 1C, Etapa 3: Escalas e roteiro do culto
+## [0.13.0] — 2026-12-08 — Fase 1C, Etapa 3: Escalas e roteiro do culto
 
 - **Escalas por ministério**: cada ministério cadastra as suas funções (quantas pessoas, em que dias, em que momentos do culto, instruções). Já vêm prontas: Boas-vindas (Raízes), Som, Dízimos e ofertas e Ministrar a Palavra (novo ministério **Adoração**), Vocal, Violão, Teclado, Bateria e Projeção (Louvor), Professor(a) e Auxiliar (Kids) e a escala de **Limpeza** aos sábados (novo ministério, 3 pessoas). A liderança ajusta tudo.
 - **Escala do mês**: a liderança preenche as vagas automaticamente (rodízio justo, respeita os dias em que a pessoa não pode, não coloca ninguém em duas funções no mesmo momento do culto: dá para cantar no louvor e depois ir para o Kids), ajusta à mão e publica. Cada pessoa recebe um aviso com as suas datas e um **lembrete na véspera** às 19h, com as instruções da função.
