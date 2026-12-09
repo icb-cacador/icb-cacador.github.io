@@ -20,7 +20,8 @@ import { telaEscalaMes, telaManualMinisterio, telaMinhasEscalas, telaRoteiro } f
 import { cartaoDiscipuladoCrescer, telaArvoreDiscipulado, telaCuidadoDiscipulado, telaDiscipulado, telaDiscipuladoDetalhe, telaGuiaDiscipulado } from './nucleos/discipulado/discipulado';
 import { registerSW } from 'virtual:pwa-register';
 import app from './config/app.json';
-import { avisar, h, icone, publico, trocar } from './nucleos/base/dom';
+import { ativarCaixasQueCrescem, avisar, h, icone, publico, trocar } from './nucleos/base/dom';
+ativarCaixasQueCrescem();
 import { aplicarPreferencias } from './nucleos/base/preferencias';
 import { caminhoAtual, encontrarRota, type Rota } from './nucleos/base/roteador';
 import { sincronizarPush } from './nucleos/base/push';

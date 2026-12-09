@@ -121,3 +121,19 @@ export function trocar(el: Element, ...filhos: Filho[]) {
   el.replaceChildren();
   anexar(el, filhos);
 }
+
+/** Caixas de texto crescem com o conteúdo (nada fica escondido). Usa o CSS field-sizing quando existe; senão, ajusta a altura. */
+export function ativarCaixasQueCrescem() {
+  if (typeof CSS !== 'undefined' && CSS.supports?.('field-sizing', 'content')) return;
+  const ajustar = (t: HTMLTextAreaElement) => {
+    t.style.height = 'auto';
+    t.style.height = `${t.scrollHeight + 2}px`;
+  };
+  document.addEventListener('input', (e) => { if (e.target instanceof HTMLTextAreaElement) ajustar(e.target); });
+  new MutationObserver((ms) => {
+    for (const m of ms) for (const n of m.addedNodes) {
+      if (n instanceof HTMLTextAreaElement) requestAnimationFrame(() => ajustar(n));
+      else if (n instanceof HTMLElement) n.querySelectorAll('textarea').forEach((t) => requestAnimationFrame(() => ajustar(t)));
+    }
+  }).observe(document.body, { childList: true, subtree: true });
+}

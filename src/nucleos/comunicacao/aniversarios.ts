@@ -1,6 +1,6 @@
 // Aniversariantes: card do Início, página do mês (filtro por grupo), PDF para imprimir/compartilhar
 // e a configuração de quem recebe a notificação das 08:00 (pastores/ADM).
-import { avisar, h, icone, mensagemDeErro, trocar } from '../base/dom';
+import { avisar, h, icone, mensagemDeErro, publico, trocar } from '../base/dom';
 import { estado, pode, recarregarPessoa } from '../base/sessao';
 import { supabase } from '../base/supabase';
 import { avatar } from '../pessoas/telas';
@@ -66,30 +66,31 @@ async function gruposParaFiltro(): Promise<GrupoFiltro[]> {
 }
 
 /** Folha para imprimir ou salvar em PDF (pelo "Imprimir" do celular/computador). */
-function imprimir(titulo: string, filtro: string, lista: Aniversariante[]) {
+function imprimir(mesNome: string, ano: number, filtro: string, lista: Aniversariante[]) {
   const porDia = new Map<string, Aniversariante[]>();
   for (const a of lista) porDia.set(a.data, [...(porDia.get(a.data) ?? []), a]);
-  const folha = h('div', { class: 'folha-impressao' },
+  const folha = h('div', { class: 'folha-impressao folha-aniversarios' },
     h('header', null,
-      h('h1', null, titulo),
-      h('p', null, `ICB Caçador · ${filtro}`)),
+      h('img', { src: publico('logo.png'), alt: '' }),
+      h('div', null,
+        h('p', { class: 'folha-rotulo' }, 'Aniversariantes'),
+        h('h1', null, `${mesNome} `, h('span', null, String(ano))),
+        h('p', { class: 'folha-filtro' }, `${filtro} · ${lista.length} aniversariante${lista.length === 1 ? '' : 's'}`))),
     lista.length
-      ? h('table', null,
-          h('thead', null, h('tr', null, h('th', null, 'Dia'), h('th', null, 'Nome'), h('th', null, 'Grupo da Casa'))),
-          h('tbody', null, [...porDia.entries()].flatMap(([dia, pessoas]) => pessoas.map((a, i) =>
-            h('tr', null,
-              h('td', null, i === 0 ? `${diaMes(dia)} · ${maiuscula(diaSemana(dia))}` : ''),
-              h('td', null, a.nome),
-              h('td', null, a.grupos ?? '—'))))))
-      : h('p', null, 'Nenhum aniversariante.'),
-    h('footer', null, `Gerado em ${new Date().toLocaleDateString('pt-BR')} pelo app ICB Caçador`),
+      ? h('div', { class: 'folha-dias' }, [...porDia.entries()].map(([dia, pessoas]) => h('section', { class: 'folha-dia' },
+          h('div', { class: 'folha-data' }, h('strong', null, dia.slice(8, 10)), h('small', null, diaSemana(dia).replace('-feira', ''))),
+          h('ul', null, pessoas.map((a) => h('li', null, h('span', null, a.nome), a.grupos && h('small', null, a.grupos)))))))
+      : h('p', null, 'Nenhum aniversariante neste mês.'),
+    h('footer', null, h('span', null, 'Igreja Casa da Bênção Caçador'), h('span', null, `Gerado em ${new Date().toLocaleDateString('pt-BR')}`)),
   );
   document.querySelectorAll('.folha-impressao').forEach((f) => f.remove());
   document.body.appendChild(folha);
   document.documentElement.classList.add('modo-impressao');
-  const limpar = () => { folha.remove(); document.documentElement.classList.remove('modo-impressao'); };
-  window.addEventListener('afterprint', limpar, { once: true });
-  setTimeout(() => window.print(), 50);
+  // No celular o "afterprint" chega antes de a impressão ser montada: a folha só sai quando a pessoa muda de tela.
+  window.addEventListener('hashchange', () => { folha.remove(); document.documentElement.classList.remove('modo-impressao'); }, { once: true });
+  const img = folha.querySelector('img')!;
+  const ir = () => setTimeout(() => window.print(), 100);
+  if (img.complete) ir(); else { img.onload = ir; img.onerror = ir; }
 }
 
 function configuracaoNotificacao() {
@@ -181,7 +182,7 @@ export async function telaAniversariantes(alvo: HTMLElement) {
       h('button', { class: 'botao botao-secundario botao-icone', type: 'button', 'aria-label': 'Próximo mês', onclick: () => mudarMes(1) }, '›')),
     filtro,
     h('button', { class: 'botao botao-secundario', type: 'button',
-      onclick: () => imprimir(`Aniversariantes de ${MESES[mes]} de ${ano}`, descricaoFiltro(), atual) },
+      onclick: () => imprimir(MESES[mes], ano, descricaoFiltro(), atual) },
       icone('ficha', 18), 'Gerar PDF'),
     h('p', { class: 'ajuda' }, 'Abre a impressão: escolha "Salvar como PDF" para guardar ou compartilhar.'),
     lista,

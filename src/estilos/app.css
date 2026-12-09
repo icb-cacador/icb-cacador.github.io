@@ -849,17 +849,28 @@ details.cartao.form-detalhe > summary { margin: -0.25rem 0; }
 /* Folha de impressão (Gerar PDF): só ela aparece no papel */
 .folha-impressao { display: none; }
 @media print {
+  @page { size: A4; margin: 14mm 14mm 12mm; }
+  html.modo-impressao, html.modo-impressao body { background: #fff !important; }
   html.modo-impressao body > *:not(.folha-impressao) { display: none !important; }
-  html.modo-impressao .folha-impressao { display: block; color: #000; background: #fff; font-family: 'DM Sans', system-ui, sans-serif; }
-  .folha-impressao header { border-bottom: 2px solid #2f6f73; margin-bottom: 1rem; }
-  .folha-impressao h1 { font-family: 'Lora', serif; font-size: 20pt; margin: 0 0 0.2rem; color: #2f6f73; }
-  .folha-impressao header p { margin: 0 0 0.6rem; font-size: 10pt; color: #444; }
-  .folha-impressao table { width: 100%; border-collapse: collapse; font-size: 11pt; }
-  .folha-impressao th { text-align: left; border-bottom: 1px solid #999; padding: 0.3rem; }
-  .folha-impressao td { padding: 0.3rem; border-bottom: 1px solid #ddd; vertical-align: top; }
-  .folha-impressao td:first-child { white-space: nowrap; }
-  .folha-impressao tr { break-inside: avoid; }
-  .folha-impressao footer { margin-top: 1rem; font-size: 9pt; color: #666; }
+  html.modo-impressao .folha-impressao { display: block; color: #1f2a2b; background: #fff; font-family: 'DM Sans', system-ui, sans-serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .folha-aniversarios header { display: flex; align-items: center; gap: 6mm; padding-bottom: 5mm; margin-bottom: 6mm; border-bottom: 1.5pt solid #2f6f73; }
+  .folha-aniversarios header img { width: 22mm; height: auto; }
+  .folha-rotulo { margin: 0; font-size: 9pt; letter-spacing: 0.25em; text-transform: uppercase; color: #2f6f73; font-weight: 700; }
+  .folha-aniversarios h1 { font-family: 'Lora', serif; font-size: 30pt; font-weight: 600; margin: 0; line-height: 1.1; color: #1f2a2b; }
+  .folha-aniversarios h1 span { color: #2f6f73; font-style: italic; font-weight: 400; }
+  .folha-filtro { margin: 1mm 0 0; font-size: 9.5pt; color: #5b6766; }
+  .folha-dias { column-count: 2; column-gap: 10mm; }
+  .folha-dia { display: flex; gap: 4mm; break-inside: avoid; padding: 2.5mm 0; border-bottom: 0.5pt solid #d8e0dd; }
+  .folha-data { flex: 0 0 15mm; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #e3ece9; border-radius: 2.5mm; padding: 1.5mm 0; align-self: flex-start; }
+  .folha-data strong { font-family: 'Lora', serif; font-size: 17pt; line-height: 1; color: #2f6f73; }
+  .folha-data small { font-size: 6.5pt; text-transform: uppercase; letter-spacing: 0.06em; color: #5b6766; margin-top: 0.8mm; }
+  .folha-dia ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.6mm; justify-content: center; }
+  .folha-dia li { display: flex; flex-direction: column; }
+  .folha-dia li span { font-size: 11pt; font-weight: 600; }
+  .folha-dia li small { font-size: 8.5pt; color: #5b6766; }
+  .folha-aniversarios footer { display: flex; justify-content: space-between; margin-top: 8mm; padding-top: 3mm; border-top: 0.5pt solid #d8e0dd; font-size: 8pt; color: #7a8584; }
 }
 
 /* ---------------------------------------------------------------------
@@ -1286,6 +1297,7 @@ details.inativo summary { opacity: 0.6; }
 .guia-cabeca input { flex: 1 1 100%; min-width: 0; font-weight: 600; }
 .guia-cabeca .botao-icone { width: 2.4rem; height: 2.4rem; }
 .lista-guia-edicao textarea { width: 100%; }
+textarea { field-sizing: content; min-height: 3.2rem; }
 .encontro-item .acoes, .form-encontro .acoes { display: flex; align-items: center; gap: 1.25rem; margin-top: 0.4rem; }
 
 /* ---------------------------------------------------------------------
