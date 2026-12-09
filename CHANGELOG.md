@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.15.1] — não publicado — Ajustes
+## [0.15.1] — 2026-12-09 — Ajustes
 
 - **PDF dos aniversariantes**: folha própria para imprimir (logo, mês em destaque, dias em duas colunas com o Grupo da Casa de cada um). No celular saía a página do app; agora sai a folha.
 - **Caixas de texto crescem com o conteúdo** (guia de encontros e o resto do app): nenhum texto fica escondido depois de 2 linhas.
