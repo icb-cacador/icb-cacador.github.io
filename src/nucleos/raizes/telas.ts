@@ -148,82 +148,114 @@ export function telaQRVisitante(alvo: HTMLElement) {
 }
 
 // =====================================================================
-// Lista do Raízes
+// Funil do Raízes: painel por etapa e a página de cada visitante
 // =====================================================================
 interface Visitante {
-  id: string; nome: string; celular: string | null; bairro: string | null; como_conheceu: string | null;
+  id: string; nome: string; celular: string | null; bairro_id: string | null; bairro: string | null; como_conheceu: string | null;
   primeira_vez: boolean | null; quer_gc: boolean; pedido_oracao: string | null; origem: 'cartao' | 'gc' | 'culto'; gc: string | null; culto: string | null;
   decisao: 'aceitou_jesus' | 'batismo' | 'reconciliacao' | null;
-  etapa: string; observacoes: string | null; criado_em: string; contato_em: string | null; contato_por: string | null;
-  registrado_por: string | null;
+  etapa: string; etapa_em: string; observacoes: string | null; criado_em: string; contato_em: string | null; contato_por: string | null;
+  registrado_por: string | null; responsavel_id: string | null; responsavel: string | null;
+  gc_encaminhado_id: string | null; gc_encaminhado: string | null; encaminhado_em: string | null; tem_conta: boolean; ultimo_contato: string | null;
 }
+interface GCRaizes { id: string; nome: string; bairro_id: string | null; bairro: string | null; dia_semana: number | null; horario: string | null }
+interface Painel { eu: string; gere: boolean; visitantes: Visitante[]; equipe: { id: string; nome: string }[]; gcs: GCRaizes[] }
+interface Contato { tipo: string; anotacao: string | null; criado_em: string; por: string | null }
+interface DetalheVisitante extends Visitante {
+  contatos: Contato[];
+  conta: { nome: string; papel: string; gc: string | null; discipulador: string | null } | null;
+}
+
 export const ETAPAS: Record<string, string> = {
   novo: 'Novo', contato: 'Contato feito', visitou_gc: 'Visitou um GC', discipulado: 'Encaminhado ao Discipulado',
   curso_membresia: 'Curso de Membresia', membro: 'Membro', arquivado: 'Arquivado',
 };
+const ETAPAS_CURTAS: Record<string, string> = {
+  novo: 'Novos', contato: 'Contato', visitou_gc: 'GC', discipulado: 'Discipulado', curso_membresia: 'Curso', membro: 'Membros', arquivado: 'Arquivados',
+};
+const TIPOS_CONTATO: [string, string][] = [['whatsapp', 'WhatsApp'], ['ligacao', 'Ligação'], ['visita', 'Visita'], ['conversa', 'Conversa no culto'], ['outro', 'Outro']];
+const ROTULO_CONTATO: Record<string, string> = { ...Object.fromEntries(TIPOS_CONTATO), gc: 'Grupo da Casa', etapa: 'Etapa' };
+const DIAS_SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const META_HORAS = 48;
+
+const horasDesde = (iso: string) => (Date.now() - new Date(iso).getTime()) / 3_600_000;
+const quandoFoi = (iso: string) => {
+  const horas = horasDesde(iso);
+  if (horas < 1) return 'agora há pouco';
+  if (horas < 24) return `há ${Math.floor(horas)}h`;
+  const d = Math.floor(horas / 24);
+  return d === 1 ? 'ontem' : `há ${d} dias`;
+};
+const origemVisitante = (v: Visitante) => v.origem === 'gc'
+  ? `Visitou o GC ${v.gc ?? ''}${v.registrado_por ? ` (por ${v.registrado_por.split(' ')[0]})` : ''}`
+  : v.origem === 'culto' ? `Visitou o ${v.culto ?? 'culto'}` : 'Cartão do visitante';
+
+/** Selo da meta de 48h para o primeiro contato */
+function seloMeta(v: Visitante) {
+  if (v.etapa !== 'novo') return null;
+  const horas = horasDesde(v.criado_em);
+  return horas > META_HORAS
+    ? h('span', { class: 'selo selo-atrasado' }, `Passou da meta de 48h (${Math.floor(horas / 24)} dias)`)
+    : h('span', { class: 'selo selo-pendente' }, `Contato em até ${Math.max(1, Math.ceil(META_HORAS - horas))}h`);
+}
+
+async function rpcRaizes<T = unknown>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+  const { data, error } = await supabase.rpc(fn, args);
+  if (error) throw error;
+  return data as T;
+}
+const acao = (fn: () => Promise<unknown>, ok: string, depois: () => unknown) => async (ev?: Event) => {
+  const b = ev?.currentTarget as HTMLButtonElement | undefined;
+  if (b) b.disabled = true;
+  try {
+    await fn();
+    avisar(ok);
+    await depois();
+  } catch (e) {
+    if (b) b.disabled = false;
+    avisar(mensagemDeErro(e), 'erro');
+  }
+};
+
+let filtroRaizes = 'novo';
+let soMeus = false;
 
 export async function telaRaizes(alvo: HTMLElement) {
   if (!alvo.childElementCount) trocar(alvo, h('div', { class: 'carregando' }, 'Carregando…'));
-  const { data, error } = await supabase.rpc('raizes_lista');
-  if (error) return trocar(alvo, h('p', { class: 'erro' }, mensagemDeErro(error)));
-  const todos = (data ?? []) as Visitante[];
-  let filtro = 'abertos';
+  let d: Painel;
+  try {
+    d = await rpcRaizes<Painel>('raizes_lista');
+  } catch (e) {
+    return trocar(alvo, h('p', { class: 'erro' }, mensagemDeErro(e)));
+  }
+  const recarregar = () => telaRaizes(alvo);
   const lista = h('ul', { class: 'lista-grupos lista-raizes' });
-  const contagem = h('p', { class: 'pequeno' });
-  const horas = (iso: string) => (Date.now() - new Date(iso).getTime()) / 3_600_000;
-  const primeiroNome = (estado.pessoa?.nome ?? '').split(' ')[0];
+  const pilulas = h('div', { class: 'pilulas funil-etapas' });
 
+  const visiveis = () => d.visitantes.filter((v) => !soMeus || v.responsavel_id === d.eu);
   const desenhar = () => {
-    const vis = todos.filter((v) => filtro === 'abertos' ? !['membro', 'arquivado'].includes(v.etapa)
-      : filtro === 'novos' ? v.etapa === 'novo' : v.etapa === filtro);
-    contagem.textContent = `${vis.length} visitante${vis.length === 1 ? '' : 's'}`;
-    trocar(lista, vis.map((v) => {
-      const atrasado = v.etapa === 'novo' && horas(v.criado_em) > 48;
-      const mensagem = `Olá, ${v.nome.split(' ')[0]}! Aqui é ${primeiroNome}, da ${app.nome}. Que alegria ter você com a gente!`;
-      const etapa = h('select', { 'aria-label': `Etapa de ${v.nome}`, onchange: async () => {
-        const { error: e } = await supabase.rpc('atualizar_visitante', { p_id: v.id, p_etapa: etapa.value });
-        if (e) return avisar(mensagemDeErro(e), 'erro');
-        avisar('Etapa atualizada.');
-        await telaRaizes(alvo);
-      } }, Object.entries(ETAPAS).map(([k, r]) => h('option', { value: k, selected: v.etapa === k }, r)));
-      const obs = h('textarea', { rows: 2, placeholder: 'Anotações do acompanhamento', 'aria-label': `Anotações sobre ${v.nome}` }, v.observacoes ?? '');
-      obs.addEventListener('change', async () => {
-        const { error: e } = await supabase.rpc('atualizar_visitante', { p_id: v.id, p_observacoes: obs.value });
-        if (e) return avisar(mensagemDeErro(e), 'erro');
-        avisar('Anotação salva.');
-      });
-      return h('li', { class: `grupo-item visitante-item${atrasado ? ' visitante-atrasado' : ''}` },
-        h('div', { class: 'visitante-cabeca' },
-          h('div', null,
-            h('strong', null, v.nome),
-            h('span', { class: 'pequeno' }, [
-              v.origem === 'gc' ? `Visitou o GC ${v.gc ?? ''}${v.registrado_por ? ` (por ${v.registrado_por.split(' ')[0]})` : ''}`
-                : v.origem === 'culto' ? `Visitou o ${v.culto ?? 'culto'}` : 'Cartão do visitante',
-              v.origem !== 'culto' && dataBR(v.criado_em),
-            ].filter(Boolean).join(' · ')),
-          ),
-          v.celular && h('a', { class: 'botao-icone', href: `${linkWhatsApp(v.celular)}?text=${encodeURIComponent(mensagem)}`, target: '_blank', rel: 'noopener', 'aria-label': `WhatsApp de ${v.nome}` }, icone('conversa', 20)),
-        ),
-        h('div', { class: 'selos' },
-          atrasado && h('span', { class: 'selo selo-pendente' }, `Sem contato há ${Math.floor(horas(v.criado_em) / 24)} dias`),
-          v.primeira_vez && h('span', { class: 'selo' }, 'Primeira vez'),
-          v.quer_gc && h('span', { class: 'selo selo-lider' }, 'Quer um GC'),
-          v.decisao && h('span', { class: 'selo selo-decisao' }, DECISOES[v.decisao]),
-        ),
-        h('p', { class: 'pequeno' }, [v.celular, v.bairro, v.como_conheceu && `conheceu por: ${v.como_conheceu}`].filter(Boolean).join(' · ')),
-        v.pedido_oracao && h('p', { class: 'pedido-oracao' }, '🙏 ', v.pedido_oracao),
-        v.contato_em && h('p', { class: 'pequeno' }, `Contato feito em ${dataBR(v.contato_em)}${v.contato_por ? ` por ${v.contato_por}` : ''}`),
-        h('label', { class: 'campo' }, 'Etapa', etapa),
-        obs,
-      );
-    }));
+    const base = visiveis();
+    const conta = (e: string) => base.filter((v) => v.etapa === e).length;
+    trocar(pilulas, Object.keys(ETAPAS).map((e) => h('label', { class: 'pilula' },
+      h('input', { type: 'radio', name: 'etapa-raizes', value: e, checked: e === filtroRaizes, onchange: () => { filtroRaizes = e; desenhar(); } }),
+      `${ETAPAS_CURTAS[e]} `, h('span', { class: 'pilula-num' }, String(conta(e))))));
+    const vis = base.filter((v) => v.etapa === filtroRaizes);
+    trocar(lista, vis.length ? vis.map((v) => cartaoVisitante(v, d, recarregar)) : h('li', { class: 'cartao pequeno' },
+      filtroRaizes === 'novo' ? 'Nenhum visitante novo. Que venham muitos!' : `Ninguém em "${ETAPAS[filtroRaizes]}".`));
   };
-  const filtros: [string, string][] = [['abertos', 'Em acompanhamento'], ['novos', 'Novos'], ['contato', 'Contato feito'], ['membro', 'Membros'], ['arquivado', 'Arquivados']];
+
+  const semResp = d.visitantes.filter((v) => v.etapa === 'novo' && !v.responsavel_id).length;
+  const atrasados = d.visitantes.filter((v) => v.etapa === 'novo' && horasDesde(v.criado_em) > META_HORAS).length;
   trocar(alvo,
-    h('p', { class: 'ajuda' }, 'Visitantes do cartão (QR), dos Grupos da Casa e dos relatórios de culto. A meta é fazer o primeiro contato em até 48 horas.'),
-    h('div', { class: 'pilulas' }, filtros.map(([v, r]) => h('label', { class: 'pilula' },
-      h('input', { type: 'radio', name: 'filtro-raizes', value: v, checked: v === filtro, onchange: () => { filtro = v; desenhar(); } }), r))),
-    contagem,
+    h('p', { class: 'ajuda' }, 'Do primeiro contato até virar Membro. Quem pega um visitante toca em "Eu cuido". A meta é falar com a pessoa em até 48 horas.'),
+    (semResp > 0 || atrasados > 0) && h('p', { class: 'cartao cartao-borda pequeno' }, [
+      semResp > 0 && `${semResp} ${semResp === 1 ? 'visitante novo sem responsável' : 'visitantes novos sem responsável'}`,
+      atrasados > 0 && `${atrasados} ${atrasados === 1 ? 'passou' : 'passaram'} da meta de 48h`,
+    ].filter(Boolean).join(' · ')),
+    h('label', { class: 'interruptor interruptor-compacto' },
+      h('span', null, h('strong', null, 'Só os meus')),
+      h('input', { type: 'checkbox', role: 'switch', checked: soMeus, onchange: (e: Event) => { soMeus = (e.target as HTMLInputElement).checked; desenhar(); } })),
+    pilulas,
     lista,
     h('a', { class: 'atalho', href: '#/cartao-visitante' },
       h('span', { class: 'atalho-icone' }, icone('ficha', 20)),
@@ -231,4 +263,156 @@ export async function telaRaizes(alvo: HTMLElement) {
       icone('seta', 16)),
   );
   desenhar();
+}
+
+function cartaoVisitante(v: Visitante, d: Painel, recarregar: () => unknown) {
+  const meu = v.responsavel_id === d.eu;
+  return h('li', { class: `grupo-item visitante-item${v.etapa === 'novo' && horasDesde(v.criado_em) > META_HORAS ? ' visitante-atrasado' : ''}` },
+    h('a', { class: 'visitante-cabeca', href: `#/raizes/${v.id}` },
+      h('div', null,
+        h('strong', null, v.nome),
+        h('span', { class: 'pequeno' }, [origemVisitante(v), quandoFoi(v.criado_em)].join(' · ')),
+        h('span', { class: 'pequeno' }, v.responsavel ? `${meu ? 'Você cuida' : `Com ${v.responsavel.split(' ')[0]}`}${v.ultimo_contato ? ` · último contato ${quandoFoi(v.ultimo_contato)}` : ''}` : 'Sem responsável'),
+      ),
+      icone('seta', 18)),
+    h('div', { class: 'selos' },
+      seloMeta(v),
+      v.primeira_vez && h('span', { class: 'selo' }, 'Primeira vez'),
+      v.quer_gc && h('span', { class: 'selo selo-lider' }, 'Quer um GC'),
+      v.decisao && h('span', { class: 'selo selo-decisao' }, DECISOES[v.decisao]),
+      v.gc_encaminhado && h('span', { class: 'selo' }, `GC ${v.gc_encaminhado}`),
+      v.tem_conta && h('span', { class: 'selo' }, 'Tem conta no app')),
+    !v.responsavel_id && v.etapa !== 'arquivado' && h('div', { class: 'acoes' },
+      h('button', { class: 'botao botao-primario', type: 'button',
+        onclick: acao(() => rpcRaizes('definir_responsavel_visitante', { p_id: v.id, p_pessoa: d.eu }), `Você cuida de ${v.nome.split(' ')[0]}.`, recarregar) }, 'Eu cuido')),
+  );
+}
+
+export async function telaVisitante(alvo: HTMLElement, params: Record<string, string>) {
+  if (!alvo.childElementCount) trocar(alvo, h('div', { class: 'carregando' }, 'Carregando…'));
+  let v: DetalheVisitante;
+  let d: Painel;
+  try {
+    [v, d] = await Promise.all([rpcRaizes<DetalheVisitante>('visitante_detalhe', { p_id: params.id }), rpcRaizes<Painel>('raizes_lista')]);
+  } catch (e) {
+    return trocar(alvo, h('section', { class: 'cartao' }, h('h2', null, 'Visitante'), h('p', null, mensagemDeErro(e))));
+  }
+  const recarregar = () => telaVisitante(alvo, params);
+  const meu = v.responsavel_id === d.eu;
+  const primeiroNome = (estado.pessoa?.nome ?? '').split(' ')[0];
+  const mensagem = `Olá, ${v.nome.split(' ')[0]}! Aqui é ${primeiroNome}, da ${app.nome}. Que alegria ter você com a gente!`;
+
+  const cabeca = h('section', { class: 'cartao' },
+    h('div', { class: 'linha-pessoa' },
+      h('div', null,
+        h('h2', null, v.nome),
+        h('p', { class: 'pequeno' }, [origemVisitante(v), dataBR(v.criado_em)].join(' · '))),
+      v.celular && h('a', { class: 'botao-icone', href: `${linkWhatsApp(v.celular)}?text=${encodeURIComponent(mensagem)}`, target: '_blank', rel: 'noopener', 'aria-label': `WhatsApp de ${v.nome}` }, icone('conversa', 20))),
+    h('div', { class: 'selos' },
+      h('span', { class: 'selo selo-lider' }, ETAPAS[v.etapa]),
+      seloMeta(v),
+      v.primeira_vez && h('span', { class: 'selo' }, 'Primeira vez'),
+      v.quer_gc && h('span', { class: 'selo' }, 'Quer um GC'),
+      v.decisao && h('span', { class: 'selo selo-decisao' }, DECISOES[v.decisao])),
+    h('p', { class: 'pequeno' }, [v.celular, v.bairro, v.como_conheceu && `conheceu por: ${v.como_conheceu}`].filter(Boolean).join(' · ')),
+    v.pedido_oracao && h('p', { class: 'pedido-oracao' }, '🙏 ', v.pedido_oracao),
+    v.conta && h('p', { class: 'pequeno' }, h('strong', null, 'Conta no app: '),
+      [v.conta.nome, v.conta.papel === 'visitante' ? 'Visitante' : v.conta.papel === 'membro' ? 'Membro' : 'Liderança',
+       v.conta.gc ? `GC ${v.conta.gc}` : 'sem GC', v.conta.discipulador ? `discipulado com ${v.conta.discipulador}` : null].filter(Boolean).join(' · ')));
+
+  // Responsável
+  const outros = d.equipe.filter((p) => p.id !== v.responsavel_id);
+  const trocarResp = !d.gere ? null : h('select', { 'aria-label': 'Passar para outra pessoa' },
+    h('option', { value: '' }, 'Passar para…'), outros.map((p) => h('option', { value: p.id }, p.nome)));
+  trocarResp?.addEventListener('change', () => {
+    const quem = trocarResp.value;
+    if (!quem) return;
+    void acao(() => rpcRaizes('definir_responsavel_visitante', { p_id: v.id, p_pessoa: quem }), 'Responsável trocado. A pessoa recebe um aviso.', recarregar)();
+  });
+  const responsavel = h('section', { class: 'cartao' },
+    h('h2', null, 'Responsável'),
+    h('p', null, v.responsavel ? (meu ? 'Você cuida desta pessoa.' : `${v.responsavel} cuida desta pessoa.`) : 'Ninguém pegou ainda.'),
+    h('div', { class: 'acoes' },
+      !meu && (!v.responsavel_id || d.gere) && h('button', { class: 'botao botao-primario', type: 'button',
+        onclick: acao(() => rpcRaizes('definir_responsavel_visitante', { p_id: v.id, p_pessoa: d.eu }), 'Agora você cuida desta pessoa.', recarregar) }, 'Eu cuido'),
+      (meu || (d.gere && v.responsavel_id)) && h('button', { class: 'botao-link', type: 'button',
+        onclick: acao(() => rpcRaizes('definir_responsavel_visitante', { p_id: v.id, p_pessoa: null }), 'Responsável retirado.', recarregar) }, meu ? 'Não consigo cuidar' : 'Tirar responsável'),
+      trocarResp));
+
+  // Registrar contato
+  const tipo = h('select', { 'aria-label': 'Como foi o contato' }, TIPOS_CONTATO.map(([k, r]) => h('option', { value: k }, r)));
+  const anotacao = h('textarea', { rows: 2, maxlength: 1000, placeholder: 'Como foi? Ex.: respondeu, vem no domingo com a esposa' });
+  const contato = v.etapa === 'arquivado' ? null : h('form', { class: 'cartao' },
+    h('h2', null, 'Registrar contato'),
+    h('label', { class: 'campo' }, 'Como', tipo),
+    h('label', { class: 'campo' }, 'Anotação', anotacao),
+    h('button', { class: 'botao botao-primario', type: 'submit' }, 'Registrar'));
+  contato?.addEventListener('submit', (ev: Event) => {
+    ev.preventDefault();
+    void acao(() => rpcRaizes('registrar_contato_visitante', { p_id: v.id, p_tipo: tipo.value, p_anotacao: anotacao.value }),
+      v.etapa === 'novo' ? 'Contato registrado. Etapa: Contato feito.' : 'Contato registrado.', recarregar)();
+  });
+
+  // Encaminhar para um GC (os do bairro da pessoa primeiro)
+  const gcs = [...d.gcs].sort((a, b) => Number(b.bairro_id === v.bairro_id && !!v.bairro_id) - Number(a.bairro_id === v.bairro_id && !!v.bairro_id) || a.nome.localeCompare(b.nome));
+  const gcSel = h('select', { 'aria-label': 'Grupo da Casa' },
+    h('option', { value: '' }, 'Escolher GC…'),
+    gcs.map((g) => h('option', { value: g.id, selected: g.id === v.gc_encaminhado_id },
+      [g.nome, g.bairro, g.dia_semana != null ? `${DIAS_SEMANA[g.dia_semana]}${g.horario ? ` ${g.horario.slice(0, 5)}` : ''}` : null].filter(Boolean).join(' · '))));
+  const encaminhar = v.etapa !== 'arquivado' && v.etapa !== 'membro' && !v.conta?.gc && h('section', { class: 'cartao' },
+    h('h2', null, 'Grupo da Casa'),
+    h('p', { class: 'pequeno' }, v.gc_encaminhado
+      ? `Encaminhado ao GC ${v.gc_encaminhado} em ${dataBR(v.encaminhado_em)}. A liderança do GC recebeu nome, celular e bairro.`
+      : 'Ao encaminhar, a liderança do GC recebe nome, celular e bairro para convidar. Os GCs do bairro da pessoa aparecem primeiro.'),
+    h('div', { class: 'linha-form' }, gcSel,
+      h('button', { class: 'botao botao-secundario', type: 'button', onclick: (ev: Event) => {
+        if (!gcSel.value) return avisar('Escolha um GC.', 'erro');
+        void acao(() => rpcRaizes('encaminhar_visitante_gc', { p_id: v.id, p_grupo: gcSel.value }), 'Encaminhado. A liderança do GC recebeu um aviso.', recarregar)(ev);
+      } }, 'Encaminhar')));
+
+  // Etapa e anotações
+  const etapa = h('select', { 'aria-label': 'Etapa' }, Object.entries(ETAPAS).map(([k, r]) => h('option', { value: k, selected: v.etapa === k }, r)));
+  etapa.addEventListener('change', () => void acao(() => rpcRaizes('atualizar_visitante', { p_id: v.id, p_etapa: etapa.value }), 'Etapa atualizada.', recarregar)());
+  const obs = h('textarea', { rows: 3, placeholder: 'Anotações do acompanhamento' }, v.observacoes ?? '');
+  obs.addEventListener('change', () => void acao(() => rpcRaizes('atualizar_visitante', { p_id: v.id, p_observacoes: obs.value }), 'Anotação salva.', () => null)());
+  const etapaSec = h('section', { class: 'cartao' },
+    h('h2', null, 'Etapa'),
+    h('p', { class: 'pequeno' }, v.tem_conta
+      ? 'A etapa anda sozinha quando a pessoa entra num GC, ganha um discipulador ou vira Membro. Dá para mudar à mão.'
+      : 'Quando a pessoa criar a conta no app com este celular, a etapa passa a andar sozinha.'),
+    h('label', { class: 'campo' }, 'Etapa atual', etapa),
+    h('label', { class: 'campo' }, 'Anotações', obs));
+
+  const historico = h('section', { class: 'cartao' },
+    h('h2', null, 'Histórico'),
+    v.contatos.length
+      ? h('ul', { class: 'lista-historico' }, v.contatos.map((c) => h('li', null,
+          h('span', { class: 'pequeno' }, `${dataBR(c.criado_em)} · ${ROTULO_CONTATO[c.tipo] ?? c.tipo}${c.por ? ` · ${c.por.split(' ')[0]}` : ''}`),
+          c.anotacao && h('span', null, c.anotacao))))
+      : h('p', { class: 'pequeno' }, 'Nenhum contato registrado ainda.'));
+
+  trocar(alvo, cabeca, responsavel, contato, encaminhar, etapaSec, historico);
+}
+
+// =====================================================================
+// Na página do GC: visitantes que o Raízes encaminhou (para a liderança)
+// =====================================================================
+export async function secaoEncaminhadosGC(grupo: string): Promise<HTMLElement | null> {
+  const { data, error } = await supabase.rpc('encaminhados_gc', { p_grupo: grupo });
+  const lista = (error ? [] : data ?? []) as { id: string; nome: string; celular: string | null; bairro: string | null; encaminhado_em: string; responsavel: string | null; resposta: string | null }[];
+  if (!lista.length) return null;
+  const sec = h('section', { class: 'cartao cartao-borda' },
+    h('h2', null, `Visitantes para convidar (${lista.length})`),
+    h('p', { class: 'pequeno' }, 'O Raízes encaminhou estas pessoas para o seu GC. Convide e depois conte se a pessoa veio.'),
+    h('ul', { class: 'lista-simples' }, lista.map((v) => h('li', null,
+      h('span', null,
+        h('strong', null, v.nome),
+        h('small', null, [v.bairro, `encaminhado em ${dataBR(v.encaminhado_em)}`, v.responsavel && `Raízes: ${v.responsavel.split(' ')[0]}`].filter(Boolean).join(' · ')),
+        v.resposta && !v.resposta.startsWith('Veio') && h('small', null, v.resposta)),
+      v.resposta?.startsWith('Veio') ? h('span', { class: 'selo selo-lider' }, '✓ Veio') : h('span', { class: 'linha-botoes' },
+        v.celular && h('a', { class: 'botao-icone', href: linkWhatsApp(v.celular), target: '_blank', rel: 'noopener', 'aria-label': `WhatsApp de ${v.nome}` }, icone('conversa', 20)),
+        h('button', { class: 'botao-link', type: 'button', onclick: acao(() => rpcRaizes('visita_gc_encaminhado', { p_id: v.id, p_veio: true }), 'Que bom! O Raízes foi avisado.', () => recarregar()) }, 'Veio'),
+        h('button', { class: 'botao-link', type: 'button', onclick: acao(() => rpcRaizes('visita_gc_encaminhado', { p_id: v.id, p_veio: false }), 'Anotado. O Raízes foi avisado.', () => recarregar()) }, 'Ainda não'))))));
+  const recarregar = async () => { const novo = await secaoEncaminhadosGC(grupo); if (novo) sec.replaceWith(novo); else sec.remove(); };
+  return sec;
 }

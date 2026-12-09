@@ -481,8 +481,38 @@ Teremos café da manhã para todos.`, null, 'Helena Prado', `now() - interval '5
     await q('select agendar_lembrete_discipulado($1)', [d]);
   }
 
+  // Funil do Raízes: responsáveis, contatos, encaminhamentos e visitantes ligados à conta
+  const vis = async (nome: string) => (await q('select id from raizes_visitantes where nome = $1 order by criado_em desc limit 1', [nome])).rows[0]?.id as string;
+  const atras = (id: string, horas: number) => q(`update raizes_contatos set criado_em = now() - make_interval(hours => $2) where visitante_id = $1 and criado_em > now() - interval '1 minute'`, [id, horas]);
+  const celDe = async (nome: string) => (await q('select celular from pessoas where id = $1', [ids[nome]])).rows[0].celular as string;
+  // Carlos (Visitante com conta) e Sofia (Visitante que já está num GC) preencheram o cartão: entram ligados à conta
+  for (const [nome, ha] of [['Carlos Martello', '2 days'], ['Sofia Ramos', '30 days']] as const) {
+    await q(`insert into raizes_visitantes (nome, celular, origem, primeira_vez, quer_gc, consentiu_em, termos_versao, criado_em, etapa_em)
+      values ($1, $2, 'cartao', true, true, now(), '2026-12-07', now() - $3::interval, now() - $3::interval)`, [nome, await celDe(nome), ha]);
+  }
+  const ana = await vis('Ana Clara Souza');
+  await como('Renata Berger', 'select definir_responsavel_visitante($1, $2)', [ana, ids['Renata Berger']]);
+  await como('Renata Berger', `select registrar_contato_visitante($1, 'whatsapp', 'Respondeu animada. Mora no Paraíso e quer um GC perto de casa.')`, [ana]);
+  await atras(ana, 30);
+  await como('Renata Berger', 'select encaminhar_visitante_gc($1, $2)', [ana, gc['João e Gisele']]);
+  await atras(ana, 20);
+  await q(`update raizes_visitantes set encaminhado_em = now() - interval '20 hours' where id = $1`, [ana]);
+  const jorge = await vis('Jorge e Lúcia Prates');
+  await como('Irene Bastos', 'select definir_responsavel_visitante($1, $2)', [jorge, ids['Irene Bastos']]);
+  await como('Irene Bastos', `select registrar_contato_visitante($1, 'ligacao', 'Casal de Joinville, chegaram há pouco na cidade.')`, [jorge]);
+  await atras(jorge, 400);
+  await como('Irene Bastos', 'select encaminhar_visitante_gc($1, $2)', [jorge, gc['Glacilda e Shirley']]);
+  await atras(jorge, 380);
+  await q(`update raizes_visitantes set encaminhado_em = now() - interval '380 hours' where id = $1`, [jorge]);
+  await como('Marta Willer', 'select visita_gc_encaminhado($1, true)', [jorge]);
+  await atras(jorge, 300);
+  const carlos = await vis('Carlos Martello');
+  await como('Irene Bastos', 'select definir_responsavel_visitante($1, $2)', [carlos, ids['Irene Bastos']]);
+  const sofia = await vis('Sofia Ramos');
+  await como('Renata Berger', 'select definir_responsavel_visitante($1, $2)', [sofia, ids['Renata Berger']]);
+
   // No demo nada é enviado de verdade
-  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado', 'escala', 'escala_troca', 'discipulado')`);
+  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado', 'escala', 'escala_troca', 'discipulado', 'raizes', 'raizes_gc')`);
 
   // Pedido de exclusão aguardando o ADM
   await q(`select set_config('icb.sistema', '1', false)`);

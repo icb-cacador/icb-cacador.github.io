@@ -40,7 +40,7 @@ import {
 import { enviarFila, telaEstudos, telaHistoricoRelatorios, telaMaterial, telaRelatorio } from './nucleos/grupos/relatorio';
 import { telaCulto, telaGestaoMinistracoes } from './nucleos/culto/telas';
 import { telaAviso, telaAvisos, telaNovoAviso } from './nucleos/comunicacao/avisos';
-import { telaCartaoVisitante, telaQRVisitante, telaRaizes } from './nucleos/raizes/telas';
+import { telaCartaoVisitante, telaQRVisitante, telaRaizes, telaVisitante } from './nucleos/raizes/telas';
 import {
   telaConfiguracoes, telaInicio, telaInstalar, telaLogin, telaMais,
 } from './telas/gerais';
@@ -63,6 +63,7 @@ const rotas: Rota[] = [
   { caminho: '/visitante', titulo: 'Cartão do visitante', aba: 'inicio', publica: true, render: telaCartaoVisitante },
   { caminho: '/cartao-visitante', titulo: 'QR do cartão do visitante', aba: 'mais', voltar: '/mais', render: telaQRVisitante },
   { caminho: '/raizes', titulo: 'Raízes · visitantes', aba: 'mais', voltar: '/mais', render: telaRaizes },
+  { caminho: '/raizes/:id', titulo: 'Visitante', aba: 'mais', voltar: '/raizes', render: telaVisitante },
   { caminho: '/gestao/material', titulo: 'Material da semana', aba: 'mais', voltar: '/mais',
     permissao: ['materiais', 'editar'], render: telaMaterial },
   { caminho: '/estudos', titulo: 'Estudos dos Grupos da Casa', aba: 'gc', voltar: '/gc', render: telaEstudos },

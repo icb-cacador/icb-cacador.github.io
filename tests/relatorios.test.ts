@@ -165,7 +165,7 @@ describe('Cartão do visitante e Raízes', () => {
     await expect(como(null, `select * from raizes_visitantes`)).rejects.toThrow(/permission denied/);
   });
   it('quem serve no Raízes vê a lista e marca o contato; membro comum não', async () => {
-    const l = await rpc('raiz', 'raizes_lista');
+    const l = (await rpc('raiz', 'raizes_lista')).visitantes;
     expect(l.map((x: any) => x.nome)).toEqual(expect.arrayContaining(['Marcos Novo Silva', 'Joana Visitante']));
     expect(l.find((x: any) => x.nome === 'Joana Visitante').gc).toBe('Alex e Jadhe');
     await expect(rpc('ana', 'raizes_lista')).rejects.toThrow(/Raízes/);
@@ -178,6 +178,6 @@ describe('Cartão do visitante e Raízes', () => {
   it('o líder do GC vê os visitantes que ele registrou; pastor vê tudo', async () => {
     const r = await como('lider', `select nome from raizes_visitantes`);
     expect(r.rows.map((x: any) => x.nome)).toEqual(['Joana Visitante']);
-    expect((await rpc('pastor', 'raizes_lista')).length).toBe(2);
+    expect((await rpc('pastor', 'raizes_lista')).visitantes.length).toBe(2);
   });
 });

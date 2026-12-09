@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.15.0] — não publicado — Fase 2, Etapa 2: Funil do Raízes
+
+- **Painel do Raízes por etapa**: Novos → Contato feito → Visitou um GC → Encaminhado ao Discipulado → Curso de Membresia → Membro (e Arquivados), com a contagem de cada etapa e o filtro "Só os meus".
+- **Responsável**: quem serve no Raízes toca em "Eu cuido". A liderança do Raízes (e os pastores) pode passar para outra pessoa, que recebe um aviso. Quem cuida pode devolver ("Não consigo cuidar").
+- **Meta de 48 horas**: cada visitante novo mostra quanto tempo falta ou há quanto passou da meta. Quem cuida recebe um lembrete; visitante sem responsável há 24 horas avisa a liderança do Raízes. Visitante novo avisa a equipe do Raízes.
+- **Página do visitante**: dados, pedido de oração, WhatsApp com mensagem pronta, registrar contato (WhatsApp, ligação, visita, conversa no culto) e o **histórico** de tudo o que aconteceu.
+- **Encaminhar para um GC** (os do bairro da pessoa aparecem primeiro): a liderança do GC recebe nome, celular e bairro e vê os encaminhados na página do GC, onde conta se a pessoa veio ("Veio" leva para "Visitou um GC" e avisa quem cuida).
+- **O funil anda sozinho**: o visitante é ligado à conta do app pelo celular. Entrou num GC → Visitou um GC; ganhou discipulador → Encaminhado ao Discipulado; virou Membro → Membro. Nunca volta etapa sozinho; dá para mudar à mão.
+- Nova opção de notificação: Raízes (para quem serve no Raízes e a liderança dos GCs).
+- 7 testes novos (280 no total).
+
 ## [0.14.0] — 2026-12-09 — Fase 2, Etapa 1: Discipulado
 
 - **Discipulado** (na aba Crescer): cada pessoa vê quem caminha com ela no discipulado (nome, desde quando, data do último encontro e WhatsApp); quem discipula vê a lista de quem acompanha, com o último encontro, o próximo assunto do guia e alertas.

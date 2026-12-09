@@ -73,7 +73,7 @@ describe('Relatório de culto', () => {
     expect(v.every((x) => x.origem === 'culto' && x.evento_id === culto)).toBe(true);
     expect(v.find((x) => x.nome === 'Carla Nunes').decisao).toBe('aceitou_jesus');
     // aparecem na lista do Raízes com o culto
-    const lista = (await como('servoRaizes', 'select raizes_lista() l')).rows[0].l as any[];
+    const lista = (await como('servoRaizes', 'select raizes_lista() l')).rows[0].l.visitantes as any[];
     expect(lista.find((x) => x.nome === 'Rui Prado')).toMatchObject({ origem: 'culto', decisao: 'reconciliacao' });
     expect(lista.find((x) => x.nome === 'Rui Prado').culto).toMatch(/^Culto teste · \d\d\/\d\d$/);
   });

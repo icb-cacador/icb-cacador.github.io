@@ -1,6 +1,7 @@
 // Telas de Grupos da Casa e Ministérios:
 // Meu GC, encontrar um GC, página do grupo (liderança, participantes,
 // pedidos), multiplicação, minha rede, pessoas sem GC e ministérios.
+import { secaoEncaminhadosGC } from '../raizes/telas';
 import { avisar, h, icone, mensagemDeErro, trocar } from '../base/dom';
 import { estado, nomePapel, pode, type Papel } from '../base/sessao';
 import { avatar } from '../pessoas/telas';
@@ -164,6 +165,7 @@ async function desenharGrupo(alvo: HTMLElement, id: string, recarregar: () => un
   } catch (e) {
     return falha(alvo, e);
   }
+  const encaminhados = d.grupo.tipo === 'grupo_da_casa' && d.posso_gerir ? await secaoEncaminhadosGC(id).catch(() => null) : null;
   const g = d.grupo;
   const ehGC = g.tipo === 'grupo_da_casa';
   const feito = (ok: string | null) => (fn: () => Promise<unknown>) => acao(fn, ok, recarregar);
@@ -263,6 +265,7 @@ async function desenharGrupo(alvo: HTMLElement, id: string, recarregar: () => un
         && atalhoChatGrupo(g.id, ehGC),
       atalhoMuralGrupo(g.id, ehGC)),
     pedidos,
+    encaminhados,
     !ehGC && g.ativo && atalhosMinisterio(g.id, d.meu_status === 'ativo', !!d.posso_gerir || estado.pessoa?.papel === 'pastor' || estado.pessoa?.papel === 'adm'),
     lideranca,
     participantes,

@@ -339,6 +339,7 @@ async function preferenciasNotificacao(): Promise<HTMLElement> {
     ['mural', 'Mural', 'Reações e comentários nos seus posts e posts nos seus grupos'],
     ['agenda', 'Agenda', 'Eventos novos e cancelamentos para você'],
     ['escalas', 'Escalas', 'Quando você é escalado, lembrete na véspera e trocas'],
+    ...(estado.atendeRaizes || estado.veEstudoGC ? [['raizes', 'Raízes', 'Visitantes novos, lembrete do contato e visitantes encaminhados ao seu GC'] as [string, string, string]] : []),
     ['discipulado', 'Discipulado', 'Quem cuida de você e lembretes dos encontros de quem você acompanha'],
     ['chat', 'Conversas', 'Mensagens novas nas suas conversas (dá para silenciar cada uma)'],
     ['familia', 'Família', 'Convites para fazer parte de uma família'],
