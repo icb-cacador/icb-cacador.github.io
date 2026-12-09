@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.16.0] — não publicado — Fase 2, Etapa 3: Trilho com aprovações
+
+- **Meu Trilho** (aba Crescer e perfil): as 4 etapas e o centro "Adorar a Deus", com o que já foi feito, a etapa atual e as próximas. Cada etapa mostra os passos e o que ela libera.
+- **"Já fiz"**: a pessoa avisa que fez um passo (curso, encontro, aliança, batismo, entrevista) e a liderança confirma. Quem marcou "batizado" no perfil já aparece como aviso. Tempo em GC e ter discipulador o app confere sozinho.
+- **O Trilho sugere, uma pessoa aprova**: com todos os passos obrigatórios confirmados, nasce uma pendência para os pastores e a liderança do Raízes (com aviso). "Aprovar" conclui a etapa; "Ainda não" manda um recado para a pessoa. Aprovar a etapa 1 torna a pessoa Membro sozinho (e o funil do Raízes vai para Membro).
+- **Aprovações do Trilho** (Mais e card no Início): etapas para aprovar, avisos "Já fiz" para confirmar e as decisões dos últimos 30 dias. Quem aprova também abre o Trilho de qualquer pessoa, confirma passos e marca etapas feitas antes do app. Ninguém aprova a própria etapa.
+- A liderança do GC e o discipulador também veem o Trilho da pessoa (link no discipulado).
+- **Editar o Trilho** (ADM): etapas (nome, descrição, cor, ordem), passos (tipo, obrigatório, meses de GC), o que cada etapa libera e quem aprova. O que sai da lista fica guardado no histórico.
+- **Exigir o Trilho** (desligado): o ADM pode passar a exigir a etapa que libera "Servir" para as escalas e a que libera "Ser discipulador" para indicar discipuladores.
+- Quem já é Membro ou liderança entra com a etapa 1 concluída; quem virar Membro em "Pessoas e papéis" também.
+- Nova opção de notificação: Trilho. 9 testes novos (289 no total).
+
 ## [0.15.1] — 2026-12-09 — Ajustes
 
 - **PDF dos aniversariantes**: folha própria para imprimir (logo, mês em destaque, dias em duas colunas com o Grupo da Casa de cada um). No celular saía a página do app; agora sai a folha.

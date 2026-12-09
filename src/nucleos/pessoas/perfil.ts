@@ -220,10 +220,10 @@ async function secaoEspiritual(alvo: HTMLElement) {
         }))
         : h('p', { class: 'ajuda' }, 'Você ainda não está em um Grupo da Casa. Em breve, você vai poder procurar um grupo perto de você por aqui.'),
     ),
-    h('section', { class: 'cartao em-breve-cartao' },
-      h('h3', null, 'Trilho e ministérios'),
-      h('p', null, 'A sua etapa no Trilho (atualizada pela liderança) e os ministérios em que você serve aparecem aqui nas próximas etapas.'),
-    ),
+    h('a', { class: 'cartao cartao-link', href: '#/trilho' },
+      icone('crescer', 26),
+      h('div', null, h('strong', null, 'Meu Trilho'), h('p', { class: 'pequeno' }, 'A sua etapa, os passos feitos e o próximo passo.')),
+      icone('seta', 20)),
   );
 }
 

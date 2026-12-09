@@ -1318,3 +1318,60 @@ a.visitante-cabeca { text-decoration: none; color: inherit; }
 .lista-historico li { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.55rem 0; border-bottom: 1px solid var(--borda); }
 .lista-historico li:last-child { border-bottom: 0; }
 .cartao .acoes { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; }
+
+/* ---------------------------------------------------------------------
+   Trilho (Meu Trilho, aprovações e editor)
+   --------------------------------------------------------------------- */
+.cartao-trilho { align-items: center; }
+.trilho-mini { display: flex; gap: 0.3rem; flex-shrink: 0; }
+.trilho-mini-ponto { width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 2px solid var(--cor); }
+.trilho-mini-ponto.feito { background: var(--cor); }
+.trilho-mini-ponto.atual { box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor) 30%, transparent); }
+.trilho-topo h2 { margin: 0.1rem 0 0.3rem; }
+.trilho-mapa { list-style: none; margin: 0 0 0.75rem; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; position: relative; }
+.trilho-etapa > details { margin: 0; border-left: 4px solid var(--cor); }
+.trilho-etapa summary { display: flex; align-items: center; gap: 0.75rem; cursor: pointer; list-style: none; }
+.trilho-etapa summary::-webkit-details-marker { display: none; }
+.trilho-etapa-titulo { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+.trilho-etapa-titulo strong { font-family: var(--fonte-titulo); font-size: 1.15rem; font-weight: 600; }
+.trilho-proxima .trilho-numero { background: transparent; color: var(--cor); border: 2px solid var(--cor); }
+.trilho-proxima > details { opacity: 0.85; }
+.selo-apagado { background: var(--borda); color: var(--texto-suave); }
+.trilho-etapa-corpo { margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.trilho-etapa-corpo p { margin: 0; }
+.trilho-requisitos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.trilho-req { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0; border-bottom: 1px solid var(--borda); }
+.trilho-req:last-child { border-bottom: 0; }
+.trilho-req > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.trilho-req-marca { flex-shrink: 0; width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center;
+  border: 2px solid var(--borda); font-size: 0.85rem; font-weight: 700; }
+.req-feito .trilho-req-marca { background: var(--cor); border-color: var(--cor); color: #fff; }
+.req-pedido .trilho-req-marca { border-color: #e9b949; font-size: 0.75rem; }
+.trilho-recado { background: var(--destaque-suave); border-radius: 10px; padding: 0.5rem 0.75rem; }
+.trilho-aprovar { display: flex; flex-direction: column; gap: 0.5rem; }
+.trilho-aprovar textarea { width: 100%; }
+.lista-trilho-fila { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.lista-trilho-fila > li { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.85rem 0; border-bottom: 1px solid var(--borda); }
+.lista-trilho-fila > li:last-child { border-bottom: 0; }
+.fila-cabeca { display: flex; flex-direction: column; }
+.lista-trilho-fila .selos .selo { text-transform: none; letter-spacing: 0; font-weight: 600; }
+.lista-trilho-edicao { list-style: none; margin: 0 0 0.75rem; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.lista-trilho-edicao > li { border-left: 4px solid var(--cor); display: flex; flex-direction: column; gap: 0.6rem; }
+.etapa-edicao-cabeca { display: flex; align-items: center; gap: 0.5rem; }
+.etapa-edicao-cabeca strong { flex: 1; }
+.etapa-edicao-cabeca .botao-icone { width: 2.4rem; height: 2.4rem; }
+.etapa-edicao-cabeca .trilho-numero { width: 2.2rem; height: 2.2rem; font-size: 1.05rem; }
+.etapa-edicao-nome { font-weight: 600; font-family: var(--fonte-titulo); font-size: 1.1rem; }
+.lista-trilho-edicao h3 { margin: 0.4rem 0 0; }
+.lista-req-edicao { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.trilho-req-edicao { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.6rem; border: 1px solid var(--borda); border-radius: 10px; }
+.trilho-req-edicao .linha-form { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.campo-meses { width: 4.5rem; }
+.cores { display: flex; gap: 0.5rem; }
+.cores .cor { width: 2rem; height: 2rem; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+.cores .cor.escolhida { border-color: var(--texto); box-shadow: 0 0 0 2px var(--superficie) inset; }
+.grupo-opcoes { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.grupo-opcoes legend { font-weight: 600; margin-bottom: 0.2rem; }
+.centro { text-align: center; }
+.trilho-req-edicao .linha-botoes { display: flex; flex-direction: row; gap: 0.35rem; }
+.trilho-req-edicao .botao-icone { width: 2.3rem; height: 2.3rem; }

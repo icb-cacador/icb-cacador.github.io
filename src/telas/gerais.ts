@@ -20,6 +20,7 @@ import { cartaoRelatoriosPendentes } from '../nucleos/agenda/relatorio';
 import { cartaoPagamentosInicio } from '../nucleos/agenda/inscricoes';
 import { cartaoEscalasInicio } from '../nucleos/escalas/escalas';
 import { cartaoDiscipuladoInicio } from '../nucleos/discipulado/discipulado';
+import { cartaoTrilhoInicio } from '../nucleos/trilho/trilho';
 import { ativarPush, desativarPush, PUSH_AVISO_DISPENSADO, situacaoPush, type SituacaoPush } from '../nucleos/base/push';
 
 // ---------------------------------------------------------------------
@@ -215,7 +216,7 @@ export async function telaInicio(alvo: HTMLElement) {
 /** Avisos pessoais do Início: convite de família e perfil incompleto. */
 async function desenharAvisos(lugar: HTMLElement) {
   const eu = estado.pessoa!;
-  const [familia, temGC, lideranca, push, avisosOficiais, aniversarios, mural, conversas, agenda, relatorios, pagamentos, escalas, discipulado] = await Promise.all([
+  const [familia, temGC, lideranca, push, avisosOficiais, aniversarios, mural, conversas, agenda, relatorios, pagamentos, escalas, discipulado, trilho] = await Promise.all([
     supabase.rpc('minha_familia').then((r) => r.data as { convites: { familia: string; convidado_por: string | null }[] } | null),
     temGrupoDaCasa(),
     avisosLideranca().catch(() => [] as HTMLElement[]),
@@ -229,6 +230,7 @@ async function desenharAvisos(lugar: HTMLElement) {
     cartaoPagamentosInicio().catch(() => null),
     cartaoEscalasInicio().catch(() => null),
     cartaoDiscipuladoInicio().catch(() => null),
+    cartaoTrilhoInicio().catch(() => null),
   ]);
   const itens = itensDoPerfil(eu, temGC);
   const pct = Math.round((itens.filter((i) => i.ok).length / itens.length) * 100);
@@ -238,6 +240,7 @@ async function desenharAvisos(lugar: HTMLElement) {
     pagamentos,
     escalas,
     discipulado,
+    trilho,
     push,
     conversas,
     agenda,
@@ -341,6 +344,7 @@ async function preferenciasNotificacao(): Promise<HTMLElement> {
     ['escalas', 'Escalas', 'Quando você é escalado, lembrete na véspera e trocas'],
     ...(estado.atendeRaizes || estado.veEstudoGC ? [['raizes', 'Raízes', 'Visitantes novos, lembrete do contato e visitantes encaminhados ao seu GC'] as [string, string, string]] : []),
     ['discipulado', 'Discipulado', 'Quem cuida de você e lembretes dos encontros de quem você acompanha'],
+    ['trilho', 'Trilho', 'Etapas aprovadas, passos confirmados e, para quem aprova, as pendências'],
     ['chat', 'Conversas', 'Mensagens novas nas suas conversas (dá para silenciar cada uma)'],
     ['familia', 'Família', 'Convites para fazer parte de uma família'],
   ];
@@ -405,6 +409,8 @@ export function telaMais(alvo: HTMLElement) {
       ? itemMenu('#/gestao/pessoas', 'pessoas', 'Pessoas e papéis', 'Quem é Visitante, Membro, Líder, Pastor ou ADM')
       : null,
     estado.atendeRaizes ? itemMenu('#/raizes', 'coracao', 'Raízes · visitantes', 'Acompanhar quem visitou a igreja') : null,
+    estado.aprovaTrilho ? itemMenu('#/trilho/aprovacoes', 'crescer', 'Aprovações do Trilho', 'Confirmar passos e aprovar etapas') : null,
+    pode('trilho', 'gerir') ? itemMenu('#/trilho/editar', 'lapis', 'Editar o Trilho', 'Etapas, passos e quem aprova') : null,
     pode('financeiro', 'conferir') ? itemMenu('#/financeiro/pagamentos', 'dinheiro', 'Pagamentos a conferir', 'Inscrições pagas por Pix') : null,
     estado.veRelatoriosCulto ? itemMenu('#/cultos/relatorios', 'ficha', 'Relatórios de culto', 'Pessoas, visitantes e decisões') : null,
     estado.atendeRaizes ? itemMenu('#/cartao-visitante', 'ficha', 'QR do cartão do visitante', 'Para o telão e a recepção') : null,

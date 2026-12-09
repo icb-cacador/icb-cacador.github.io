@@ -71,9 +71,11 @@ interface Estado {
   veEstudoGC: boolean;
   /** Pastor, ADM ou quem é do Raízes (liderança e Boas-vindas): vê e preenche os relatórios de culto. */
   veRelatoriosCulto: boolean;
+  /** Aprova etapas do Trilho (pastores, liderança do Raízes, ADM). */
+  aprovaTrilho: boolean;
 }
 
-export const estado: Estado = { sessao: null, pessoa: null, config: {}, permissoes: [], minhasFuncoes: [], atendeRaizes: false, veEstudoGC: false, veRelatoriosCulto: false };
+export const estado: Estado = { sessao: null, pessoa: null, config: {}, permissoes: [], minhasFuncoes: [], atendeRaizes: false, veEstudoGC: false, veRelatoriosCulto: false, aprovaTrilho: false };
 
 const ouvintes = new Set<() => void>();
 export const aoMudarSessao = (fn: () => void) => ouvintes.add(fn);
@@ -98,6 +100,7 @@ async function carregarPessoa() {
     estado.atendeRaizes = false;
     estado.veEstudoGC = false;
     estado.veRelatoriosCulto = false;
+    estado.aprovaTrilho = false;
     return;
   }
   // Logo após o primeiro login o gatilho do banco cria a pessoa; tenta algumas vezes.
@@ -114,7 +117,7 @@ async function carregarPessoa() {
     await new Promise((r) => setTimeout(r, 600));
   }
   const hoje = new Date().toISOString().slice(0, 10);
-  const [perm, func, conf, raizes, estudo, cultos] = await Promise.all([
+  const [perm, func, conf, raizes, estudo, cultos, trilho] = await Promise.all([
     supabase.from('permissoes').select('recurso, acao, papeis, funcoes_permitidas'),
     estado.pessoa
       ? supabase.from('funcoes').select('funcao, inicio, fim').eq('pessoa_id', estado.pessoa.id)
@@ -123,10 +126,12 @@ async function carregarPessoa() {
     estado.pessoa ? supabase.rpc('atende_raizes') : Promise.resolve({ data: false }),
     estado.pessoa ? supabase.rpc('ve_material_gc') : Promise.resolve({ data: false }),
     estado.pessoa ? supabase.rpc('ve_relatorios_culto') : Promise.resolve({ data: false }),
+    estado.pessoa ? supabase.rpc('pode_aprovar_trilho') : Promise.resolve({ data: false }),
   ]);
   estado.atendeRaizes = raizes.data === true;
   estado.veEstudoGC = estudo.data === true;
   estado.veRelatoriosCulto = cultos.data === true;
+  estado.aprovaTrilho = trilho.data === true;
   estado.config = Object.fromEntries(((conf.data ?? []) as { chave: string; valor: unknown }[]).map((c) => [c.chave, c.valor]));
   estado.permissoes = (perm.data as Permissao[]) ?? [];
   estado.minhasFuncoes = ((func.data ?? []) as { funcao: string; inicio: string; fim: string | null }[])

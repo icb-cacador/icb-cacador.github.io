@@ -41,6 +41,7 @@ import {
 import { enviarFila, telaEstudos, telaHistoricoRelatorios, telaMaterial, telaRelatorio } from './nucleos/grupos/relatorio';
 import { telaCulto, telaGestaoMinistracoes } from './nucleos/culto/telas';
 import { telaAviso, telaAvisos, telaNovoAviso } from './nucleos/comunicacao/avisos';
+import { cartaoTrilhoCrescer, telaAprovacoesTrilho, telaEditarTrilho, telaTrilho } from './nucleos/trilho/trilho';
 import { telaCartaoVisitante, telaQRVisitante, telaRaizes, telaVisitante } from './nucleos/raizes/telas';
 import {
   telaConfiguracoes, telaInicio, telaInstalar, telaLogin, telaMais,
@@ -103,6 +104,10 @@ const rotas: Rota[] = [
   { caminho: '/ministerios/:id/manual', titulo: 'Manual do ministério', aba: 'mais', voltar: '/ministerios/:id', render: telaManualMinisterio },
   { caminho: '/cultos/relatorios', titulo: 'Relatórios de culto', aba: 'mais', voltar: '/mais', render: telaRelatoriosCulto },
   { caminho: '/crescer', titulo: 'Crescer', aba: 'crescer', render: telaCrescer },
+  { caminho: '/trilho', titulo: 'Meu Trilho', aba: 'crescer', voltar: '/crescer', render: telaTrilho },
+  { caminho: '/trilho/aprovacoes', titulo: 'Aprovações do Trilho', aba: 'mais', voltar: '/mais', render: telaAprovacoesTrilho },
+  { caminho: '/trilho/editar', titulo: 'Editar o Trilho', aba: 'mais', voltar: '/trilho/aprovacoes', permissao: ['trilho', 'gerir'], render: telaEditarTrilho },
+  { caminho: '/trilho/pessoa/:id', titulo: 'Trilho', aba: 'crescer', voltar: '/trilho/aprovacoes', render: telaTrilho },
   { caminho: '/discipulado', titulo: 'Discipulado', aba: 'crescer', voltar: '/crescer', render: telaDiscipulado },
   { caminho: '/discipulado/arvore', titulo: 'Árvore do discipulado', aba: 'crescer', voltar: '/discipulado', render: telaArvoreDiscipulado },
   { caminho: '/discipulado/cuidado', titulo: 'Cuidado pastoral', aba: 'crescer', voltar: '/discipulado', permissao: ['discipulado', 'gerir'], render: telaCuidadoDiscipulado },
@@ -129,18 +134,21 @@ const rotas: Rota[] = [
 ];
 
 function telaCrescer(alvo: HTMLElement) {
+  const trilho = h('div');
   trocar(alvo, 
     h('a', { class: 'cartao cartao-link', href: '#/cultura' },
       icone('cultura', 28),
       h('div', null, h('strong', null, 'Nossa Cultura'), h('p', { class: 'pequeno' }, 'Visão, missão, propósitos, valores e o Trilho.')),
       icone('seta', 20),
     ),
+    trilho,
     cartaoDiscipuladoCrescer(),
     h('section', { class: 'cartao em-breve-cartao' },
       h('h3', null, 'Chegando em breve'),
-      h('p', null, 'Meu Trilho, cursos, devocional diário, plano de leitura bíblica e as ministrações do culto.'),
+      h('p', null, 'Cursos, devocional diário, plano de leitura bíblica e as ministrações do culto.'),
     ),
   );
+  cartaoTrilhoCrescer().then((c) => (c ? trilho.replaceWith(c) : trilho.remove())).catch(() => trilho.remove());
 }
 
 const TITULOS_SECAO: Record<string, string> = {

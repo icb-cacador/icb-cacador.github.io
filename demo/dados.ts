@@ -511,8 +511,25 @@ Teremos café da manhã para todos.`, null, 'Helena Prado', `now() - interval '5
   const sofia = await vis('Sofia Ramos');
   await como('Renata Berger', 'select definir_responsavel_visitante($1, $2)', [sofia, ids['Renata Berger']]);
 
+  // Trilho: avisos "Já fiz", uma etapa esperando aprovação e alguns passos já confirmados
+  const reqT = async (nome: string) => (await q('select id from trilho_requisitos where nome = $1 and ativo', [nome])).rows[0].id as string;
+  const etapaT = async (ordem: number) => (await q('select id from trilho_etapas where ordem = $1 and ativo', [ordem])).rows[0].id as string;
+  await como('Carlos Martello', 'select informar_requisito($1)', [await reqT('Curso de Membresia')]);
+  await como('Carlos Martello', 'select informar_requisito($1)', [await reqT('Encontro com Deus')]);
+  for (const r of ['Curso de Membresia', 'Batismo', 'Entrevista com o pastor']) {
+    await como('Helena Prado', 'select confirmar_requisito($1, $2, true, hoje_local() - 12)', [ids['Sofia Ramos'], await reqT(r)]);
+  }
+  for (const r of ['Curso CCE', 'Encontro de Princípios']) {
+    await como('Helena Prado', 'select confirmar_requisito($1, $2, true, hoje_local() - 90)', [eu, await reqT(r)]);
+  }
+  await como('Mateus Miotto Borges', 'select informar_requisito($1)', [await reqT('Aliança de Maturidade')]);
+  for (const nome of ['Gabriel Rech', 'Marta Willer', 'Renata Berger']) {
+    for (const o of [2, 3]) await como('Helena Prado', `select marcar_etapa_trilho($1, $2, true, 'Já tinha feito antes do app.')`, [ids[nome], await etapaT(o)]);
+  }
+  await q(`update trilho_aprovacoes set criado_em = now() - interval '2 days' where status = 'pendente'`);
+
   // No demo nada é enviado de verdade
-  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado', 'escala', 'escala_troca', 'discipulado', 'raizes', 'raizes_gc')`);
+  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado', 'escala', 'escala_troca', 'discipulado', 'raizes', 'raizes_gc', 'trilho', 'trilho_pedido', 'trilho_apto')`);
 
   // Pedido de exclusão aguardando o ADM
   await q(`select set_config('icb.sistema', '1', false)`);

@@ -208,6 +208,7 @@ export async function telaDiscipuladoDetalhe(alvo: HTMLElement, params: Record<s
         ].filter(Boolean).join(' · '))),
       d.meu && whats(d.celular, d.nome)),
     selos(d, d.cfg.dias_sem_encontro, d.cfg.faltas_gc),
+    d.meu && h('p', { class: 'pequeno' }, h('a', { href: `#/trilho/pessoa/${d.pessoa_id}` }, `Ver o Trilho de ${d.nome.split(' ')[0]} →`)),
     h('p', { class: 'pequeno nota-privada' }, icone('escudo', 14), ' O que você anota aqui só você e os pastores leem.'));
 
   const formulario = (e: Encontro | null) => {
