@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.15.0] — não publicado — Fase 2, Etapa 2: Funil do Raízes
+## [0.15.0] — 2026-12-09 — Fase 2, Etapa 2: Funil do Raízes
 
 - **Painel do Raízes por etapa**: Novos → Contato feito → Visitou um GC → Encaminhado ao Discipulado → Curso de Membresia → Membro (e Arquivados), com a contagem de cada etapa e o filtro "Só os meus".
 - **Responsável**: quem serve no Raízes toca em "Eu cuido". A liderança do Raízes (e os pastores) pode passar para outra pessoa, que recebe um aviso. Quem cuida pode devolver ("Não consigo cuidar").
