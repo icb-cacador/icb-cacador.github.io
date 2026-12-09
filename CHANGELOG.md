@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.16.0] — não publicado — Fase 2, Etapa 3: Trilho com aprovações
+## [0.16.0] — 2026-12-09 — Fase 2, Etapa 3: Trilho com aprovações
 
 - **Meu Trilho** (aba Crescer e perfil): as 4 etapas e o centro "Adorar a Deus", com o que já foi feito, a etapa atual e as próximas. Cada etapa mostra os passos e o que ela libera.
 - **"Já fiz"**: a pessoa avisa que fez um passo (curso, encontro, aliança, batismo, entrevista) e a liderança confirma. Quem marcou "batizado" no perfil já aparece como aviso. Tempo em GC e ter discipulador o app confere sozinho.
