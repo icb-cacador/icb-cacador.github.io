@@ -1,6 +1,7 @@
 // Dados FICTÍCIOS para o modo de demonstração (nunca vão para produção).
 import type { PGlite } from '@electric-sql/pglite';
 import { comoSistema, criarUsuario } from '../tests/banco.ts';
+import { gerarPlano } from '../src/nucleos/biblia/biblia.ts';
 
 const PESSOAS: [nome: string, sexo: 'masculino' | 'feminino', papel: string, gc: string | null, nasc: string][] = [
   ['Helena Prado', 'feminino', 'pastor', null, '1979-04-12'],
@@ -553,8 +554,38 @@ Teremos café da manhã para todos.`, null, 'Helena Prado', `now() - interval '5
   const teoria = (await como('Gabriel Rech', `select salvar_curso(null, jsonb_build_object('nome', 'Teoria musical para o louvor', 'descricao', 'Escalas, acordes e ritmo para quem serve no Louvor.', 'proposito', 'adoracao', 'ministerio_id', (select id from grupos where nome = 'Louvor'))) id`)).rows[0].id;
   await como('Gabriel Rech', 'select salvar_turma(null, $1, $2)', [teoria, JSON.stringify({ nome: 'Turma 1', local: 'Sala do Louvor', vagas: 12, professores: [ids['Gabriel Rech']] })]);
 
+  // Devocional: a Renata escreve junto com a Helena; devocionais de 4 dias atrás até depois de amanhã
+  await como('Helena Prado', 'select autorizar_autor_devocional($1)', [ids['Renata Berger']]);
+  const devocionaisDemo: [number, string, string, string, string, string, string, string | null][] = [
+    [-3, 'Helena Prado', 'Deus não desiste de você', 'Fp 1.6', 'Estou convencido de que aquele que começou boa obra em vocês, vai completá-la até o dia de Cristo Jesus.',
+      'Às vezes olhamos para nós mesmos e só vemos o que falta. Mas Deus olha e vê o que Ele já começou.\n\nEle é fiel para terminar a obra. Leia também Rm 8.28.', 'O que Deus já começou em você e você esqueceu de agradecer?', null],
+    [-1, 'Renata Berger', 'Descanso de verdade', 'Mt 11.28', 'Venham a mim, todos os que estão cansados e sobrecarregados, e eu darei descanso a vocês.',
+      'Jesus não oferece uma fórmula, oferece a si mesmo. O descanso que Ele dá não é fuga, é companhia.\n\nHoje, antes de correr, pare cinco minutos e entregue a Ele o que pesa.', 'O que você precisa entregar a Jesus hoje?', 'Senhor, eu te entrego o que me cansa. Ensina-me a descansar em ti.'],
+    [0, 'Helena Prado', 'O Senhor é o meu pastor', 'Sl 23.1-3', 'O Senhor é o meu pastor; de nada terei falta. Em verdes pastagens me faz repousar e conduz-me a águas tranquilas; restaura-me o vigor.',
+      'Ovelha não vive de esforço, vive de confiança. Ela segue a voz do pastor e encontra o que precisa no caminho.\n\nDavi escreveu este salmo depois de muitas lutas. Ele sabia que a falta não estava nas circunstâncias, mas em quem o conduzia. Leia o salmo inteiro em Sl 23 e veja como o pastor cuida até no vale (v. 4).\n\nHoje, em vez de perguntar "o que me falta?", pergunte "quem me conduz?".', 'Em que área da sua vida você ainda está tentando ser o próprio pastor?', 'Senhor, tu és o meu pastor. Conduz os meus passos hoje e me ensina a confiar na tua voz. Amém.'],
+    [1, 'Renata Berger', 'Luz para o caminho', 'Sl 119.105', 'A tua palavra é lâmpada que ilumina os meus passos e luz que clareia o meu caminho.', 'Deus raramente mostra o caminho inteiro. Ele ilumina o próximo passo.', 'Qual é o próximo passo que Deus já te mostrou?', null],
+    [2, 'Helena Prado', 'Fé que age', 'Tg 2.17', 'Assim também a fé, por si só, se não for acompanhada de obras, está morta.', 'Fé verdadeira tem endereço, tem nome e tem gesto.', 'A quem você pode servir esta semana?', null],
+  ];
+  const devIds: string[] = [];
+  for (const [d, autor, titulo, ref, verso, texto, pergunta, oracao] of devocionaisDemo) {
+    devIds.push((await como(autor, `select salvar_devocional(null, jsonb_build_object('data', (hoje_local() + $1::int)::text, 'titulo', $2::text, 'versiculo_ref', $3::text,
+      'versiculo_texto', $4::text, 'texto', $5::text, 'pergunta', $6::text, 'oracao', $7::text)) id`, [d, titulo, ref, verso, texto, pergunta, oracao])).rows[0].id);
+  }
+  await como('eu', 'select salvar_reflexao($1, $2)', [devIds[1], 'Tenho corrido demais. Quero começar o dia com Ele antes do celular.']);
+  await como('Larissa Melo', 'select salvar_reflexao($1, $2)', [devIds[0], 'Deus começou algo em mim no Raízes e eu sei que vai terminar.']);
+  // Plano de leitura da igreja: Novo Testamento em 1 ano, começou há 20 dias
+  const diasPlano = gerarPlano('nt');
+  await como('eu', 'select salvar_plano_leitura($1)', [JSON.stringify({ nome: 'Novo Testamento em 1 ano', descricao: 'Um capítulo por dia, com dias livres para colocar em dia.',
+    inicio: (await q(`select (hoje_local() - 17)::text d`)).rows[0].d, dias: diasPlano })]);
+  const leitura = (d: number) => !diasPlano[d - 1].startsWith('Dia livre');
+  for (let d = 1; d <= 17; d++) if (leitura(d) && d !== 10) await como('eu', 'select marcar_leitura($1)', [d]);
+  for (const d of [15, 16, 17, 18]) if (leitura(d)) await como('Carlos Martello', 'select marcar_leitura($1)', [d]);
+  // Anotação na mensagem de domingo
+  await como('eu', `select salvar_anotacao_ministracao((select id from ministracoes where data_culto = ${domingo} - 7), $1)`,
+    ['Provações produzem perseverança (Tg 1.3).\nPedir sabedoria sem duvidar.\n\nDecisão: orar pela minha família toda manhã.']);
+
   // No demo nada é enviado de verdade
-  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado', 'escala', 'escala_troca', 'discipulado', 'raizes', 'raizes_gc', 'trilho', 'trilho_pedido', 'trilho_apto', 'curso')`);
+  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado', 'escala', 'escala_troca', 'discipulado', 'raizes', 'raizes_gc', 'trilho', 'trilho_pedido', 'trilho_apto', 'curso', 'devocional_autor')`);
 
   // Pedido de exclusão aguardando o ADM
   await q(`select set_config('icb.sistema', '1', false)`);

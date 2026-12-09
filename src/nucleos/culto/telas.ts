@@ -2,6 +2,8 @@
 import { avisar, h, icone, mensagemDeErro, trocar } from '../base/dom';
 import { supabase } from '../base/supabase';
 import { dataBR } from '../pessoas/dados';
+import { caixaAnotacaoMinistracao } from '../devocional/devocional';
+import { textoComReferencias } from '../biblia/links';
 
 export interface Ministracao {
   id: string; data_culto: string; titulo: string; texto_base: string | null; serie: string | null;
@@ -79,14 +81,18 @@ export async function telaCulto(alvo: HTMLElement) {
       h('p', null, 'O esboço da mensagem de domingo aparece aqui no sábado à tarde. Ative as notificações para saber quando chegar.')));
   }
   const [atual, ...anteriores] = lista;
+  const anotacao = h('div');
+  void caixaAnotacaoMinistracao(atual.id).then((a) => anotacao.replaceWith(a));
   trocar(alvo,
     h('article', { class: 'cartao mensagem-atual' },
       capa(atual, 'culto-capa culto-capa-grande'),
       h('p', { class: 'rotulo' }, `${tipoCulto(atual.data_culto)} · ${dataBR(atual.data_culto)}`),
       h('h2', { class: 'frase-grande' }, atual.titulo),
-      (atual.texto_base || atual.serie) && h('p', { class: 'pequeno' }, [atual.serie, atual.texto_base].filter(Boolean).join(' · ')),
+      (atual.texto_base || atual.serie) && h('p', { class: 'pequeno' }, atual.serie && `${atual.serie}${atual.texto_base ? ' · ' : ''}`,
+        ...(atual.texto_base ? textoComReferencias(atual.texto_base) : [])),
       botaoEsboco(atual) || h('p', { class: 'ajuda' }, 'O esboço desta mensagem ainda não foi anexado.'),
     ),
+    anotacao,
     anteriores.length > 0 && h('h2', { class: 'titulo-secao' }, 'Mensagens anteriores'),
     anteriores.length > 0 && h('ul', { class: 'lista-simples cartao' }, anteriores.map((m) => h('li', null,
       h('span', null, h('strong', null, m.titulo), h('small', { class: 'pequeno' }, [dataBR(m.data_culto), m.texto_base].filter(Boolean).join(' · '))),

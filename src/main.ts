@@ -41,6 +41,7 @@ import {
 import { enviarFila, telaEstudos, telaHistoricoRelatorios, telaMaterial, telaRelatorio } from './nucleos/grupos/relatorio';
 import { telaCulto, telaGestaoMinistracoes } from './nucleos/culto/telas';
 import { telaAviso, telaAvisos, telaNovoAviso } from './nucleos/comunicacao/avisos';
+import { cartoesCrescer, telaAnotacoes, telaDevocional, telaGestaoDevocional, telaGestaoLeitura, telaLeitura } from './nucleos/devocional/devocional';
 import { cartaoCursosCrescer, telaCursos, telaTurma, telaVerificarCertificado } from './nucleos/cursos/cursos';
 import { cartaoTrilhoCrescer, telaAprovacoesTrilho, telaEditarTrilho, telaTrilho } from './nucleos/trilho/trilho';
 import { telaCartaoVisitante, telaQRVisitante, telaRaizes, telaVisitante } from './nucleos/raizes/telas';
@@ -105,6 +106,12 @@ const rotas: Rota[] = [
   { caminho: '/ministerios/:id/manual', titulo: 'Manual do ministério', aba: 'mais', voltar: '/ministerios/:id', render: telaManualMinisterio },
   { caminho: '/cultos/relatorios', titulo: 'Relatórios de culto', aba: 'mais', voltar: '/mais', render: telaRelatoriosCulto },
   { caminho: '/crescer', titulo: 'Crescer', aba: 'crescer', render: telaCrescer },
+  { caminho: '/devocional', titulo: 'Devocional', aba: 'crescer', voltar: '/crescer', render: telaDevocional },
+  { caminho: '/devocional/:data', titulo: 'Devocional', aba: 'crescer', voltar: '/devocional', render: telaDevocional },
+  { caminho: '/leitura', titulo: 'Plano de leitura', aba: 'crescer', voltar: '/crescer', render: telaLeitura },
+  { caminho: '/anotacoes', titulo: 'Minhas anotações', aba: 'crescer', voltar: '/crescer', render: telaAnotacoes },
+  { caminho: '/gestao/devocional', titulo: 'Escrever devocionais', aba: 'mais', voltar: '/mais', permissao: ['devocional', 'publicar'], render: telaGestaoDevocional },
+  { caminho: '/gestao/leitura', titulo: 'Plano de leitura da igreja', aba: 'mais', voltar: '/leitura', permissao: ['leitura', 'gerir'], render: telaGestaoLeitura },
   { caminho: '/cursos', titulo: 'Cursos', aba: 'crescer', voltar: '/crescer', render: telaCursos },
   { caminho: '/cursos/turma/:id', titulo: 'Turma', aba: 'crescer', voltar: '/cursos', render: telaTurma },
   { caminho: '/certificado', titulo: 'Verificar certificado', aba: 'inicio', publica: true, render: telaVerificarCertificado },
@@ -147,12 +154,9 @@ function telaCrescer(alvo: HTMLElement) {
       icone('seta', 20),
     ),
     trilho,
+    ...cartoesCrescer(),
     cartaoCursosCrescer(),
     cartaoDiscipuladoCrescer(),
-    h('section', { class: 'cartao em-breve-cartao' },
-      h('h3', null, 'Chegando em breve'),
-      h('p', null, 'Devocional diário, plano de leitura bíblica e as ministrações do culto.'),
-    ),
   );
   cartaoTrilhoCrescer().then((c) => (c ? trilho.replaceWith(c) : trilho.remove())).catch(() => trilho.remove());
 }
@@ -230,6 +234,7 @@ async function desenhar() {
     pode('materiais', 'editar') && linkNav('#/gestao/material', 'livro', 'Material da semana', caminho === '/gestao/material', 'aba so-lateral'),
     !pode('materiais', 'editar') && estado.veEstudoGC && linkNav('#/estudos', 'livro', 'Estudos dos GCs', caminho === '/estudos', 'aba so-lateral'),
     pode('ministracoes', 'publicar') && linkNav('#/gestao/ministracoes', 'sino', 'Mensagem de domingo', caminho === '/gestao/ministracoes', 'aba so-lateral'),
+    pode('devocional', 'publicar') && linkNav('#/gestao/devocional', 'biblia', 'Devocional', caminho === '/gestao/devocional', 'aba so-lateral'),
     supervisiona && linkNav('#/gc/rede', 'gc', 'Minha rede de GCs', caminho.startsWith('/gc/rede') || caminho === '/gc/sem-gc', 'aba so-lateral'),
     pode('pessoas', 'ver_todas') && linkNav('#/gestao/pessoas', 'pessoas', 'Pessoas e papéis', caminho === '/gestao/pessoas', 'aba so-lateral'),
     pode('configuracoes', 'editar') && linkNav('#/gestao/cadastro', 'ficha', 'Cadastro e privacidade', caminho === '/gestao/cadastro', 'aba so-lateral'),

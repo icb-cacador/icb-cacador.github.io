@@ -1,4 +1,5 @@
 // Telas gerais do app: login, Início, Mais, Configurações, Instalar e "Em breve".
+import { cartaoDevocionalInicio } from '../nucleos/devocional/devocional';
 import { aberturasMedidas } from '../nucleos/base/diagnostico';
 import app from '../config/app.json';
 import { avisar, h, icone, mensagemDeErro, publico, trocar } from '../nucleos/base/dom';
@@ -164,6 +165,7 @@ export async function telaInicio(alvo: HTMLElement) {
   const cartaoValor = h('section', { class: 'cartao cartao-vidro cartao-valor' }, h('p', { class: 'rotulo' }, 'Valor da semana'), h('p', null, '…'));
   const frase = h('p', { class: 'frase-linha' });
   const avisos = h('div', { class: 'avisos-inicio' });
+  const devocional = h('div');
   const cartaoCulto = h('section', { class: 'cartao cartao-vidro cartao-culto' },
     h('p', { class: 'rotulo' }, 'Próximo culto'),
     h('p', { class: 'culto-dia' }, 'Domingo'),
@@ -177,6 +179,7 @@ export async function telaInicio(alvo: HTMLElement) {
       h('h1', null, `${saudacao}, `, h('em', null, primeiroNome || 'bem-vindo(a)')),
       h('p', null, app.slogan + '.'),
     ),
+    devocional,
     avisos,
     cartaoValor,
     cartaoCulto,
@@ -191,6 +194,7 @@ export async function telaInicio(alvo: HTMLElement) {
 
   void desenharAvisos(avisos);
   void cartaoCultoInicio().then((c) => c && cartaoCulto.replaceWith(c)).catch(() => undefined);
+  void cartaoDevocionalInicio().then((c) => (c ? devocional.replaceWith(c) : devocional.remove())).catch(() => devocional.remove());
 
   try {
     const cultura = await carregarCultura();
@@ -336,6 +340,7 @@ async function preferenciasNotificacao(): Promise<HTMLElement> {
   const categorias: [string, string, string][] = [
     ['avisos', 'Avisos', 'Da igreja e dos grupos de que você participa'],
     ['culto', 'Mensagem de domingo', 'Quando sai o esboço da mensagem'],
+    ['devocional', 'Devocional', 'O devocional do dia, às 6h da manhã'],
     ...(estado.veEstudoGC ? [['estudo_gc', 'Estudo dos Grupos da Casa', 'Para a liderança dos GCs'] as [string, string, string]] : []),
     ['aniversarios', 'Aniversários', 'No dia do aniversário de quem é do seu GC ou que você lidera'],
     ['oracao', 'Pedidos de oração', 'Quando oram por você e pedidos para a liderança'],
@@ -417,6 +422,7 @@ export function telaMais(alvo: HTMLElement) {
     estado.atendeRaizes ? itemMenu('#/cartao-visitante', 'ficha', 'QR do cartão do visitante', 'Para o telão e a recepção') : null,
     pode('materiais', 'editar') ? itemMenu('#/gestao/material', 'livro', 'Material da semana', 'Tema e estudo dos Grupos da Casa') : null,
     pode('ministracoes', 'publicar') ? itemMenu('#/gestao/ministracoes', 'sino', 'Mensagem de domingo', 'Publicar o esboço e agendar a notificação') : null,
+    pode('devocional', 'publicar') ? itemMenu('#/gestao/devocional', 'biblia', 'Devocional', 'Escrever e agendar o devocional diário') : null,
     pode('configuracoes', 'editar') ? itemMenu('#/gestao/cadastro', 'ficha', 'Cadastro e privacidade', 'O que cada um vê, bairros, opções do cadastro') : null,
     pode('cultura', 'editar') ? itemMenu('#/cultura/editar', 'lapis', 'Editar Nossa Cultura', 'Visão, valores, frases e Trilho') : null,
     pode('auditoria', 'ver') ? itemMenu('#/gestao/auditoria', 'escudo', 'Auditoria', 'Quem alterou ou viu o quê') : null,

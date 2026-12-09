@@ -1,6 +1,16 @@
 # Changelog
 
-## [0.17.0] — não publicado — Fase 2, Etapa 4: Cursos
+## [0.18.0] — não publicado — Fase 2, Etapa 5: Devocional, plano de leitura e anotações
+
+- **Devocional diário** (Início, Crescer): título, versículo com o trecho citado, texto, pergunta para refletir e oração. Navega pelos dias anteriores. Notificação às 6h (nova opção: Devocional).
+- **Minha reflexão**: privada, salva sozinha. Um botão manda uma cópia para o mural do seu Grupo da Casa (uma vez, se a pessoa quiser).
+- **Quem escreve**: pastores e ADM, e as pessoas que os pastores autorizarem (Mais → Devocional). Escreve e agenda com antecedência; cada autor mexe nos seus, pastores em todos.
+- **Plano de leitura da igreja** (o ADM cadastra): leitura do dia no Início com "Li hoje", sequência de dias, porcentagem e o que ficou para colocar em dia. Modelos prontos: Novo Testamento em 1 ano (5 dias por semana, com 2 dias livres), Bíblia em 1 ano, Evangelhos em 90 dias, Salmos e Provérbios.
+- **Anotações na mensagem de domingo**: privadas, salvam sozinhas, durante o culto. **Minhas anotações** (Crescer) junta anotações e reflexões, com busca.
+- **Bíblia**: toda referência ("Jo 3.16", "1 Coríntios 13:4-7", "Sl 23") vira link para o bible.com na NVI ou NAA (cada um escolhe). O app não guarda o texto da Bíblia, só o trecho citado pelo autor.
+- 15 testes novos (313 no total).
+
+## [0.17.0] — 2026-12-09 — Fase 2, Etapa 4: Cursos
 
 - **Cursos** (aba Crescer): catálogo com as turmas abertas e "Minhas turmas" (frequência, próxima aula, certificado). A pessoa se inscreve sozinha, visitantes também; o professor ou pastor pode matricular alguém.
 - **Quem cria**: pastores e ADM para a igreja toda; líderes de ministério para o seu ministério. Os 4 cursos do Trilho já entram cadastrados.
