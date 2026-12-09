@@ -1286,3 +1286,4 @@ details.inativo summary { opacity: 0.6; }
 .guia-cabeca input { flex: 1 1 100%; min-width: 0; font-weight: 600; }
 .guia-cabeca .botao-icone { width: 2.4rem; height: 2.4rem; }
 .lista-guia-edicao textarea { width: 100%; }
+.encontro-item .acoes, .form-encontro .acoes { display: flex; align-items: center; gap: 1.25rem; margin-top: 0.4rem; }
