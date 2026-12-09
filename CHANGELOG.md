@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.12.0] — não publicado — Fase 1C, Etapa 2: Inscrições e Pix
+## [0.12.0] — 2026-12-08 — Fase 1C, Etapa 2: Inscrições e Pix
 
 - **Inscrições em eventos**: ao criar ou editar um evento, "Este evento tem inscrição" com vagas (opcional), valor por adulto e por criança (até uma idade; em branco = igual ao adulto, 0 = grátis), data para encerrar e perguntas próprias (obrigatórias ou não). Vagas esgotadas encerram as inscrições.
 - Na página do evento, "Quero me inscrever": qualquer pessoa com login (também Visitante) inscreve a si, o cônjuge e os filhos da família cadastrada, e convidados só pelo nome. O total é calculado na hora; dá para cancelar enquanto o pagamento não foi confirmado.
