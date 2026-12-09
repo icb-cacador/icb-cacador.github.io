@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.14.0] — não publicado — Fase 2, Etapa 1: Discipulado
+
+- **Discipulado** (na aba Crescer): cada pessoa vê quem caminha com ela no discipulado (nome, desde quando, data do último encontro e WhatsApp); quem discipula vê a lista de quem acompanha, com o último encontro, o próximo assunto do guia e alertas.
+- **Encontros**: quem discipula registra a data, o assunto do guia, o tema, a conversa e os próximos passos. O conteúdo é **privado**: só quem discipula e os pastores leem (quando um pastor lê, fica registrado na auditoria). A pessoa discipulada vê só a data do último encontro.
+- **Quem pode discipular**: pastores e líderes/colíderes de Grupo da Casa já podem; os demais membros, quando um pastor indica.
+- **Quem define o discipulador**: os pastores (de qualquer pessoa) e a liderança do GC (de quem participa do GC). Ninguém escolhe o próprio discipulador. A pessoa e o discipulador recebem um aviso.
+- **Árvore do discipulado**: pastores veem toda a igreja; cada discipulador vê a própria parte (quem está abaixo dele).
+- **Cuidado pastoral** (pastores): discipulados sem encontro há mais de 21 dias, quem faltou 3 ou mais encontros seguidos do GC, membros sem discipulador (com o discipulador escolhido ali mesmo), discipuladores com mais de 5 pessoas e a lista de quem pode discipular (indicar e retirar).
+- **Lembrete**: quando um discipulado fica 21 dias sem encontro, quem discipula recebe uma notificação. Card "Cuidado no discipulado" no Início.
+- **Guia de encontros**: 9 assuntos sugeridos (conhecer a história, certeza da salvação, vida devocional, batismo e Ceia, comunidade, perdão, generosidade, servir, compartilhar a fé), editáveis pelos pastores.
+- Nova opção de notificação: Discipulado. Limite (5), dias sem encontro (21) e faltas no GC (3) ficam nas configurações.
+- 8 testes novos (273 no total).
+
 ## [0.13.0] — 2026-12-08 — Fase 1C, Etapa 3: Escalas e roteiro do culto
 
 - **Escalas por ministério**: cada ministério cadastra as suas funções (quantas pessoas, em que dias, em que momentos do culto, instruções). Já vêm prontas: Boas-vindas (Raízes), Som, Dízimos e ofertas e Ministrar a Palavra (novo ministério **Adoração**), Vocal, Violão, Teclado, Bateria e Projeção (Louvor), Professor(a) e Auxiliar (Kids) e a escala de **Limpeza** aos sábados (novo ministério, 3 pessoas). A liderança ajusta tudo.

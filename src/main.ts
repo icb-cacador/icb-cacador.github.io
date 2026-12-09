@@ -17,6 +17,7 @@ import { telaAgenda, telaCultosFixos, telaEvento, telaFormEvento } from './nucle
 import { telaRelatorioCulto, telaRelatoriosCulto } from './nucleos/agenda/relatorio';
 import { telaInscritos, telaPagamentos } from './nucleos/agenda/inscricoes';
 import { telaEscalaMes, telaManualMinisterio, telaMinhasEscalas, telaRoteiro } from './nucleos/escalas/escalas';
+import { cartaoDiscipuladoCrescer, telaArvoreDiscipulado, telaCuidadoDiscipulado, telaDiscipulado, telaDiscipuladoDetalhe, telaGuiaDiscipulado } from './nucleos/discipulado/discipulado';
 import { registerSW } from 'virtual:pwa-register';
 import app from './config/app.json';
 import { avisar, h, icone, publico, trocar } from './nucleos/base/dom';
@@ -100,6 +101,11 @@ const rotas: Rota[] = [
   { caminho: '/ministerios/:id/manual', titulo: 'Manual do ministério', aba: 'mais', voltar: '/ministerios/:id', render: telaManualMinisterio },
   { caminho: '/cultos/relatorios', titulo: 'Relatórios de culto', aba: 'mais', voltar: '/mais', render: telaRelatoriosCulto },
   { caminho: '/crescer', titulo: 'Crescer', aba: 'crescer', render: telaCrescer },
+  { caminho: '/discipulado', titulo: 'Discipulado', aba: 'crescer', voltar: '/crescer', render: telaDiscipulado },
+  { caminho: '/discipulado/arvore', titulo: 'Árvore do discipulado', aba: 'crescer', voltar: '/discipulado', render: telaArvoreDiscipulado },
+  { caminho: '/discipulado/cuidado', titulo: 'Cuidado pastoral', aba: 'crescer', voltar: '/discipulado', permissao: ['discipulado', 'gerir'], render: telaCuidadoDiscipulado },
+  { caminho: '/discipulado/guia', titulo: 'Guia de encontros', aba: 'crescer', voltar: '/discipulado', permissao: ['discipulado', 'gerir'], render: telaGuiaDiscipulado },
+  { caminho: '/discipulado/:id', titulo: 'Discipulado', aba: 'crescer', voltar: '/discipulado', render: telaDiscipuladoDetalhe },
   { caminho: '/mais', titulo: 'Mais', aba: 'mais', render: telaMais },
   { caminho: '/cultura', titulo: 'Nossa Cultura', aba: 'crescer', publica: true, voltar: '/crescer', render: telaNossaCultura },
   { caminho: '/cultura/editar', titulo: 'Editar Nossa Cultura', aba: 'mais', voltar: '/cultura',
@@ -127,6 +133,7 @@ function telaCrescer(alvo: HTMLElement) {
       h('div', null, h('strong', null, 'Nossa Cultura'), h('p', { class: 'pequeno' }, 'Visão, missão, propósitos, valores e o Trilho.')),
       icone('seta', 20),
     ),
+    cartaoDiscipuladoCrescer(),
     h('section', { class: 'cartao em-breve-cartao' },
       h('h3', null, 'Chegando em breve'),
       h('p', null, 'Meu Trilho, cursos, devocional diário, plano de leitura bíblica e as ministrações do culto.'),

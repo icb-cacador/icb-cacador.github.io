@@ -19,6 +19,7 @@ import { cartaoAgendaInicio } from '../nucleos/agenda/agenda';
 import { cartaoRelatoriosPendentes } from '../nucleos/agenda/relatorio';
 import { cartaoPagamentosInicio } from '../nucleos/agenda/inscricoes';
 import { cartaoEscalasInicio } from '../nucleos/escalas/escalas';
+import { cartaoDiscipuladoInicio } from '../nucleos/discipulado/discipulado';
 import { ativarPush, desativarPush, PUSH_AVISO_DISPENSADO, situacaoPush, type SituacaoPush } from '../nucleos/base/push';
 
 // ---------------------------------------------------------------------
@@ -214,7 +215,7 @@ export async function telaInicio(alvo: HTMLElement) {
 /** Avisos pessoais do Início: convite de família e perfil incompleto. */
 async function desenharAvisos(lugar: HTMLElement) {
   const eu = estado.pessoa!;
-  const [familia, temGC, lideranca, push, avisosOficiais, aniversarios, mural, conversas, agenda, relatorios, pagamentos, escalas] = await Promise.all([
+  const [familia, temGC, lideranca, push, avisosOficiais, aniversarios, mural, conversas, agenda, relatorios, pagamentos, escalas, discipulado] = await Promise.all([
     supabase.rpc('minha_familia').then((r) => r.data as { convites: { familia: string; convidado_por: string | null }[] } | null),
     temGrupoDaCasa(),
     avisosLideranca().catch(() => [] as HTMLElement[]),
@@ -227,6 +228,7 @@ async function desenharAvisos(lugar: HTMLElement) {
     estado.veRelatoriosCulto ? cartaoRelatoriosPendentes().catch(() => null) : null,
     cartaoPagamentosInicio().catch(() => null),
     cartaoEscalasInicio().catch(() => null),
+    cartaoDiscipuladoInicio().catch(() => null),
   ]);
   const itens = itensDoPerfil(eu, temGC);
   const pct = Math.round((itens.filter((i) => i.ok).length / itens.length) * 100);
@@ -235,6 +237,7 @@ async function desenharAvisos(lugar: HTMLElement) {
     relatorios,
     pagamentos,
     escalas,
+    discipulado,
     push,
     conversas,
     agenda,
@@ -336,6 +339,7 @@ async function preferenciasNotificacao(): Promise<HTMLElement> {
     ['mural', 'Mural', 'Reações e comentários nos seus posts e posts nos seus grupos'],
     ['agenda', 'Agenda', 'Eventos novos e cancelamentos para você'],
     ['escalas', 'Escalas', 'Quando você é escalado, lembrete na véspera e trocas'],
+    ['discipulado', 'Discipulado', 'Quem cuida de você e lembretes dos encontros de quem você acompanha'],
     ['chat', 'Conversas', 'Mensagens novas nas suas conversas (dá para silenciar cada uma)'],
     ['familia', 'Família', 'Convites para fazer parte de uma família'],
   ];

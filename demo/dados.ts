@@ -181,7 +181,7 @@ Teremos café da manhã para todos.`, null, 'Helena Prado', `now() - interval '5
         [gc[g], dia, s === 1 ? 'Oramos pela cirurgia da mãe de uma participante. Deus é fiel!' : null,
          s === 1 && g === 'Alex e Jadhe' ? 'Diego e Bruna passando por um momento difícil; vale uma visita do supervisor.' : null, ids[lider]])).rows[0].id;
       const faltam = (s + ms.length) % 3;
-      for (const [i, m] of ms.entries()) if (i >= faltam) await q(`insert into gc_presencas (relatorio_id, pessoa_id) values ($1, $2)`, [r, m]);
+      for (const [i, m] of ms.entries()) if (i >= faltam || m === ids[lider]) await q(`insert into gc_presencas (relatorio_id, pessoa_id) values ($1, $2)`, [r, m]);
       if (g === 'Alex e Jadhe' && s === 1) {
         await q(`insert into raizes_visitantes (nome, celular, origem, grupo_id, relatorio_id, registrado_por, primeira_vez, criado_em)
           values ('Simone Vieira', '(49) 98877-1234', 'gc', $1, $2, $3, true, now() - interval '4 days')`, [gc[g], r, ids[lider]]);
@@ -449,8 +449,40 @@ Teremos café da manhã para todos.`, null, 'Helena Prado', `now() - interval '5
   await como('Gabriel Rech', 'select salvar_manual_ministerio($1, $2)', [min['Louvor'],
     '# Antes do culto\n- Ensaio na quinta, 19h30, com o repertório do roteiro\n- Chegar 1 hora antes no domingo para passar o som\n- Oração com a equipe 15 minutos antes\n\n# Durante\nConduzimos a igreja a adorar, não a assistir. Olhos na igreja, não no celular.\n\n# Depois\n- Desligar e guardar os instrumentos\n- Avisar a liderança se algo precisar de conserto']);
 
+  // Discipulado: quem cuida de quem, com encontros (o conteúdo é fictício)
+  await como('Helena Prado', 'select marcar_discipulador($1, true)', [ids['Tiago Rocha']]);
+  const arvore: [string, string, number, [number, string, string, string][]][] = [
+    // [discípulo, discipulador, começou há N dias, encontros: [há N dias, assunto do guia (nº), conversa, próximos passos]]
+    ['Rafael Lima', 'Helena Prado', 200, [[6, '', 'Conversamos sobre o crescimento do GC e a multiplicação no ano que vem.', 'Orar por um líder em treinamento']]],
+    ['Marta Willer', 'Helena Prado', 300, [[12, '', 'Marta está cansada com a tesouraria; combinamos dividir tarefas.', 'Conversar com a Josiane sobre ajudar']]],
+    ['Sérgio Moreira', 'Helena Prado', 150, [[9, '', 'Planejamos o ano do ministério Adoração.', 'Montar a equipe de som']]],
+    ['Eduarda Prudente', 'Helena Prado', 120, [[15, '', 'Muitas demandas no trabalho. Oramos juntas.', 'Tirar um dia de descanso']]],
+    ['Gabriel Rech', 'Mateus Miotto Borges', 90, [[4, '8', 'Gabriel quer crescer como líder de louvor e de GC.', 'Ler "O líder servo"']]],
+    ['Camila Lima', 'Rafael Lima', 60, [[40, '1', 'Contou a história dela e como chegou à igreja.', 'Começar a ler o evangelho de Marcos'], [26, '2', 'Muitas perguntas sobre a salvação. Muito aberta.', 'Ler Efésios 2'], [5, '3', 'Já está lendo todo dia de manhã.', 'Escolher um plano de leitura']]],
+    ['Diego Costa', 'Rafael Lima', 80, [[35, '1', 'Momento difícil no casamento; oramos.', 'Convidar a Bruna para o próximo encontro']]],
+    ['Irene Bastos', 'Marta Willer', 180, [[10, '5', 'Irene quer ajudar no Raízes, recebendo quem chega.', 'Falar com a liderança do Raízes']]],
+    ['Olga Ferraz', 'Marta Willer', 100, [[20, '6', 'Conversamos sobre perdoar a irmã.', 'Ligar para a irmã nesta semana']]],
+    ['Tiago Rocha', 'Sérgio Moreira', 140, [[8, '8', 'Tiago está pronto para liderar um GC.', 'Assumir o encontro de quinta']]],
+    ['Luiz Andrade', 'Tiago Rocha', 45, [[18, '1', 'Primeiro encontro: café na padaria. Muito receptivo.', 'Vir ao culto de domingo com a família']]],
+    ['Pedro Antunes', 'Sérgio Moreira', 70, []],
+    ['Larissa Melo', 'Gabriel Rech', 75, [[30, '3', 'Larissa está firme; quer ser batizada.', 'Inscrever-se no batismo'], [11, '4', 'Conversamos sobre o batismo e a Ceia.', 'Fazer o Curso das Águas']]],
+    ['Mateus Vieira', 'Gabriel Rech', 30, []],
+    ['Josiane Kurtz', 'Eduarda Prudente', 160, [[14, '7', 'Josiane quer aprender a contribuir com fidelidade.', 'Montar um orçamento da família']]],
+    ['Patrícia Gioppo', 'Eduarda Prudente', 110, [[40, '2', 'Muitas dúvidas; precisa de acompanhamento mais próximo.', 'Marcar um café na próxima semana']]],
+  ];
+  const guiaN = Object.fromEntries((await q(`select ordem::text, id from discipulado_guia`)).rows.map((r) => [r.ordem, r.id]));
+  for (const [discipulo, discipulador, inicio, encontros] of arvore) {
+    const d = (await como('Helena Prado', 'select definir_discipulador($1, $2) id', [ids[discipulo], ids[discipulador] ?? eu])).rows[0].id;
+    await q(`update discipulados set inicio = hoje_local() - $2::int where id = $1`, [d, inicio]);
+    for (const [ha, guia, conversa, passos] of encontros) {
+      await como(discipulador, `select registrar_encontro_discipulado(null, $1, jsonb_build_object('data', hoje_local() - $2::int, 'guia_id', $3::text, 'conversa', $4::text, 'proximos_passos', $5::text))`,
+        [d, ha, guiaN[guia] ?? null, conversa, passos]);
+    }
+    await q('select agendar_lembrete_discipulado($1)', [d]);
+  }
+
   // No demo nada é enviado de verdade
-  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado', 'escala', 'escala_troca')`);
+  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado', 'escala', 'escala_troca', 'discipulado')`);
 
   // Pedido de exclusão aguardando o ADM
   await q(`select set_config('icb.sistema', '1', false)`);
