@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.13.0] — não publicado — Fase 1C, Etapa 3: Escalas e roteiro do culto
+
+- **Escalas por ministério**: cada ministério cadastra as suas funções (quantas pessoas, em que dias, em que momentos do culto, instruções). Já vêm prontas: Boas-vindas (Raízes), Som, Dízimos e ofertas e Ministrar a Palavra (novo ministério **Adoração**), Vocal, Violão, Teclado, Bateria e Projeção (Louvor), Professor(a) e Auxiliar (Kids) e a escala de **Limpeza** aos sábados (novo ministério, 3 pessoas). A liderança ajusta tudo.
+- **Escala do mês**: a liderança preenche as vagas automaticamente (rodízio justo, respeita os dias em que a pessoa não pode, não coloca ninguém em duas funções no mesmo momento do culto: dá para cantar no louvor e depois ir para o Kids), ajusta à mão e publica. Cada pessoa recebe um aviso com as suas datas e um **lembrete na véspera** às 19h, com as instruções da função.
+- **Ministrar a Palavra**: só os pastores escalam.
+- **Minhas escalas** (Mais e card no Início): confirmar, "não posso" (a liderança é avisada), **pedir troca** (um colega da mesma função aceita e a liderança aprova; se ninguém estiver livre, a liderança é avisada) e **dias em que não posso servir**.
+- **Roteiro do culto**: sequência com horário de cada momento, responsáveis (ligados à escala: o nome de quem está escalado aparece sozinho) e as **músicas** (título, artista, tom e link), reaproveitadas de um culto para outro. Começa com um modelo ou copiando o último culto igual. Veem os escalados do culto e a liderança; editam pastores, ADM e líderes de ministério.
+- **Escala e roteiro** na página de cada culto.
+- **Manual do ministério**: texto da liderança e as instruções de cada função, para quem serve.
+- **Relatório de culto**: agora preenche quem está escalado no Boas-vindas daquele culto (além de pastores, ADM e liderança do Raízes).
+- Só entra na escala quem é membro e participa do ministério com a função marcada (até existir o Trilho).
+- Nova opção de notificação: Escalas.
+- 9 testes novos (265 no total).
+
 ## [0.12.0] — 2026-12-08 — Fase 1C, Etapa 2: Inscrições e Pix
 
 - **Inscrições em eventos**: ao criar ou editar um evento, "Este evento tem inscrição" com vagas (opcional), valor por adulto e por criança (até uma idade; em branco = igual ao adulto, 0 = grátis), data para encerrar e perguntas próprias (obrigatórias ou não). Vagas esgotadas encerram as inscrições.

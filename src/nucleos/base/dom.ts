@@ -64,6 +64,7 @@ const ICONES: Record<string, string> = {
   olho: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6',
   conversa: 'M4 20l1.3-3.9A8 8 0 1 1 8 19.3zM9 10h.01M12 10h.01M15 10h.01',
   ficha: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5',
+  musica: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
   dinheiro: 'M3 7h18v10H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 10v4M18 10v4',
   sino: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
   biblia: 'M6 3h12v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 7v6M9.5 9.5h5',

@@ -18,6 +18,7 @@ import { cartaoConversasInicio, souMembroDoChat } from '../nucleos/comunicacao/c
 import { cartaoAgendaInicio } from '../nucleos/agenda/agenda';
 import { cartaoRelatoriosPendentes } from '../nucleos/agenda/relatorio';
 import { cartaoPagamentosInicio } from '../nucleos/agenda/inscricoes';
+import { cartaoEscalasInicio } from '../nucleos/escalas/escalas';
 import { ativarPush, desativarPush, PUSH_AVISO_DISPENSADO, situacaoPush, type SituacaoPush } from '../nucleos/base/push';
 
 // ---------------------------------------------------------------------
@@ -213,7 +214,7 @@ export async function telaInicio(alvo: HTMLElement) {
 /** Avisos pessoais do Início: convite de família e perfil incompleto. */
 async function desenharAvisos(lugar: HTMLElement) {
   const eu = estado.pessoa!;
-  const [familia, temGC, lideranca, push, avisosOficiais, aniversarios, mural, conversas, agenda, relatorios, pagamentos] = await Promise.all([
+  const [familia, temGC, lideranca, push, avisosOficiais, aniversarios, mural, conversas, agenda, relatorios, pagamentos, escalas] = await Promise.all([
     supabase.rpc('minha_familia').then((r) => r.data as { convites: { familia: string; convidado_por: string | null }[] } | null),
     temGrupoDaCasa(),
     avisosLideranca().catch(() => [] as HTMLElement[]),
@@ -225,6 +226,7 @@ async function desenharAvisos(lugar: HTMLElement) {
     cartaoAgendaInicio().catch(() => null),
     estado.veRelatoriosCulto ? cartaoRelatoriosPendentes().catch(() => null) : null,
     cartaoPagamentosInicio().catch(() => null),
+    cartaoEscalasInicio().catch(() => null),
   ]);
   const itens = itensDoPerfil(eu, temGC);
   const pct = Math.round((itens.filter((i) => i.ok).length / itens.length) * 100);
@@ -232,6 +234,7 @@ async function desenharAvisos(lugar: HTMLElement) {
     ...lideranca,
     relatorios,
     pagamentos,
+    escalas,
     push,
     conversas,
     agenda,
@@ -332,6 +335,7 @@ async function preferenciasNotificacao(): Promise<HTMLElement> {
     ['oracao', 'Pedidos de oração', 'Quando oram por você e pedidos para a liderança'],
     ['mural', 'Mural', 'Reações e comentários nos seus posts e posts nos seus grupos'],
     ['agenda', 'Agenda', 'Eventos novos e cancelamentos para você'],
+    ['escalas', 'Escalas', 'Quando você é escalado, lembrete na véspera e trocas'],
     ['chat', 'Conversas', 'Mensagens novas nas suas conversas (dá para silenciar cada uma)'],
     ['familia', 'Família', 'Convites para fazer parte de uma família'],
   ];
@@ -420,6 +424,7 @@ export function telaMais(alvo: HTMLElement) {
       itemMenu('#/aniversariantes', 'bolo', 'Aniversariantes', 'Do mês, por grupo, e PDF para imprimir'),
       itemMenu('#/culto', 'biblia', 'Mensagens de domingo', 'Esboço da mensagem e mensagens anteriores'),
       estado.veEstudoGC && itemMenu('#/estudos', 'livro', 'Estudos dos Grupos da Casa', 'Material da liderança para os encontros'),
+      souMembroDoChat() && itemMenu('#/escalas', 'agenda', 'Minhas escalas', 'Quando você serve, trocas e dias em que não pode'),
       itemMenu('#/ministerios', 'estrela', 'Ministérios', 'Onde servir e as equipes em que você está'),
       itemMenu('#/pessoas', 'pessoas', 'Pessoas da igreja', 'Encontre os irmãos e os aniversariantes'),
       itemMenu('#/perfil/familia', 'casa', 'Minha família', 'Cônjuge, filhos e quem pode buscá-los'),

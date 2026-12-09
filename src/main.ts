@@ -16,6 +16,7 @@ import { souMembroDoChat, telaConversa, telaConversas, telaNovaConversa } from '
 import { telaAgenda, telaCultosFixos, telaEvento, telaFormEvento } from './nucleos/agenda/agenda';
 import { telaRelatorioCulto, telaRelatoriosCulto } from './nucleos/agenda/relatorio';
 import { telaInscritos, telaPagamentos } from './nucleos/agenda/inscricoes';
+import { telaEscalaMes, telaManualMinisterio, telaMinhasEscalas, telaRoteiro } from './nucleos/escalas/escalas';
 import { registerSW } from 'virtual:pwa-register';
 import app from './config/app.json';
 import { avisar, h, icone, publico, trocar } from './nucleos/base/dom';
@@ -93,6 +94,10 @@ const rotas: Rota[] = [
   { caminho: '/agenda/:id/inscritos', titulo: 'Inscritos', aba: 'agenda', voltar: '/agenda/:id', render: telaInscritos },
   { caminho: '/financeiro/pagamentos', titulo: 'Pagamentos a conferir', aba: 'mais', voltar: '/mais', render: telaPagamentos },
   { caminho: '/agenda/:id/relatorio', titulo: 'Relatório do culto', aba: 'agenda', voltar: '/agenda/:id', render: telaRelatorioCulto },
+  { caminho: '/agenda/:id/roteiro', titulo: 'Roteiro do culto', aba: 'agenda', voltar: '/agenda/:id', render: telaRoteiro },
+  { caminho: '/escalas', titulo: 'Minhas escalas', aba: 'mais', voltar: '/mais', render: telaMinhasEscalas },
+  { caminho: '/escalas/:id', titulo: 'Escala do mês', aba: 'mais', voltar: '/escalas', render: telaEscalaMes },
+  { caminho: '/ministerios/:id/manual', titulo: 'Manual do ministério', aba: 'mais', voltar: '/ministerios/:id', render: telaManualMinisterio },
   { caminho: '/cultos/relatorios', titulo: 'Relatórios de culto', aba: 'mais', voltar: '/mais', render: telaRelatoriosCulto },
   { caminho: '/crescer', titulo: 'Crescer', aba: 'crescer', render: telaCrescer },
   { caminho: '/mais', titulo: 'Mais', aba: 'mais', render: telaMais },

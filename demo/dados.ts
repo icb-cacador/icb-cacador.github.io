@@ -107,13 +107,23 @@ export async function semearDemo(db: PGlite) {
   };
   await servir('Raízes', 'Helena Prado', ['Acompanhamento'], true);
   await servir('Raízes', 'Renata Berger', ['Recepção', 'Contato com visitantes']);
-  await servir('Raízes', 'Irene Bastos', ['Contato com visitantes']);
+  await servir('Raízes', 'Irene Bastos', ['Recepção', 'Contato com visitantes']);
   await servir('Louvor', 'Gabriel Rech', ['Violão', 'Vocal'], true);
-  await servir('Louvor', 'Larissa Melo', ['Vocal']);
+  await servir('Louvor', 'Larissa Melo', ['Vocal', 'Teclado']);
+  await servir('Louvor', 'Eduarda Prudente', ['Vocal']);
+  await servir('Louvor', 'Josiane Kurtz', ['Vocal']);
+  await servir('Louvor', 'Sofia Ramos', ['Vocal']); // Visitante: ainda não entra na escala
+  await servir('Louvor', 'Tiago Rocha', ['Vocal']);
   await servir('Louvor', 'Mateus Vieira', ['Bateria']);
-  await servir('Louvor', 'Pedro Antunes', ['Som', 'Projeção']);
+  await servir('Louvor', 'Pedro Antunes', ['Projeção']);
   await servir('Kids', 'Camila Lima', ['Professor(a)'], true);
   await servir('Kids', 'Josiane Kurtz', ['Auxiliar']);
+  await servir('Adoração', 'Sérgio Moreira', ['Dízimos e ofertas'], true);
+  await servir('Adoração', 'Rafael Lima', ['Dízimos e ofertas']);
+  await servir('Adoração', 'Pedro Antunes', ['Som']);
+  await servir('Adoração', 'Diego Costa', ['Som']);
+  await servir('Limpeza', 'Olga Ferraz', [], true);
+  for (const n of ['Patrícia Gioppo', 'Otávio Ramos', 'Marta Willer', 'Irene Bastos']) await servir('Limpeza', n);
   await q(`insert into grupo_membros (grupo_id, pessoa_id) values ($1, $2)`, [min['Louvor'], ids['Luiz Andrade']]);
 
   // Material da semana (atual e anteriores)
@@ -384,8 +394,63 @@ Teremos café da manhã para todos.`, null, 'Helena Prado', `now() - interval '5
   }
   await q(`select set_config('icb.sistema', '', false)`);
 
+  // Escalas: cada liderança gera e publica o mês atual e o próximo; pastores escalam a Palavra
+  const como = async (nome: string, sql: string, p: unknown[] = []) => {
+    const auth = (await q('select auth_user_id from pessoas where id = $1', [ids[nome] ?? eu])).rows[0].auth_user_id;
+    await q(`select set_config('request.jwt.claim.sub', $1, false)`, [auth]);
+    try { return await q(sql, p); } finally { await q(`select set_config('request.jwt.claim.sub', '', false)`); }
+  };
+  await q(`insert into indisponibilidades (pessoa_id, de, ate, motivo) values ($1, hoje_local() + 10, hoje_local() + 16, 'Viagem')`, [ids['Mateus Vieira']]);
+  const meses = (await q(`select to_char(date_trunc('month', hoje_local()) + n * interval '1 month', 'YYYY-MM-DD') m from generate_series(0, 1) n`)).rows.map((r) => r.m as string);
+  const palavra = (await q(`select id from escala_funcoes where nome = 'Ministrar a Palavra'`)).rows[0].id;
+  const vagasPalavra = (await q(`select v.evento_id, v.data from vagas_escala((select grupo_id from escala_funcoes where id = $1), hoje_local(), hoje_local() + 60) v
+                                  where v.funcao_id = $1 order by v.inicio`, [palavra])).rows;
+  for (const [k, v] of vagasPalavra.entries()) {
+    await como('Helena Prado', 'select escalar($1, $2, $3, $4)', [palavra, v.evento_id, v.data, k % 2 ? ids['Helena Prado'] : eu]);
+  }
+  for (const [ministerio, lider] of [['Louvor', 'Gabriel Rech'], ['Raízes', 'Helena Prado'], ['Adoração', 'Sérgio Moreira'], ['Kids', 'Camila Lima'], ['Limpeza', 'Olga Ferraz']]) {
+    for (const m of meses) {
+      await como(lider, 'select gerar_escala($1, $2)', [min[ministerio], m]);
+      // o mês que vem do Louvor fica como rascunho, para ver o "Publicar"
+      if (!(ministerio === 'Louvor' && m === meses[1])) await como(lider, 'select publicar_escala($1, $2)', [min[ministerio], m]);
+      if (ministerio === 'Adoração') await como('Helena Prado', 'select publicar_escala($1, $2)', [min[ministerio], m]); // a Palavra
+    }
+  }
+  // Metade já confirmou; a Larissa não pode num domingo; a Eduarda pediu troca
+  await q(`update escalas set status = 'confirmado' where publicada and (pessoa_id = $1 or abs(hashtext(id::text)) % 2 = 0)`, [ids['Gabriel Rech']]);
+  const lari = (await q(`select s.id from escalas s join escala_funcoes f on f.id = s.funcao_id where s.pessoa_id = $1 and s.publicada and f.nome = 'Vocal' order by s.data desc limit 1`, [ids['Larissa Melo']])).rows[0];
+  if (lari) await como('Larissa Melo', `select responder_escala($1, false, 'Formatura da minha irmã')`, [lari.id]);
+  // (num culto em que a Josiane está livre: ela aceitou e falta o Gabriel aprovar)
+  const edu = (await q(`select id from escalas where pessoa_id = $1 and publicada and data >= hoje_local()
+                          order by ($2 = any (colegas_para_troca(id))) desc, data limit 1`, [ids['Eduarda Prudente'], ids['Josiane Kurtz']])).rows[0];
+  if (edu) {
+    const t = (await como('Eduarda Prudente', `select pedir_troca($1, 'Vou estar de plantão') id`, [edu.id])).rows[0].id;
+    if ((await q(`select $1 = any (colegas_para_troca($2)) ok`, [ids['Josiane Kurtz'], edu.id])).rows[0].ok) await como('Josiane Kurtz', 'select aceitar_troca($1)', [t]);
+  }
+  // Roteiro do próximo domingo, com as músicas
+  const proximo = (await q(`select id from eventos where tipo = 'culto' and not cancelado and inicio > now()
+                              and extract(dow from inicio at time zone 'America/Sao_Paulo') = 0 order by inicio limit 1`)).rows[0]?.id;
+  if (proximo) {
+    const musica = async (titulo: string, artista: string, tom: string) => (await como('Gabriel Rech', 'select salvar_musica(null, $1) id',
+      [JSON.stringify({ titulo, artista, tom, link: `https://www.youtube.com/results?search_query=${encodeURIComponent(`${titulo} ${artista}`)}` })])).rows[0].id;
+    const louvor = [await musica('Grande é o Senhor', 'Adhemar de Campos', 'G'), await musica('Bondade de Deus', 'Isaías Saad', 'A'),
+      await musica('Lugar Secreto', 'Gabriela Rocha', 'D')];
+    const ceia = await musica('Ao único', 'Aline Barros', 'E');
+    const fid = Object.fromEntries((await q(`select nome, id from escala_funcoes`)).rows.map((r) => [r.nome, r.id]));
+    await como('Gabriel Rech', 'select salvar_roteiro($1, $2)', [proximo, JSON.stringify([
+      { titulo: 'Boas-vindas e oração', duracao_min: 5, funcao_id: fid['Boas-vindas'], observacao: 'Pedir para cumprimentarem quem está ao lado.' },
+      { titulo: 'Louvor', duracao_min: 25, funcao_id: fid['Vocal'], musicas: louvor.map((m, i) => ({ musica_id: m, tom: i === 1 ? 'G' : '' })) },
+      { titulo: 'Avisos', duracao_min: 5, responsavel_texto: 'Pr.ª Helena Prado', observacao: 'Retiro de casais e Cantata de Natal.' },
+      { titulo: 'Dízimos e ofertas', duracao_min: 5, funcao_id: fid['Dízimos e ofertas'], musicas: [{ musica_id: ceia }] },
+      { titulo: 'Palavra', duracao_min: 40, funcao_id: fid['Ministrar a Palavra'], observacao: 'Kids sai para a sala antes da Palavra.' },
+      { titulo: 'Oração e encerramento', duracao_min: 10, responsavel_texto: 'Pastores' },
+    ])]);
+  }
+  await como('Gabriel Rech', 'select salvar_manual_ministerio($1, $2)', [min['Louvor'],
+    '# Antes do culto\n- Ensaio na quinta, 19h30, com o repertório do roteiro\n- Chegar 1 hora antes no domingo para passar o som\n- Oração com a equipe 15 minutos antes\n\n# Durante\nConduzimos a igreja a adorar, não a assistir. Olhos na igreja, não no celular.\n\n# Depois\n- Desligar e guardar os instrumentos\n- Avisar a liderança se algo precisar de conserto']);
+
   // No demo nada é enviado de verdade
-  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado')`);
+  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado', 'escala', 'escala_troca')`);
 
   // Pedido de exclusão aguardando o ADM
   await q(`select set_config('icb.sistema', '1', false)`);

@@ -1,6 +1,6 @@
 // Relatório de culto: pessoas (adultos e crianças), tema, quem ministrou, decisões e visitantes.
-// Preenchem e veem: pastores, ADM, a liderança do Raízes e o Boas-vindas (até a Etapa 3, quem serve no Raízes;
-// depois, quem estiver escalado no culto). Visitantes e decisões com nome entram no acompanhamento do Raízes.
+// Preenchem: pastores, ADM, a liderança do Raízes e quem está escalado no Boas-vindas daquele culto
+// (culto sem escala do Raízes publicada: quem serve no Raízes). Visitantes e decisões com nome entram no acompanhamento do Raízes.
 import { avisar, h, icone, mensagemDeErro, trocar } from '../base/dom';
 import { estado } from '../base/sessao';
 import { supabase } from '../base/supabase';

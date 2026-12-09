@@ -52,20 +52,20 @@ beforeAll(async () => {
 }, 60_000);
 
 describe('Estrutura', () => {
-  it('existem os ministérios Raízes, Louvor e Kids com suas atuações', async () => {
-    expect(Object.keys(min).sort()).toEqual(['Kids', 'Louvor', 'Raízes']);
+  it('existem os ministérios Raízes, Louvor, Kids, Adoração e Limpeza com suas atuações', async () => {
+    expect(Object.keys(min).sort()).toEqual(['Adoração', 'Kids', 'Limpeza', 'Louvor', 'Raízes']);
     const l = await sistema(`select atuacoes from grupos where id = $1`, [min.Louvor]);
     expect(l[0].atuacoes).toContain('Violão');
   });
   it('a lista de grupos mostra GCs e ministérios com a liderança', async () => {
     const r = await rpc('ana', 'grupos_lista');
-    expect(r).toHaveLength(8);
+    expect(r).toHaveLength(10); // 5 GCs + 5 ministérios
     const alex = r.find((g: any) => g.nome === 'Alex e Jadhe');
     expect(alex.lideres[0].nome).toBe('Lider');
     expect(alex.horario).toBe('20:00');
     expect(alex.pendentes).toBeNull(); // quem não lidera não vê pendentes
     expect(alex.posso_gerir).toBe(false);
-    expect(await rpc('ana', 'grupos_lista', 'ministerio')).toHaveLength(3);
+    expect(await rpc('ana', 'grupos_lista', 'ministerio')).toHaveLength(5);
   });
   it('o endereço do GC não pode ser lido direto da tabela', async () => {
     await expect(como('ana', `select endereco from grupos`)).rejects.toThrow(/permission denied/);

@@ -5,6 +5,7 @@ import { estado, nivelPapel } from '../base/sessao';
 import { supabase } from '../base/supabase';
 import { avatar } from '../pessoas/telas';
 import { secaoRelatorioCulto } from './relatorio';
+import { secaoEscalaCulto } from '../escalas/escalas';
 import { camposInscricao, configInscricao, secaoInscricao } from './inscricoes';
 
 type Proposito = 'missoes' | 'adoracao' | 'comunhao' | 'discipulado' | 'servico';
@@ -294,11 +295,13 @@ export async function telaEvento(alvo: HTMLElement, params: Record<string, strin
         h('button', { type: 'button', class: 'botao-link' + (e.cancelado ? '' : ' perigo'), onclick: cancelar }, e.cancelado ? 'Desfazer cancelamento' : 'Cancelar esta data'),
         !e.fixo && h('button', { type: 'button', class: 'botao-link perigo', onclick: apagar }, 'Apagar'))),
   );
-  const [inscricao, relatorio] = await Promise.all([
+  const [inscricao, relatorio, escala] = await Promise.all([
     secaoInscricao(e.id, () => telaEvento(alvo, params)).catch(() => null),
     secaoRelatorioCulto(e),
+    secaoEscalaCulto(e),
   ]);
   if (relatorio) alvo.firstElementChild?.after(relatorio);
+  if (escala) alvo.firstElementChild?.after(escala);
   if (inscricao) alvo.firstElementChild?.after(inscricao);
 }
 
