@@ -528,8 +528,33 @@ Teremos café da manhã para todos.`, null, 'Helena Prado', `now() - interval '5
   }
   await q(`update trilho_aprovacoes set criado_em = now() - interval '2 days' where status = 'pendente'`);
 
+  // Cursos: turma de Membresia em andamento (presencial + online), uma turma encerrada com certificado e um curso do Louvor
+  const cursoId = async (nome: string) => (await q('select id from cursos where nome = $1', [nome])).rows[0].id as string;
+  const membresia = await cursoId('Curso de Membresia');
+  const tAtual = (await como('Helena Prado', 'select salvar_turma(null, $1, $2) id', [membresia, JSON.stringify({ nome: 'Turma de dezembro', local: 'Salão da igreja', inicio: null, professores: [ids['Helena Prado'], ids['Renata Berger']] })])).rows[0].id;
+  const aulasDemo: string[] = [];
+  for (const [titulo, dias] of [['Quem somos: nossa Família-Igreja', -8], ['Salvação e batismo', -1], ['Os 5 propósitos', 6], ['Aliança de Membresia', 13]] as const) {
+    aulasDemo.push((await como('Helena Prado', `select salvar_aula(null, $1, jsonb_build_object('titulo', $2::text, 'inicio', (hoje_local() + $3::int + time '19:30') at time zone 'America/Sao_Paulo')) id`, [tAtual, titulo, dias])).rows[0].id);
+  }
+  aulasDemo.push((await como('Helena Prado', 'select salvar_aula(null, $1, $2) id', [tAtual, JSON.stringify({ titulo: 'Nossa história (vídeo)', video_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', descricao: 'Assista antes do próximo encontro.' })])).rows[0].id);
+  for (const nome of ['Carlos Martello', 'Larissa Melo', 'Otávio Ramos']) {
+    if (!ids[nome]) continue;
+    await como(nome, 'select inscrever_turma($1)', [tAtual]);
+  }
+  await como('Carlos Martello', 'select assisti_aula($1)', [aulasDemo[4]]);
+  for (const a of aulasDemo.slice(0, 2)) await como('Helena Prado', 'select marcar_presenca($1, $2, true)', [a, ids['Carlos Martello']]);
+  const tVelha = (await como('Helena Prado', 'select salvar_turma(null, $1, $2) id', [membresia, JSON.stringify({ nome: 'Turma de outubro', local: 'Salão da igreja', professores: [ids['Helena Prado']] })])).rows[0].id;
+  const aulaVelha = (await como('Helena Prado', `select salvar_aula(null, $1, jsonb_build_object('titulo', 'Encontro único', 'inicio', now() - interval '50 days')) id`, [tVelha])).rows[0].id;
+  await como('Helena Prado', 'select matricular($1, $2)', [tVelha, ids['Sofia Ramos']]);
+  await como('Helena Prado', 'select marcar_presenca($1, $2, true)', [aulaVelha, ids['Sofia Ramos']]);
+  await como('Helena Prado', 'select encerrar_turma($1)', [tVelha]);
+  await q(`update turmas set encerrada_em = now() - interval '45 days' where id = $1`, [tVelha]);
+  await q(`update matriculas set concluida_em = now() - interval '45 days', certificado = 'ICBCA-DEMO1' where turma_id = $1`, [tVelha]);
+  const teoria = (await como('Gabriel Rech', `select salvar_curso(null, jsonb_build_object('nome', 'Teoria musical para o louvor', 'descricao', 'Escalas, acordes e ritmo para quem serve no Louvor.', 'proposito', 'adoracao', 'ministerio_id', (select id from grupos where nome = 'Louvor'))) id`)).rows[0].id;
+  await como('Gabriel Rech', 'select salvar_turma(null, $1, $2)', [teoria, JSON.stringify({ nome: 'Turma 1', local: 'Sala do Louvor', vagas: 12, professores: [ids['Gabriel Rech']] })]);
+
   // No demo nada é enviado de verdade
-  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado', 'escala', 'escala_troca', 'discipulado', 'raizes', 'raizes_gc', 'trilho', 'trilho_pedido', 'trilho_apto')`);
+  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado', 'escala', 'escala_troca', 'discipulado', 'raizes', 'raizes_gc', 'trilho', 'trilho_pedido', 'trilho_apto', 'curso')`);
 
   // Pedido de exclusão aguardando o ADM
   await q(`select set_config('icb.sistema', '1', false)`);

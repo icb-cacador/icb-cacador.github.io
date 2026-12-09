@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.17.0] — não publicado — Fase 2, Etapa 4: Cursos
+
+- **Cursos** (aba Crescer): catálogo com as turmas abertas e "Minhas turmas" (frequência, próxima aula, certificado). A pessoa se inscreve sozinha, visitantes também; o professor ou pastor pode matricular alguém.
+- **Quem cria**: pastores e ADM para a igreja toda; líderes de ministério para o seu ministério. Os 4 cursos do Trilho já entram cadastrados.
+- **Turmas**: começo, local, vagas, inscrições abertas e professores (cada professor recebe um aviso).
+- **Aulas**: com data, a aula entra na Agenda e os inscritos recebem um aviso. Só com vídeo do YouTube, é uma aula online: o aluno assiste no app e marca "Assisti".
+- **Chamada**: o professor marca presente/faltou por aula e vê a frequência de cada aluno.
+- **Encerrar turma**: quem atingiu a frequência mínima (75% por padrão) conclui sozinho; o professor pode concluir ou desfazer um caso à parte.
+- **Certificado em PDF** (A4 deitado) com código de verificação, e a página pública **Verificar certificado**, sem login.
+- **Trilho**: concluir o curso ligado ao passo marca o passo sozinho. No editor do Trilho, cada passo do tipo curso escolhe o curso do app. Visitante do Raízes que conclui o Curso de Membresia avança no funil.
+- Nova opção de notificação: Cursos. 9 testes novos (298 no total).
+
 ## [0.16.0] — 2026-12-09 — Fase 2, Etapa 3: Trilho com aprovações
 
 - **Meu Trilho** (aba Crescer e perfil): as 4 etapas e o centro "Adorar a Deus", com o que já foi feito, a etapa atual e as próximas. Cada etapa mostra os passos e o que ela libera.

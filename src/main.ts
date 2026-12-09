@@ -41,6 +41,7 @@ import {
 import { enviarFila, telaEstudos, telaHistoricoRelatorios, telaMaterial, telaRelatorio } from './nucleos/grupos/relatorio';
 import { telaCulto, telaGestaoMinistracoes } from './nucleos/culto/telas';
 import { telaAviso, telaAvisos, telaNovoAviso } from './nucleos/comunicacao/avisos';
+import { cartaoCursosCrescer, telaCursos, telaTurma, telaVerificarCertificado } from './nucleos/cursos/cursos';
 import { cartaoTrilhoCrescer, telaAprovacoesTrilho, telaEditarTrilho, telaTrilho } from './nucleos/trilho/trilho';
 import { telaCartaoVisitante, telaQRVisitante, telaRaizes, telaVisitante } from './nucleos/raizes/telas';
 import {
@@ -104,6 +105,10 @@ const rotas: Rota[] = [
   { caminho: '/ministerios/:id/manual', titulo: 'Manual do ministério', aba: 'mais', voltar: '/ministerios/:id', render: telaManualMinisterio },
   { caminho: '/cultos/relatorios', titulo: 'Relatórios de culto', aba: 'mais', voltar: '/mais', render: telaRelatoriosCulto },
   { caminho: '/crescer', titulo: 'Crescer', aba: 'crescer', render: telaCrescer },
+  { caminho: '/cursos', titulo: 'Cursos', aba: 'crescer', voltar: '/crescer', render: telaCursos },
+  { caminho: '/cursos/turma/:id', titulo: 'Turma', aba: 'crescer', voltar: '/cursos', render: telaTurma },
+  { caminho: '/certificado', titulo: 'Verificar certificado', aba: 'inicio', publica: true, render: telaVerificarCertificado },
+  { caminho: '/certificado/:codigo', titulo: 'Verificar certificado', aba: 'inicio', publica: true, render: telaVerificarCertificado },
   { caminho: '/trilho', titulo: 'Meu Trilho', aba: 'crescer', voltar: '/crescer', render: telaTrilho },
   { caminho: '/trilho/aprovacoes', titulo: 'Aprovações do Trilho', aba: 'mais', voltar: '/mais', render: telaAprovacoesTrilho },
   { caminho: '/trilho/editar', titulo: 'Editar o Trilho', aba: 'mais', voltar: '/trilho/aprovacoes', permissao: ['trilho', 'gerir'], render: telaEditarTrilho },
@@ -142,10 +147,11 @@ function telaCrescer(alvo: HTMLElement) {
       icone('seta', 20),
     ),
     trilho,
+    cartaoCursosCrescer(),
     cartaoDiscipuladoCrescer(),
     h('section', { class: 'cartao em-breve-cartao' },
       h('h3', null, 'Chegando em breve'),
-      h('p', null, 'Cursos, devocional diário, plano de leitura bíblica e as ministrações do culto.'),
+      h('p', null, 'Devocional diário, plano de leitura bíblica e as ministrações do culto.'),
     ),
   );
   cartaoTrilhoCrescer().then((c) => (c ? trilho.replaceWith(c) : trilho.remove())).catch(() => trilho.remove());

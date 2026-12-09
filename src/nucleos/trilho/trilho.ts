@@ -8,7 +8,7 @@ import { dataBR } from '../pessoas/dados';
 type EstadoReq = 'feito' | 'pedido' | 'falta';
 interface Requisito {
   id: string; nome: string; descricao: string | null; tipo: string; parametro: number | null; obrigatorio: boolean;
-  automatico: boolean; estado: EstadoReq; data: string | null; confirmado_por: string | null;
+  automatico: boolean; estado: EstadoReq; data: string | null; confirmado_por: string | null; curso_id: string | null;
 }
 interface Etapa {
   id: string; ordem: number; nome: string; descricao: string | null; cor: string | null; libera: string[]; pode_aprovar: boolean;
@@ -22,7 +22,7 @@ interface Fila {
     requisitos: { nome: string; estado: EstadoReq; obrigatorio: boolean }[] }[];
   decididas: { pessoa_id: string; nome: string; etapa: string; ordem: number; status: string; decidido_em: string; por: string | null; comentario: string | null }[];
 }
-interface ReqEdicao { id?: string; nome: string; descricao?: string | null; tipo: string; parametro: number | null; obrigatorio: boolean }
+interface ReqEdicao { id?: string; nome: string; descricao?: string | null; tipo: string; parametro: number | null; obrigatorio: boolean; curso_id?: string | null }
 interface EtapaEdicao { id?: string; nome: string; descricao: string | null; cor: string | null; libera: string[]; aprovadores: string[]; requisitos: ReqEdicao[] }
 
 export const LIBERA: Record<string, string> = {
@@ -187,7 +187,8 @@ function linhaRequisito(r: Requisito, e: Etapa, t: Trilho, recarregar: () => unk
     h('div', null,
       h('span', null, r.nome, !r.obrigatorio && h('small', { class: 'pequeno' }, ' (opcional)')),
       r.descricao && h('small', { class: 'pequeno' }, r.descricao),
-      detalhe && h('small', { class: 'pequeno' }, detalhe)),
+      detalhe && h('small', { class: 'pequeno' }, detalhe),
+      eu && r.curso_id && r.estado === 'falta' && e.status !== 'concluida' && h('a', { class: 'pequeno', href: '#/cursos' }, 'Ver as turmas deste curso →')),
     botoes);
 }
 
@@ -280,7 +281,7 @@ export async function telaAprovacoesTrilho(alvo: HTMLElement): Promise<void> {
 // =====================================================================
 export async function telaEditarTrilho(alvo: HTMLElement): Promise<void> {
   carregando(alvo);
-  let cfg: { config: { exigir_servir?: boolean; exigir_discipular?: boolean }; etapas: EtapaEdicao[] };
+  let cfg: { config: { exigir_servir?: boolean; exigir_discipular?: boolean }; etapas: EtapaEdicao[]; cursos: { id: string; nome: string }[] };
   try {
     cfg = await rpc('trilho_config');
   } catch (e) {
@@ -303,6 +304,9 @@ export async function telaEditarTrilho(alvo: HTMLElement): Promise<void> {
         h('select', { 'aria-label': 'Tipo', onchange: (ev: Event) => { r.tipo = (ev.target as HTMLSelectElement).value; desenhar(); } },
           TIPOS.map(([k, rot]) => h('option', { value: k, selected: r.tipo === k }, rot))),
         r.tipo === 'tempo_gc' && h('label', { class: 'pequeno' }, meses, ' meses')),
+      r.tipo === 'curso' && h('select', { 'aria-label': 'Curso ligado', onchange: (ev: Event) => { r.curso_id = (ev.target as HTMLSelectElement).value || null; } },
+        h('option', { value: '' }, 'Sem curso no app (a pessoa avisa "Já fiz")'),
+        cfg.cursos.map((c) => h('option', { value: c.id, selected: r.curso_id === c.id }, `Concluir: ${c.nome}`))),
       h('div', { class: 'linha-form' },
         h('label', { class: 'checkbox' }, h('input', { type: 'checkbox', checked: r.obrigatorio,
           onchange: (ev: Event) => { r.obrigatorio = (ev.target as HTMLInputElement).checked; } }), 'Obrigatório'),
