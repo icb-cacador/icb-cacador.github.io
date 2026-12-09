@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.14.0] — não publicado — Fase 2, Etapa 1: Discipulado
+## [0.14.0] — 2026-12-09 — Fase 2, Etapa 1: Discipulado
 
 - **Discipulado** (na aba Crescer): cada pessoa vê quem caminha com ela no discipulado (nome, desde quando, data do último encontro e WhatsApp); quem discipula vê a lista de quem acompanha, com o último encontro, o próximo assunto do guia e alertas.
 - **Encontros**: quem discipula registra a data, o assunto do guia, o tema, a conversa e os próximos passos. O conteúdo é **privado**: só quem discipula e os pastores leem (quando um pastor lê, fica registrado na auditoria). A pessoa discipulada vê só a data do último encontro.
