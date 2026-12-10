@@ -203,7 +203,7 @@ async function secaoEspiritual(alvo: HTMLElement) {
   const porId = new Map(((gs ?? []) as { id: string; nome: string; perfil: string | null; tipo: string }[]).map((g) => [g.id, g]));
   const meus = ((grupos ?? []) as { grupo_id: string; status: string }[]).filter((x) => porId.get(x.grupo_id)?.tipo === 'grupo_da_casa');
   // Quem lidera ou supervisiona GCs
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
   const { data: fs } = await supabase.from('funcoes').select('funcao, grupo_id, inicio, fim').eq('pessoa_id', eu.id);
   const cuidados = ((fs ?? []) as { funcao: string; grupo_id: string | null; inicio: string; fim: string | null }[])
     .filter((f) => f.grupo_id && f.inicio <= hoje && (!f.fim || f.fim >= hoje) && FUNCOES[f.funcao]

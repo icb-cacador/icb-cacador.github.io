@@ -91,7 +91,7 @@ export async function temGrupoDaCasa(): Promise<boolean> {
     carregarGCs(),
   ]);
   const ids = new Set(gcs.map((g) => g.id));
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
   const cuida = ((funcoes ?? []) as { funcao: string; grupo_id: string | null; inicio: string; fim: string | null }[])
     .some((f) => f.inicio <= hoje && (!f.fim || f.fim >= hoje) && f.grupo_id
       && (f.funcao === 'supervisor' || (['lider', 'colider', 'lider_treinamento', 'anfitriao'].includes(f.funcao) && ids.has(f.grupo_id))));

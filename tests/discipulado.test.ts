@@ -81,7 +81,7 @@ describe('Discipulado', () => {
 
   it('só o discipulador registra encontros; o conteúdo fica com ele e os pastores', async () => {
     const d = (await sistema(`select id from discipulados where discipulo_id = $1 and fim is null`, [p.ana]))[0].id;
-    const dados = { data: new Date().toISOString().slice(0, 10), tema: 'Vida devocional', conversa: 'Conversamos sobre a família.', proximos_passos: 'Ler Marcos' };
+    const dados = { data: new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }), tema: 'Vida devocional', conversa: 'Conversamos sobre a família.', proximos_passos: 'Ler Marcos' };
     await expect(como('ana', 'select registrar_encontro_discipulado(null, $1, $2)', [d, dados])).rejects.toThrow(/Só quem discipula/);
     await expect(como('lider', 'select registrar_encontro_discipulado(null, $1, $2)', [d, { ...dados, data: '2099-01-01' }]))
       .rejects.toThrow(/hoje ou antes/);
