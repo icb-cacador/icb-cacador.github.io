@@ -3,7 +3,7 @@
 // 2) Dados básicos  3) Grupo da Casa
 // Se só mudou a versão dos termos, mostra apenas o passo 1.
 import app from '../../config/app.json';
-import { avisar, h, mensagemDeErro, publico, trocar } from '../base/dom';
+import { avisar, h, hojeCacador, mensagemDeErro, publico, trocar } from '../base/dom';
 import { estado, recarregarPessoa } from '../base/sessao';
 import { supabase } from '../base/supabase';
 import {
@@ -87,7 +87,7 @@ export async function telaBoasVindas(alvo: HTMLElement) {
     const nome = h('input', { type: 'text', value: eu.nome, autocomplete: 'name', required: true });
     const celular = h('input', { type: 'tel', value: mascararCelular(eu.celular ?? ''), autocomplete: 'tel', inputmode: 'tel', placeholder: '(49) 99999-9999', required: true,
       oninput: (e: Event) => { const i = e.target as HTMLInputElement; i.value = mascararCelular(i.value); } });
-    const nascimento = h('input', { type: 'date', value: eu.nascimento ?? '', max: new Date().toISOString().slice(0, 10), required: true });
+    const nascimento = h('input', { type: 'date', value: eu.nascimento ?? '', max: hojeCacador(), required: true });
     const sexo = (v: string, r: string) => h('label', { class: 'pilula' },
       h('input', { type: 'radio', name: 'sexo', value: v, checked: eu.sexo === v, required: true }), r);
     const bairro = h('select', { required: true },

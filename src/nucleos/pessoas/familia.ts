@@ -1,6 +1,6 @@
 // Minha família: criar, convidar o cônjuge, filhos (sem login) e
 // responsáveis autorizados a retirar cada criança.
-import { avisar, h, icone, mensagemDeErro, trocar } from '../base/dom';
+import { avisar, h, hojeCacador, icone, mensagemDeErro, trocar } from '../base/dom';
 import { estado } from '../base/sessao';
 import { supabase } from '../base/supabase';
 import { avatar } from './telas';
@@ -89,7 +89,7 @@ export async function telaFamilia(alvo: HTMLElement) {
   });
 
   const nomeFilho = h('input', { type: 'text', required: true, autocomplete: 'off' });
-  const nascFilho = h('input', { type: 'date', required: true, max: new Date().toISOString().slice(0, 10) });
+  const nascFilho = h('input', { type: 'date', required: true, max: hojeCacador() });
   const sexoFilho = h('select', null, h('option', { value: '' }, '—'), h('option', { value: 'feminino' }, 'Feminino'), h('option', { value: 'masculino' }, 'Masculino'));
   const formFilho = h('form', { class: 'cartao form-filho', hidden: true, onsubmit: acao(() => rpc('adicionar_filho', {
     p_familia: familiaId, p_nome: nomeFilho.value, p_nascimento: nascFilho.value, p_sexo: sexoFilho.value,

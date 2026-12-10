@@ -1,3 +1,4 @@
+import { hojeCacador } from './dom';
 // Estado da sessão: usuário logado, sua "pessoa" e suas permissões.
 import type { Session } from '@supabase/supabase-js';
 import { supabase, supabaseConfigurado } from './supabase';
@@ -116,7 +117,7 @@ async function carregarPessoa() {
     }
     await new Promise((r) => setTimeout(r, 600));
   }
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = hojeCacador();
   const [perm, func, conf, raizes, estudo, cultos, trilho] = await Promise.all([
     supabase.from('permissoes').select('recurso, acao, papeis, funcoes_permitidas'),
     estado.pessoa

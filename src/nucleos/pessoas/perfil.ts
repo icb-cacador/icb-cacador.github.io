@@ -1,6 +1,6 @@
 // Meu perfil (Fase 1A): resumo + seções com salvamento automático.
 import { FUNCOES } from '../grupos/dados';
-import { avisar, h, icone, mensagemDeErro, trocar } from '../base/dom';
+import { avisar, h, hojeCacador, icone, mensagemDeErro, trocar } from '../base/dom';
 import { estado, nomePapel, recarregarPessoa, type PessoaCompleta } from '../base/sessao';
 import { supabase } from '../base/supabase';
 import { avatar } from './telas';
@@ -158,7 +158,7 @@ async function secaoDados(alvo: HTMLElement) {
         h('small', { class: 'pequeno' }, 'É o e-mail da sua conta Google.')),
       h('div', { class: 'grade-2' },
         campo('Celular (WhatsApp)', celular, 'celular', ind, { validar: (v) => (!v || celularValido(v) ? null : 'Confira o celular, com DDD.') }),
-        campo('Data de nascimento', input('date', eu.nascimento, { max: new Date().toISOString().slice(0, 10) }), 'nascimento', ind),
+        campo('Data de nascimento', input('date', eu.nascimento, { max: hojeCacador() }), 'nascimento', ind),
         campo('Sexo', sexo, 'sexo', ind),
         campo('Estado civil', civil, 'estado_civil', ind),
       ),
@@ -187,7 +187,7 @@ async function secaoDados(alvo: HTMLElement) {
 async function secaoEspiritual(alvo: HTMLElement) {
   const eu = estado.pessoa!;
   const ind = indicador();
-  const dataBatismo = h('input', { type: 'date', value: eu.batismo_data ?? '', max: new Date().toISOString().slice(0, 10) });
+  const dataBatismo = h('input', { type: 'date', value: eu.batismo_data ?? '', max: hojeCacador() });
   const linhaData = campo('Data do batismo (se lembrar)', dataBatismo, 'batismo_data', ind);
   linhaData.hidden = eu.batizado !== true;
   const opcaoBatismo = (v: string, r: string) => h('label', { class: 'pilula' },
@@ -203,7 +203,7 @@ async function secaoEspiritual(alvo: HTMLElement) {
   const porId = new Map(((gs ?? []) as { id: string; nome: string; perfil: string | null; tipo: string }[]).map((g) => [g.id, g]));
   const meus = ((grupos ?? []) as { grupo_id: string; status: string }[]).filter((x) => porId.get(x.grupo_id)?.tipo === 'grupo_da_casa');
   // Quem lidera ou supervisiona GCs
-  const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+  const hoje = hojeCacador();
   const { data: fs } = await supabase.from('funcoes').select('funcao, grupo_id, inicio, fim').eq('pessoa_id', eu.id);
   const cuidados = ((fs ?? []) as { funcao: string; grupo_id: string | null; inicio: string; fim: string | null }[])
     .filter((f) => f.grupo_id && f.inicio <= hoje && (!f.fim || f.fim >= hoje) && FUNCOES[f.funcao]
@@ -216,7 +216,7 @@ async function secaoEspiritual(alvo: HTMLElement) {
   trocar(alvo,
     h('section', { class: 'cartao' },
       cabecalhoSecao('Vida espiritual', ind),
-      campo('Data em que aceitou Jesus (se lembrar)', h('input', { type: 'date', value: eu.conversao_data ?? '', max: new Date().toISOString().slice(0, 10) }), 'conversao_data', ind),
+      campo('Data em que aceitou Jesus (se lembrar)', h('input', { type: 'date', value: eu.conversao_data ?? '', max: hojeCacador() }), 'conversao_data', ind),
       h('fieldset', { class: 'campo' }, h('legend', null, 'Você é batizado(a) nas águas?'),
         h('div', { class: 'pilulas' }, opcaoBatismo('true', 'Sim'), opcaoBatismo('false', 'Ainda não'))),
       linhaData,
@@ -442,7 +442,7 @@ async function secaoMeusDados(alvo: HTMLElement) {
         const { data: dados, error } = await supabase.rpc('meus_dados');
         b.disabled = false;
         if (error) return avisar(mensagemDeErro(error), 'erro');
-        baixarJSON(`meus-dados-icb-${new Date().toISOString().slice(0, 10)}.json`, dados);
+        baixarJSON(`meus-dados-icb-${hojeCacador()}.json`, dados);
       } }, icone('instalar', 18), 'Baixar meus dados'),
     ),
     h('section', { class: 'cartao' },

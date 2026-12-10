@@ -1,3 +1,4 @@
+import { hojeCacador } from '../base/dom';
 // Núcleo Pessoas: acesso a dados e regras simples usadas pelas telas.
 import { supabase } from '../base/supabase';
 import { estado, type PessoaCompleta } from '../base/sessao';
@@ -91,7 +92,7 @@ export async function temGrupoDaCasa(): Promise<boolean> {
     carregarGCs(),
   ]);
   const ids = new Set(gcs.map((g) => g.id));
-  const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+  const hoje = hojeCacador();
   const cuida = ((funcoes ?? []) as { funcao: string; grupo_id: string | null; inicio: string; fim: string | null }[])
     .some((f) => f.inicio <= hoje && (!f.fim || f.fim >= hoje) && f.grupo_id
       && (f.funcao === 'supervisor' || (['lider', 'colider', 'lider_treinamento', 'anfitriao'].includes(f.funcao) && ids.has(f.grupo_id))));

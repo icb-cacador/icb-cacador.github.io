@@ -137,3 +137,6 @@ export function ativarCaixasQueCrescem() {
     }
   }).observe(document.body, { childList: true, subtree: true });
 }
+
+/** Data de hoje (AAAA-MM-DD) no fuso de Caçador, não em UTC. */
+export const hojeCacador = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });

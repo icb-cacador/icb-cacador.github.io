@@ -1,6 +1,11 @@
 # Changelog
 
-## [0.18.1] — não publicado — Ajustes
+## [0.18.2] — 2026-12-09 — Datas no fuso de Caçador e documentação
+
+- As datas de "hoje" usadas pela sessão (funções de liderança vigentes), pelos limites dos campos de data (nascimento, batismo, conversão, filhos) e pelo nome do arquivo "Baixar meus dados" passam a usar o fuso de Caçador. Antes, entre 21h e meia-noite, valia a data do dia seguinte (UTC).
+- README atualizado (estado atual, pastas, modo demo, publicação da função de push) e mapa do código em `docs/CODEBASE_MAP.md`.
+
+## [0.18.1] — 2026-12-09 — Ajustes
 
 - **Perfil**: quem lidera ou supervisiona Grupos da Casa não aparece mais com "Grupo da Casa" pendente; a Vida espiritual mostra a função (ex.: Supervisor(a) · rede Grupos da Casa).
 - **Início**: a saudação diz "ICB Caçador, uma família para fazer parte." e a frase da cultura ganhou um card próprio: "Uma característica da nossa cultura para lembrar".

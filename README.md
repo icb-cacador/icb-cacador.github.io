@@ -3,10 +3,12 @@
 App (PWA) de membresia e gestão da ICB Caçador. Instalável no celular, funciona offline para leitura.
 
 - **Front-end:** Vite + TypeScript, sem framework (telas montadas com o utilitário `h()` em `src/nucleos/base/dom.ts`).
-- **Backend:** Supabase (Postgres + Auth Google + RLS).
+- **Backend:** Supabase (Postgres + Auth Google + RLS). As regras de negócio e de permissão ficam no banco, em funções (RPCs) `security definer`.
+- **Notificações:** Web Push pela Edge Function `supabase/functions/push`, chamada a cada minuto pelo `pg_cron`.
 - **Hospedagem:** GitHub Pages, publicado automaticamente pelo GitHub Actions.
 
-> Estado atual: **Fase 0 — Fundação** (veja o [CHANGELOG](CHANGELOG.md)).
+> Estado atual: **Fase 2** concluída até a Etapa 5, Devocional (veja o [CHANGELOG](CHANGELOG.md)).
+> Mapa detalhado do código, com convenções e "onde mexer": [docs/CODEBASE_MAP.md](docs/CODEBASE_MAP.md).
 
 ---
 
@@ -18,13 +20,26 @@ src/
   main.ts                  ← rotas, layout (topo + 5 abas) e atualização do app
   estilos/app.css
   nucleos/
-    base/                  ← Supabase, sessão/permissões, roteador, preferências, DOM
+    base/                  ← Supabase, sessão/permissões, roteador, preferências, DOM, push, Pix
+    pessoas/               ← cadastro, boas-vindas, perfil, família, diretório
+    grupos/                ← Grupos da Casa, ministérios, rede, relatório semanal
+    comunicacao/           ← avisos, aniversários, oração, mural, conversas
+    culto/                 ← mensagem de domingo
     cultura/               ← "Nossa Cultura" e editor dos textos
-    pessoas/               ← perfil e gestão de papéis
+    agenda/                ← agenda, cultos fixos, inscrições e Pix, relatório do culto
+    escalas/               ← escalas, trocas, roteiro do culto, manual do ministério
+    raizes/                ← cartão do visitante e acompanhamento do Raízes
+    discipulado/           ← discipulado, árvore, cuidado pastoral
+    trilho/                ← Trilho de crescimento e aprovações
+    cursos/                ← cursos, turmas, aulas, certificados
+    devocional/            ← devocional, plano de leitura, anotações
+    biblia/                ← referências bíblicas e planos de leitura
     auditoria/             ← registro de quem alterou/viu o quê
-  telas/gerais.ts          ← login, Início, Mais, Configurações, Instalar, "Em breve"
+  telas/gerais.ts          ← login, Início, Mais, Configurações, Instalar
 supabase/migrations/       ← banco versionado (RLS ligada em todas as tabelas)
-tests/                     ← testes de permissão (Postgres embutido) e de unidade
+supabase/functions/push/   ← envio das notificações (Web Push)
+tests/                     ← testes do banco (Postgres embutido) e de unidade
+demo/                      ← modo demonstração: banco local com dados fictícios
 scripts/gerar-icones.mjs   ← gera ícones, favicon e splash a partir de assets/logo-original.png
 .github/workflows/         ← deploy (Pages + migrações) e backup semanal
 ```
@@ -41,7 +56,7 @@ scripts/gerar-icones.mjs   ← gera ícones, favicon e splash a partir de assets
 
 ## Rodar no computador
 
-Pré-requisito: Node.js 22 ou mais novo.
+Pré-requisito: Node.js 24 (a mesma versão do deploy).
 
 ```powershell
 npm install
@@ -49,12 +64,15 @@ copy .env.example .env.local   # e preencha com os dados do Supabase
 npm run dev                    # abre em http://localhost:5173
 ```
 
-Sem o `.env.local` o app abre em **modo de demonstração** (só a tela de entrada).
+Sem o `.env.local`, `npm run dev` mostra só a tela de entrada com o aviso de banco não configurado.
+
+Para testar o app inteiro **sem internet e sem Supabase**, use `npm run demo`. Ele cria um banco local (PGlite) com as mesmas migrações, preenche com pessoas e dados fictícios e mostra "Entrar como" para escolher quem usar. Tudo fica em memória: ao reiniciar, volta ao estado inicial.
 
 | Comando | O que faz |
 |---|---|
 | `npm run dev` | Servidor de desenvolvimento |
-| `npm test` | Testes de permissão (RLS) e de unidade |
+| `npm run demo` | App completo com banco local e dados fictícios |
+| `npm test` | Testes do banco (regras e permissões) e de unidade |
 | `npm run build` | Verifica os tipos e gera `dist/` |
 | `npm run icones` | Regera ícones/splash a partir do logo e das cores do `app.json` |
 
@@ -101,6 +119,9 @@ Revise os textos com a liderança antes de divulgar o app.
    - `BACKUP_SENHA` (para o backup semanal)
 4. Cada push na `main` testa, migra e publica. O endereço aparece em *Actions → Publicar*.
 
+### 4. Notificações (função `push`)
+O deploy automático publica o site e as migrações, **mas não a função `push`**. Ela é publicada à parte, uma vez (`supabase functions deploy push`), e só precisa ser publicada de novo quando `supabase/functions/push/` mudar. Depois de publicada, ela gera sozinha as chaves VAPID na primeira chamada. O `pg_cron` e o `pg_net` precisam estar ativos no Supabase para a fila andar.
+
 Com **domínio próprio**: configure em *Settings → Pages → Custom domain* e crie a variável (*Variables*) `BASE_PATH` = `/`.
 
 ---
@@ -142,8 +163,8 @@ pg_restore --clean --if-exists --no-owner -d "postgresql://...(URL do banco)..."
 
 ---
 
-## Segurança e LGPD (Fase 0)
+## Segurança e LGPD
 
-- RLS ligada em todas as tabelas, testada papel por papel (`tests/permissoes.test.ts`).
+- RLS ligada em todas as tabelas, testada papel por papel (`tests/*.test.ts`). As tabelas mais novas não têm acesso direto: tudo passa por funções que conferem quem pode o quê.
 - Segredos só em *secrets* do GitHub/Supabase; no front-end vai apenas a *anon key*, que é pública por natureza.
 - **Atenção:** o repositório público mostra o e-mail do primeiro ADM na migração `20261207145439_dados_iniciais.sql`. Se preferir, troque por outro e-mail antes do primeiro deploy, ou ajuste depois em `configuracoes`.
