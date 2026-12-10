@@ -2,6 +2,7 @@
 import { cartaoDevocionalInicio } from '../nucleos/devocional/devocional';
 import { aberturasMedidas } from '../nucleos/base/diagnostico';
 import app from '../config/app.json';
+import { linkCompartilharCard } from '../nucleos/cultura/card';
 import { avisar, h, icone, mensagemDeErro, publico, trocar } from '../nucleos/base/dom';
 import { ESCALAS, lerPreferencias, salvarPreferencias, type Tema } from '../nucleos/base/preferencias';
 import { entrarComGoogle, estado, nomePapel, pode, sair } from '../nucleos/base/sessao';
@@ -208,9 +209,10 @@ export async function telaInicio(alvo: HTMLElement) {
         h('p', { class: 'rotulo' }, 'Valor da semana · Alicerce Forte'),
         h('h2', { class: 'frase-grande' }, v.titulo),
         h('p', null, v.texto ?? ''),
+        linkCompartilharCard(v.id),
       );
     } else cartaoValor.remove();
-    if (f) trocar(frase, h('p', { class: 'rotulo' }, 'Uma característica da nossa cultura para lembrar'), h('p', { class: 'frase-cultura' }, `“${f.titulo}”`));
+    if (f) trocar(frase, h('p', { class: 'rotulo' }, 'Uma característica da nossa cultura para lembrar'), h('p', { class: 'frase-cultura' }, `“${f.titulo}”`), linkCompartilharCard(f.id));
     else frase.remove();
   } catch {
     cartaoValor.remove();
@@ -426,6 +428,7 @@ export function telaMais(alvo: HTMLElement) {
     pode('devocional', 'publicar') ? itemMenu('#/gestao/devocional', 'biblia', 'Devocional', 'Escrever e agendar o devocional diário') : null,
     pode('configuracoes', 'editar') ? itemMenu('#/gestao/cadastro', 'ficha', 'Cadastro e privacidade', 'O que cada um vê, bairros, opções do cadastro') : null,
     pode('cultura', 'editar') ? itemMenu('#/cultura/editar', 'lapis', 'Editar Nossa Cultura', 'Visão, valores, frases e Trilho') : null,
+    pode('cultura', 'lembretes') ? itemMenu('#/gestao/lembretes-cultura', 'sino', 'Lembretes de cultura', 'Valor da semana, frases, visão e missão') : null,
     pode('auditoria', 'ver') ? itemMenu('#/gestao/auditoria', 'escudo', 'Auditoria', 'Quem alterou ou viu o quê') : null,
   ].filter(Boolean) as HTMLElement[];
 

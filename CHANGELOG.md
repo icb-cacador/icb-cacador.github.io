@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.19.0] — não publicado — Fase 2, Etapa 6: Lembretes de cultura
+
+- **Valor da semana** toda segunda às 7h e **uma característica da nossa cultura** toda quinta às 7h, por notificação, no mesmo rodízio do Início.
+- **Visão e missão** às 8h no aniversário da igreja ("A ICB Caçador faz N anos hoje!") e em datas especiais cadastradas pelo ADM.
+- **Card para compartilhar** (imagem vertical para Status do WhatsApp e Stories), com logo e identidade Água viva: no Início (valor e frase), em Nossa Cultura (visão e missão) e no toque da notificação. No celular, o botão Compartilhar abre o WhatsApp/Instagram; no computador, baixa a imagem.
+- **Mais → Lembretes de cultura** (ADM): pausar o envio para todos, escolher o público (igreja toda, membros e liderança, só liderança), data de fundação, datas especiais, próximos lembretes e os últimos enviados.
+- A pessoa não desliga esses lembretes nas Configurações (respeita só o horário de silêncio).
+
 ## [0.18.2] — 2026-12-09 — Datas no fuso de Caçador e documentação
 
 - As datas de "hoje" usadas pela sessão (funções de liderança vigentes), pelos limites dos campos de data (nascimento, batismo, conversão, filhos) e pelo nome do arquivo "Baixar meus dados" passam a usar o fuso de Caçador. Antes, entre 21h e meia-noite, valia a data do dia seguinte (UTC).

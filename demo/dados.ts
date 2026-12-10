@@ -584,7 +584,16 @@ Teremos café da manhã para todos.`, null, 'Helena Prado', `now() - interval '5
   await como('eu', `select salvar_anotacao_ministracao((select id from ministracoes where data_culto = ${domingo} - 7), $1)`,
     ['Provações produzem perseverança (Tg 1.3).\nPedir sabedoria sem duvidar.\n\nDecisão: orar pela minha família toda manhã.']);
 
+  // Lembretes de cultura: datas fictícias e os lembretes das duas últimas semanas
+  await como('eu', `select salvar_lembretes_cultura($1::jsonb)`, [JSON.stringify({
+    ativo: true, publico: 'todos', aniversario_igreja: '2010-03-14',
+    datas: [{ data: (await q(`select (hoje_local() + 40)::text d`)).rows[0].d, titulo: 'Começa a campanha Alcançar' }],
+  })]);
+  await q(`select agendar_lembretes_cultura(hoje_local() - k) from generate_series(1, 14) k`);
+  await q(`update notificacoes set enviados = 18 where origem like 'cultura_%' and criada_para < now()`);
+
   // No demo nada é enviado de verdade
+  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem like 'cultura_%' and criada_para < now()`);
   await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado', 'escala', 'escala_troca', 'discipulado', 'raizes', 'raizes_gc', 'trilho', 'trilho_pedido', 'trilho_apto', 'curso', 'devocional_autor')`);
 
   // Pedido de exclusão aguardando o ADM

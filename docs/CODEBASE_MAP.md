@@ -134,7 +134,7 @@ icb-cacador/
 | **grupos** | dados, telas, relatorio | `/gc`, `/gc/:id`, `/gc/rede`, `/gc/sem-gc`, `/ministerios/:id`, relatório semanal | `grupo_detalhe`, pedidos de entrada, `material_da_semana`, relatório do GC (fila offline `enviarFila`) |
 | **comunicacao** | avisos, aniversarios, oracao, mural, chat | `/avisos`, `/aniversariantes`, `/oracao`, `/mural`, `/conversas` | `avisos_lista`, `aniversariantes`, `mural_lista`, chat (Realtime + polling) |
 | **culto** | telas | `/culto`, `/gestao/ministracoes` | tabela `ministracoes`; caixa de anotação do devocional |
-| **cultura** | dados, telas | `/cultura`, `/cultura/editar` | `cultura_conteudos` |
+| **cultura** | dados, telas, card, lembretes | `/cultura`, `/cultura/editar`, `/cultura/card/:id` (pública; imagem 1080×1920 em canvas + Web Share), `/gestao/lembretes-cultura` | `cultura_conteudos`, `cultura_da_semana`, `lembretes_cultura`, `salvar_lembretes_cultura`. `indiceDaSemana` (front) e `cultura_da_semana` (SQL) precisam girar igual |
 | **agenda** | agenda, inscricoes, relatorio | `/agenda`, `/agenda/:id[/editar|/inscritos|/relatorio|/roteiro]`, `/agenda/fixos`, `/financeiro/pagamentos`, `/cultos/relatorios` | `agenda`, `evento_detalhe`, `inscrever`, `marcar_pagamento`, `relatorio_culto`. **Exporta os utilitários de data no fuso de Caçador** (`hojeLocal`, `diaLocal`, `somarDias`, `quandoEvento`) e `PROPOSITOS` |
 | **escalas** | escalas | `/escalas`, `/escalas/:id?mes=`, `/agenda/:id/roteiro`, `/ministerios/:id/manual` | `escala_mes`, `gerar_escala`, `publicar_escala`, trocas, `roteiro`, `salvar_roteiro` |
 | **raizes** | telas | `/visitante` (pública), `/cartao-visitante`, `/raizes`, `/raizes/:id` | `registrar_visitante` (anon), `raizes_lista`, `visitante_detalhe`, `definir_responsavel_visitante`, `encaminhar_visitante_gc`. `svgQR` é reutilizado pelo Pix |
@@ -165,6 +165,7 @@ Helpers locais (`rpc<T>`, `executar`, `carregando`, `plural`) aparecem **copiado
 | `…14110000_fase1c_relatorio_culto` / `…15…inscricoes` | relatório do culto e visitantes; inscrições, Pix manual, bucket `comprovantes` |
 | `…16100000_fase1c_escalas` | escalas, indisponibilidades, trocas, músicas, roteiro, manual |
 | `…17…discipulado`, `…18…raizes_funil`, `…19…trilho`, `…20…cursos`, `…21…devocional` | Fase 2 (ver Guia de navegação) |
+| `…22100000_fase2_lembretes_cultura` | config `lembretes_cultura`, cron `lembretes-cultura` (06:00 local) → `agendar_lembretes_cultura`; categoria `cultura` ignora a preferência da pessoa (`publico_da_notificacao` redefinida) |
 
 **Modelo de permissão**
 

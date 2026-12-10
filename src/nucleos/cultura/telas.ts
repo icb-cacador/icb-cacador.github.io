@@ -1,6 +1,7 @@
 // Telas do núcleo Cultura: "Nossa Cultura" e o editor de textos (Pastor/ADM).
 import { avisar, h, icone, mensagemDeErro, publico, trocar } from '../base/dom';
 import { pode } from '../base/sessao';
+import { linkCompartilharCard } from './card';
 import { carregarCultura, doTipo, salvarConteudo, type ConteudoCultura } from './dados';
 
 function carregando(alvo: HTMLElement) {
@@ -34,6 +35,7 @@ export async function telaNossaCultura(alvo: HTMLElement) {
       visao && cartaoDestaque('Visão', visao.texto),
       missao && cartaoDestaque('Missão', missao.texto),
     ),
+    visao && linkCompartilharCard(visao.id, 'Compartilhar visão e missão'),
 
     declaracao && h('section', { class: 'cartao' },
       h('h2', null, declaracao.titulo),

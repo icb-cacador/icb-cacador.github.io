@@ -30,6 +30,8 @@ import { avatar } from './nucleos/pessoas/telas';
 import { supabaseConfigurado } from './nucleos/base/supabase';
 import { telaAuditoria } from './nucleos/auditoria/telas';
 import { telaEditarCultura, telaNossaCultura } from './nucleos/cultura/telas';
+import { telaCardCultura } from './nucleos/cultura/card';
+import { telaLembretesCultura } from './nucleos/cultura/lembretes';
 import { telaGerirPessoas } from './nucleos/pessoas/telas';
 import { telaPerfil, telaPerfilSecao } from './nucleos/pessoas/perfil';
 import { telaFamilia, telaFilho } from './nucleos/pessoas/familia';
@@ -127,6 +129,9 @@ const rotas: Rota[] = [
   { caminho: '/discipulado/:id', titulo: 'Discipulado', aba: 'crescer', voltar: '/discipulado', render: telaDiscipuladoDetalhe },
   { caminho: '/mais', titulo: 'Mais', aba: 'mais', render: telaMais },
   { caminho: '/cultura', titulo: 'Nossa Cultura', aba: 'crescer', publica: true, voltar: '/crescer', render: telaNossaCultura },
+  { caminho: '/cultura/card/:id', titulo: 'Compartilhar', aba: 'inicio', publica: true, voltar: '/', render: telaCardCultura },
+  { caminho: '/gestao/lembretes-cultura', titulo: 'Lembretes de cultura', aba: 'mais', voltar: '/mais',
+    permissao: ['cultura', 'lembretes'], render: telaLembretesCultura },
   { caminho: '/cultura/editar', titulo: 'Editar Nossa Cultura', aba: 'mais', voltar: '/cultura',
     permissao: ['cultura', 'editar'], render: telaEditarCultura },
   { caminho: '/perfil', titulo: 'Meu perfil', aba: 'mais', voltar: '/mais', render: telaPerfil },

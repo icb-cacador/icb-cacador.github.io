@@ -1486,3 +1486,18 @@ a.visitante-cabeca { text-decoration: none; color: inherit; }
 .dias-plano { font-family: ui-monospace, monospace; font-size: 0.9rem; }
 .cartao-frase .rotulo { margin: 0 0 0.35rem; }
 .frase-cultura { margin: 0; font-family: var(--fonte-titulo); font-style: italic; font-size: 1.15rem; line-height: 1.45; }
+
+/* ---------- Lembretes de cultura: card para compartilhar ---------- */
+.link-compartilhar { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.6rem; font-weight: 600; color: var(--destaque); text-decoration: none; }
+.link-compartilhar:hover { text-decoration: underline; }
+.card-cultura { display: flex; flex-direction: column; align-items: center; gap: 1.2rem; }
+.card-cultura-imagem { width: auto; max-width: 100%; height: auto; max-height: 68vh; border-radius: var(--raio); box-shadow: var(--sombra); }
+.card-cultura-acoes { width: 100%; max-width: 24rem; display: flex; flex-direction: column; gap: 0.6rem; text-align: center; }
+.datas-especiais { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.75rem; }
+.data-especial { display: grid; grid-template-columns: 9.5rem 1fr auto; gap: 0.5rem; align-items: center; }
+.data-especial .botao-icone { font-size: 1.4rem; line-height: 1; }
+.lista-lembretes li { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
+.lista-lembretes li > span { display: flex; flex-direction: column; }
+.lista-lembretes small { color: var(--texto-suave); }
+.lista-lembretes .link-compartilhar { margin-top: 0; white-space: nowrap; }
+@media (max-width: 30rem) { .data-especial { grid-template-columns: 1fr auto; } .data-especial input[type='text'] { grid-column: 1 / -1; grid-row: 2; } }
