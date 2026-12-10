@@ -1,6 +1,16 @@
 # Changelog
 
-## [0.20.0] — não publicado — Fase 2, Etapa 7: Questionários e boletim dos Cursos
+## [0.21.0] — não publicado — Fase 3, Etapa 1: Louvor — banco de músicas
+
+- **Mais → Louvor** (equipe do Louvor, pastores e ADM): banco de músicas com busca por título, artista ou trecho da letra, e filtro por marcador (Adoração, Celebração, Santa Ceia…). Cada música mostra o tom, o BPM e em quantos cultos já entrou.
+- **Cifra**: a liderança do Louvor cola a cifra do jeito que vem do Cifra Club (acordes na linha de cima da letra); o app reconhece sozinho acordes, seções ([Refrão], [Intro]) e tablaturas. Botão para procurar a cifra na internet e campo para guardar o link da página.
+- **Mudar o tom**: botões −½ e +½ trocam todos os acordes mantendo cada um sobre a mesma sílaba, com a grafia do tom (Bb e não A#). O tom escolhido fica guardado no aparelho de cada um.
+- **Modo palco**: tela cheia escura com letra grande, a tela não apaga, rolagem automática com velocidade ajustável (tocar na letra pausa) e opção "Só letra" para quem canta.
+- **Histórico**: os últimos cultos em que a música entrou no roteiro, com o tom usado. Música que já entrou em roteiro não pode ser apagada.
+- Quem monta o roteiro do culto continua cadastrando música nova por lá (só título, artista, tom e link); a cifra e as alterações ficam com a liderança do Louvor.
+- **Botão "Atualizar"** da faixa de nova versão: agora mostra "Atualizando…" e, se a troca demorar (internet fraca), recarrega sozinho em 5 segundos.
+
+## [0.20.0] — 2026-12-10 — Fase 2, Etapa 7: Questionários e boletim dos Cursos
 
 - **Questionários do curso**: quem ensina ou cuida do curso monta uma vez e vale para todas as turmas. Perguntas de múltipla escolha, verdadeiro ou falso (corrigidas na hora) e abertas (o professor corrige). Cada questionário pode abrir desde o início ou depois da aula N.
 - **Responder**: até 3 tentativas, vale a maior nota. Depois de enviar, a pessoa vê o que acertou; as respostas certas aparecem com nota máxima, depois da 3ª tentativa ou com a turma encerrada. Com pergunta aberta esperando correção, não dá para refazer até o professor corrigir.

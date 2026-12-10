@@ -447,6 +447,58 @@ Teremos café da manhã para todos.`, null, 'Helena Prado', `now() - interval '5
       { titulo: 'Oração e encerramento', duracao_min: 10, responsavel_texto: 'Pastores' },
     ])]);
   }
+  // Banco de músicas do Louvor: marcadores e BPM; cifras de exemplo (letras escritas para a demonstração)
+  for (const [titulo, artista, bpm, marcadores] of [
+    ['Grande é o Senhor', 'Adhemar de Campos', 76, ['Celebração']], ['Bondade de Deus', 'Isaías Saad', 68, ['Adoração']],
+    ['Lugar Secreto', 'Gabriela Rocha', 64, ['Adoração']], ['Ao único', 'Aline Barros', 70, ['Adoração', 'Ofertório']],
+  ] as [string, string, number, string[]][]) {
+    const id = (await q(`select id from musicas where titulo = $1 and artista = $2`, [titulo, artista])).rows[0]?.id;
+    if (id) await como('Gabriel Rech', 'select salvar_musica($1, $2)', [id, JSON.stringify({ bpm, marcadores })]);
+  }
+  await como('Gabriel Rech', 'select salvar_musica(null, $1)', [JSON.stringify({
+    titulo: 'Manhã de Graça', artista: 'Exemplo da demonstração', tom: 'G', bpm: 72, marcadores: ['Adoração', 'Santa Ceia'], novo: true,
+    cifra: `[Intro] G  D/F#  Em  C
+
+G              D/F#
+Quando o dia amanhece
+Em             C
+Tua graça me alcança
+G              D/F#
+Cada passo que eu dou
+Em        C        D
+É sustentado em Ti
+
+[Refrão]
+C          G
+Tu és fiel, Senhor
+D              Em
+Teu amor não muda
+C          G        D/F#  Em
+Em Ti eu vou descansar
+C      D       G
+Hoje e sempre, amém
+
+[Final] C  D  G` })]);
+  await como('Gabriel Rech', 'select salvar_musica(null, $1)', [JSON.stringify({
+    titulo: 'Casa de Festa', artista: 'Exemplo da demonstração', tom: 'D', bpm: 120, marcadores: ['Celebração'], novo: true,
+    cifra: `[Intro] D  A  Bm  G  (2x)
+
+D                A
+Abre a porta e entra
+Bm               G
+Tem lugar pra você
+D                A
+Nesta casa tem festa
+Bm         G        A
+Porque Deus está aqui
+
+[Refrão]
+G        D
+Pula, canta
+A             Bm
+Celebra o Senhor
+G          D         A
+A alegria é nossa força` })]);
   await como('Gabriel Rech', 'select salvar_manual_ministerio($1, $2)', [min['Louvor'],
     '# Antes do culto\n- Ensaio na quinta, 19h30, com o repertório do roteiro\n- Chegar 1 hora antes no domingo para passar o som\n- Oração com a equipe 15 minutos antes\n\n# Durante\nConduzimos a igreja a adorar, não a assistir. Olhos na igreja, não no celular.\n\n# Depois\n- Desligar e guardar os instrumentos\n- Avisar a liderança se algo precisar de conserto']);
 

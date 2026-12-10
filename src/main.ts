@@ -46,6 +46,7 @@ import { telaAviso, telaAvisos, telaNovoAviso } from './nucleos/comunicacao/avis
 import { cartoesCrescer, telaAnotacoes, telaDevocional, telaGestaoDevocional, telaGestaoLeitura, telaLeitura } from './nucleos/devocional/devocional';
 import { cartaoCursosCrescer, telaCursos, telaTurma, telaVerificarCertificado } from './nucleos/cursos/cursos';
 import { telaMontarQuestionarios, telaQuestionario, telaRespostasQuestionario } from './nucleos/cursos/questionarios';
+import { telaEditarMusica, telaLouvor, telaMusica } from './nucleos/louvor/louvor';
 import { cartaoTrilhoCrescer, telaAprovacoesTrilho, telaEditarTrilho, telaTrilho } from './nucleos/trilho/trilho';
 import { telaCartaoVisitante, telaQRVisitante, telaRaizes, telaVisitante } from './nucleos/raizes/telas';
 import {
@@ -95,6 +96,10 @@ const rotas: Rota[] = [
   { caminho: '/gc/:id/multiplicar', titulo: 'Multiplicar grupo', aba: 'gc', voltar: '/gc/:id', render: telaMultiplicar },
   { caminho: '/ministerios', titulo: 'Ministérios', aba: 'mais', voltar: '/mais', render: telaMinisterios },
   { caminho: '/ministerios/:id', titulo: 'Ministério', aba: 'mais', voltar: '/ministerios', render: telaGrupo },
+  { caminho: '/louvor', titulo: 'Louvor', aba: 'mais', voltar: '/mais', render: telaLouvor },
+  { caminho: '/louvor/nova', titulo: 'Nova música', aba: 'mais', voltar: '/louvor', render: telaEditarMusica },
+  { caminho: '/louvor/:id', titulo: 'Música', aba: 'mais', voltar: '/louvor', render: telaMusica },
+  { caminho: '/louvor/:id/editar', titulo: 'Editar música', aba: 'mais', voltar: '/louvor/:id', render: telaEditarMusica },
   { caminho: '/agenda', titulo: 'Agenda', aba: 'agenda', render: telaAgenda },
   { caminho: '/agenda/novo', titulo: 'Novo evento', aba: 'agenda', voltar: '/agenda', render: telaFormEvento },
   { caminho: '/agenda/fixos', titulo: 'Cultos fixos', aba: 'agenda', voltar: '/agenda', render: telaCultosFixos },
@@ -297,7 +302,14 @@ const atualizarSW = registerSW({
   onNeedRefresh() {
     const faixa = h('div', { class: 'faixa-atualizar', role: 'alert' },
       h('span', null, 'Há uma nova versão do app.'),
-      h('button', { class: 'botao botao-claro', type: 'button', onclick: () => atualizarSW(true) }, 'Atualizar'),
+      h('button', { class: 'botao botao-claro', type: 'button', onclick: (e: Event) => {
+        // Mostra que está trabalhando; se a troca demorar (internet fraca), recarrega mesmo assim
+        const b = e.currentTarget as HTMLButtonElement;
+        b.disabled = true;
+        b.textContent = 'Atualizando…';
+        void atualizarSW(true);
+        window.setTimeout(() => window.location.reload(), 5000);
+      } }, 'Atualizar'),
     );
     document.body.appendChild(faixa);
   },

@@ -1552,3 +1552,62 @@ a.visitante-cabeca { text-decoration: none; color: inherit; }
 .opcoes-fixas { margin: 0.25rem 0 0; padding-left: 1.1rem; font-size: 0.92rem; }
 .opcao-certa { color: var(--ok); font-weight: 600; }
 .editor-config .campo-pontos { width: 3.8rem !important; }
+
+/* Louvor: banco de músicas, cifra e modo palco */
+.lista-musicas { display: flex; flex-direction: column; gap: 0.6rem; }
+.item-musica > div { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.item-musica strong { font-size: 1.05rem; }
+.tom-selo { display: inline-grid; place-items: center; min-width: 2.6rem; height: 2.6rem; padding: 0 0.4rem; border-radius: 0.7rem;
+  background: var(--destaque-suave); color: var(--destaque); font-weight: 700; font-size: 1.05rem; flex-shrink: 0; }
+.chips-rolagem { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 0.25rem; margin-top: 0.75rem; scrollbar-width: none; }
+.chips-rolagem .chip { flex-shrink: 0; }
+.chips-pequenos { flex-wrap: wrap; margin: -0.25rem 0 0.75rem; }
+.chips-pequenos .chip { min-height: 2.1rem; font-size: 0.85rem; padding: 0.2rem 0.75rem; }
+.musica-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
+.musica-topo h2 { margin-bottom: 0.15rem; }
+.musica-topo p { margin: 0; }
+.musica-dados { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.75rem 0 0; }
+.musica-dados .tom-selo { height: 2rem; min-width: 2.2rem; font-size: 0.95rem; }
+.selo-claro { background: var(--fundo); color: var(--texto-suave); border: 1px solid var(--borda); text-transform: none; letter-spacing: 0; font-size: 0.8rem; }
+.musica-links { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0.75rem 0 0; font-weight: 600; }
+.cifra-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.9rem; }
+.cifra-opcoes { display: flex; align-items: center; gap: 0.75rem; }
+.cifra-opcoes label { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.9rem; cursor: pointer; }
+.controle-tom, .tamanho-letra { display: inline-flex; align-items: center; gap: 0.35rem; }
+.tom-atual { min-width: 4.6rem; text-align: center; font-weight: 700; color: var(--destaque); }
+.controle-tom .botao-link { font-size: 0.85rem; }
+.botao-tom { min-width: 2.6rem; min-height: 2.4rem; border-radius: 0.6rem; border: 1px solid var(--borda); background: var(--superficie);
+  color: var(--texto); font: inherit; font-weight: 700; cursor: pointer; }
+.botao-tom:active { background: var(--destaque-suave); }
+.cifra { --cifra-escala: 1; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'Roboto Mono', monospace;
+  font-size: calc(0.9rem * var(--cifra-escala)); line-height: 1.45; white-space: pre; overflow-x: auto; margin-bottom: 1rem; }
+.cifra-acordes { color: var(--destaque); font-weight: 700; }
+.cifra-secao { color: var(--texto-suave); font-weight: 700; }
+.cifra-tab { color: var(--texto-suave); }
+.cifra-vazia { height: 0.8em; }
+.cifra-entrada { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'Roboto Mono', monospace; font-size: 0.85rem; white-space: pre; overflow-x: auto; }
+.previa-cifra { margin-bottom: 1rem; }
+.previa-cifra summary { cursor: pointer; font-weight: 600; color: var(--destaque); margin-bottom: 0.5rem; }
+.cifra-previa { max-height: 22rem; overflow: auto; border: 1px solid var(--borda); border-radius: var(--raio); padding: 0.75rem; }
+.campo-curto { max-width: 8rem; }
+
+body.palco-aberto { overflow: hidden; }
+.palco { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; background: #111514; color: #f2efe8; }
+.palco-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem;
+  padding-top: max(0.5rem, env(safe-area-inset-top)); background: #1b211f; border-bottom: 1px solid #2c3532; }
+.palco-grupo { display: inline-flex; align-items: center; gap: 0.3rem; }
+.botao-palco { min-width: 2.6rem; min-height: 2.6rem; padding: 0 0.6rem; border-radius: 0.6rem; border: 1px solid #36423e; background: #232b29;
+  color: #f2efe8; font: inherit; font-weight: 700; cursor: pointer; }
+.botao-palco[aria-pressed='true'] { background: #7fbdb8; border-color: #7fbdb8; color: #111514; }
+.palco .botao-tom { background: #232b29; border-color: #36423e; color: #f2efe8; }
+.palco .tom-atual { color: #f4c76b; }
+.palco .controle-tom .botao-link { color: #7fbdb8; }
+.palco-velocidade { min-width: 1.4rem; text-align: center; font-weight: 700; color: #b9c4c0; }
+.palco-rolagem { flex: 1; overflow: auto; padding: 1rem 1rem 40vh; padding-bottom: max(40vh, env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; }
+.palco-titulo { color: #f2efe8; font-size: 1.3rem; margin-bottom: 1rem; }
+.cifra-palco { font-size: calc(1rem * var(--cifra-escala)); }
+.cifra-palco .cifra-acordes { color: #f4c76b; }
+.cifra-palco .cifra-secao, .cifra-palco .cifra-tab { color: #9fb0ab; }
+.palco-fim { text-align: center; color: #6d7d78; margin-top: 2rem; }
+.cifra.so-letra { white-space: pre-wrap; font-family: var(--fonte-texto); font-size: calc(1.05rem * var(--cifra-escala)); }
+.cifra-palco.so-letra { font-size: calc(1.35rem * var(--cifra-escala)); }
