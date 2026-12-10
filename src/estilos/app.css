@@ -1501,3 +1501,54 @@ a.visitante-cabeca { text-decoration: none; color: inherit; }
 .lista-lembretes small { color: var(--texto-suave); }
 .lista-lembretes .link-compartilhar { margin-top: 0; white-space: nowrap; }
 @media (max-width: 30rem) { .data-especial { grid-template-columns: 1fr auto; } .data-especial input[type='text'] { grid-column: 1 / -1; grid-row: 2; } }
+
+/* Questionários dos Cursos */
+.lista-questionarios { list-style: none; margin: 0.5rem 0 1rem; padding: 0; display: flex; flex-direction: column; }
+.questionario { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.7rem 0; border-bottom: 1px solid var(--borda); }
+.questionario:last-child { border-bottom: 0; }
+.questionario > div { display: flex; flex-direction: column; min-width: 0; }
+.questionario > a { flex-shrink: 0; }
+.questionario-pendente strong::before { content: ''; display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--destaque); margin-right: 0.4rem; vertical-align: middle; }
+.boletim-numeros { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 0.5rem 0; }
+.boletim-numeros > div { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; padding: 0.75rem; border-radius: 0.75rem; background: var(--destaque-suave); }
+.boletim-valor { font-family: var(--fonte-titulo); font-size: 1.9rem; font-weight: 700; line-height: 1; color: var(--destaque); }
+.boletim-numeros small { font-size: 0.8rem; color: var(--texto-suave); }
+.tabela-boletim td.ok { color: var(--ok); font-weight: 600; }
+.tabela-boletim td.abaixo { color: var(--erro); font-weight: 600; }
+.lista-tentativas { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.lista-tentativas li { display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0; border-bottom: 1px solid var(--borda); font-size: 0.92rem; }
+.lista-tentativas li:last-child { border-bottom: 0; }
+.lista-questoes { margin: 0.5rem 0 1rem; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 1rem; }
+.questao p { margin: 0.2rem 0; }
+.questao-enunciado { font-weight: 600; }
+.questao-certa > p:nth-child(2) { color: var(--ok); }
+.questao-errada > p:nth-child(2) { color: var(--erro); }
+.questao-falta .questao-enunciado { color: var(--erro); }
+.questao textarea { width: 100%; }
+.opcoes { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 0.35rem; }
+.opcao-resposta { padding: 0.35rem 0.7rem; border: 1px solid var(--borda); border-radius: 0.6rem; background: var(--superficie); }
+.opcao-resposta:has(input:checked) { border-color: var(--destaque); background: var(--destaque-suave); }
+.resposta-aberta { white-space: pre-wrap; padding: 0.6rem 0.75rem; border-radius: 0.6rem; background: var(--destaque-suave); font-size: 0.95rem; }
+.resumo-tentativa { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; cursor: pointer; }
+.linha-pontos { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; font-size: 0.9rem; margin-top: 0.4rem; }
+.campo-pontos { width: 5rem !important; flex: none; }
+.linha-pontos span { white-space: nowrap; }
+.cabecalho-questionario { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
+.cabecalho-questionario h3 { margin: 0 0 0.2rem; }
+.linha-nota { align-items: flex-end; }
+.linha-nota .campo { margin-bottom: 0; }
+.lista-editor { list-style: none; margin: 0.5rem 0 1rem; padding: 0; display: flex; flex-direction: column; gap: 0.9rem; }
+.editor-questao { padding: 0.8rem; border: 1px solid var(--borda); border-radius: 0.8rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.editor-questao textarea { width: 100%; }
+.editor-topo { display: flex; align-items: center; gap: 0.5rem; }
+.editor-config { display: flex; align-items: center; gap: 0.6rem; }
+.editor-config select { flex: 1; min-width: 0; }
+.editor-topo strong { flex: 1; }
+.campo-inline { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.85rem; color: var(--texto-suave); }
+.editor-opcoes { display: flex; flex-direction: column; gap: 0.35rem; }
+.editor-opcao { display: flex; align-items: center; gap: 0.5rem; }
+.editor-opcao input[type=radio] { width: 1.3rem; height: 1.3rem; accent-color: var(--destaque); flex-shrink: 0; }
+.editor-opcao input[type=text] { flex: 1; min-width: 0; }
+.opcoes-fixas { margin: 0.25rem 0 0; padding-left: 1.1rem; font-size: 0.92rem; }
+.opcao-certa { color: var(--ok); font-weight: 600; }
+.editor-config .campo-pontos { width: 3.8rem !important; }

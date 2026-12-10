@@ -157,11 +157,11 @@ describe('Agenda', () => {
     const ana = await agenda('ana', 14);
     expect(ana.some((e) => e.origem === 'evento' && e.tipo === 'culto')).toBe(true);
     const gc = ana.filter((e) => e.origem === 'grupo');
-    expect(gc.length).toBe(2);
+    expect([2, 3]).toContain(gc.length); // 14 dias pegam 2 ou 3 encontros semanais, conforme o dia em que o teste roda
     expect(gc[0].grupo_id).toBe(gcA);
     expect(gc[0].tipo).toBe('reuniao');
     expect(gc.every((e) => new Date(e.inicio).getUTCHours() === 22)).toBe(true); // 19h30 em Caçador
-    expect((await agenda('liderGC', 14)).filter((e) => e.origem === 'grupo')).toHaveLength(2);
+    expect((await agenda('liderGC', 14)).filter((e) => e.origem === 'grupo')).toHaveLength(gc.length);
     expect((await agenda('caio', 14)).filter((e) => e.origem === 'grupo')).toHaveLength(0);
   });
   it('está em ordem e vem com quem pode editar', async () => {

@@ -140,7 +140,7 @@ icb-cacador/
 | **raizes** | telas | `/visitante` (pública), `/cartao-visitante`, `/raizes`, `/raizes/:id` | `registrar_visitante` (anon), `raizes_lista`, `visitante_detalhe`, `definir_responsavel_visitante`, `encaminhar_visitante_gc`. `svgQR` é reutilizado pelo Pix |
 | **discipulado** | discipulado | `/discipulado`, `/discipulado/:id`, `/arvore`, `/cuidado`, `/guia` | `meu_discipulado`, `definir_discipulador`, `registrar_encontro_discipulado`, `alertas_discipulado` |
 | **trilho** | trilho | `/trilho`, `/trilho/pessoa/:id`, `/trilho/aprovacoes`, `/trilho/editar` | `meu_trilho`, `informar_requisito`, `confirmar_requisito`, `decidir_aprovacao_trilho`, `fila_trilho`, `salvar_trilho` |
-| **cursos** | cursos | `/cursos`, `/cursos/turma/:id`, `/certificado/:codigo` (pública) | `cursos_lista`, `turma_detalhe`, `salvar_aula`, `marcar_presenca`, `encerrar_turma`, `verificar_certificado` (anon) |
+| **cursos** | cursos, questionarios | `/cursos`, `/cursos/turma/:id`, `/cursos/turma/:id/questionarios` (montar), `…/questionario/:q` (responder), `…/respostas/:q` (corrigir), `/certificado/:codigo` (pública) | `cursos_lista`, `turma_detalhe`, `salvar_aula`, `marcar_presenca`, `encerrar_turma`, `verificar_certificado` (anon); questionários: `questionarios_turma`, `questionarios_curso`, `salvar_questionario`, `abrir_questionario`, `enviar_respostas`, `respostas_questionario`, `corrigir_tentativa`, `salvar_nota_minima` |
 | **devocional** | devocional | `/devocional[/:data]`, `/leitura`, `/anotacoes`, `/gestao/devocional`, `/gestao/leitura` | `devocional_do_dia`, `salvar_reflexao`, `compartilhar_reflexao`, `leitura_hoje`, `marcar_leitura`, `salvar_plano_leitura` |
 | **biblia** | biblia (puro), links (DOM) | — | `acharReferencias`, `lerReferencia`, `linkBiblia` (bible.com: NVI 129, NAA 1840), `gerarPlano`; a versão fica em `localStorage['icb-versao-biblia']` |
 | **auditoria** | telas | `/gestao/auditoria` | tabela `auditoria` |
@@ -166,6 +166,7 @@ Helpers locais (`rpc<T>`, `executar`, `carregando`, `plural`) aparecem **copiado
 | `…16100000_fase1c_escalas` | escalas, indisponibilidades, trocas, músicas, roteiro, manual |
 | `…17…discipulado`, `…18…raizes_funil`, `…19…trilho`, `…20…cursos`, `…21…devocional` | Fase 2 (ver Guia de navegação) |
 | `…22100000_fase2_lembretes_cultura` | config `lembretes_cultura`, cron `lembretes-cultura` (06:00 local) → `agendar_lembretes_cultura`; categoria `cultura` ignora a preferência da pessoa (`publico_da_notificacao` redefinida) |
+| `…23100000_fase2_questionarios` | `questionarios`, `questoes`, `tentativas` (só via RPC); `cursos.nota_minima`, `matriculas.nota`; `encerrar_turma`, `concluir_matricula_interno` e `certificado` redefinidas (aprovação = frequência e nota, via `aprovado_no_curso`) |
 
 **Modelo de permissão**
 

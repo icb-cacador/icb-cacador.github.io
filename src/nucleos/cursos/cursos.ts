@@ -5,6 +5,7 @@ import { estado } from '../base/sessao';
 import { supabase } from '../base/supabase';
 import { PROPOSITOS } from '../agenda/agenda';
 import { dataBR } from '../pessoas/dados';
+import { secaoQuestionarios } from './questionarios';
 
 type StatusMatricula = 'ativa' | 'concluida' | 'nao_concluiu' | 'cancelada';
 interface TurmaResumo {
@@ -32,7 +33,7 @@ interface Turma {
   minha: { id: string; status: StatusMatricula; certificado: string | null; frequencia: number | null } | null;
   aulas: Aula[]; alunos: Aluno[] | null;
 }
-interface Certificado { nome: string; curso: string; descricao: string | null; turma: string; inicio: string | null; concluida_em: string; frequencia: number | null; codigo: string; professores: string | null }
+interface Certificado { nome: string; curso: string; descricao: string | null; turma: string; inicio: string | null; concluida_em: string; frequencia: number | null; nota?: number | null; codigo: string; professores: string | null }
 
 const STATUS: Record<StatusMatricula, string> = { ativa: 'Inscrito(a)', concluida: 'Concluído', nao_concluiu: 'Não concluiu', cancelada: 'Cancelada' };
 
@@ -294,7 +295,7 @@ export async function telaTurma(alvo: HTMLElement, params: Record<string, string
     } }, '+ Aula'),
     !podeVer && t.aulas.some((a) => a.tem_video) && h('p', { class: 'pequeno' }, 'Os vídeos aparecem para quem está inscrito.'));
 
-  trocar(alvo, topo, extras, aulas, t.ensino && t.alunos && secaoAlunos(t, recarregar));
+  trocar(alvo, topo, extras, aulas, podeVer && secaoQuestionarios(t.id), t.ensino && t.alunos && secaoAlunos(t, recarregar));
 }
 
 function itemAula(a: Aula, t: Turma, recarregar: () => unknown) {
@@ -437,7 +438,7 @@ function imprimirCertificado(c: Certificado) {
       h('p', { class: 'cert-texto' }, 'Certificamos que'),
       h('p', { class: 'cert-nome' }, c.nome),
       h('p', { class: 'cert-texto' }, 'concluiu o ', h('strong', null, c.curso),
-        `, na ${c.turma}${c.frequencia != null ? `, com ${c.frequencia}% de frequência` : ''}.`),
+        `, na ${c.turma}${c.frequencia != null ? `, com ${c.frequencia}% de frequência` : ''}${c.nota != null ? ` e nota ${c.nota}` : ''}.`),
       h('p', { class: 'cert-data' }, `Caçador, ${dataLonga(c.concluida_em)}.`),
       h('div', { class: 'cert-assinaturas' },
         h('div', null, h('span', null), h('small', null, c.professores ? `${c.professores.includes(',') ? 'Professores' : 'Professor(a)'}: ${c.professores}` : 'Professor(a)')),

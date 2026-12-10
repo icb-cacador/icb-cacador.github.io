@@ -1,6 +1,15 @@
 # Changelog
 
-## [0.19.0] — não publicado — Fase 2, Etapa 6: Lembretes de cultura
+## [0.20.0] — não publicado — Fase 2, Etapa 7: Questionários e boletim dos Cursos
+
+- **Questionários do curso**: quem ensina ou cuida do curso monta uma vez e vale para todas as turmas. Perguntas de múltipla escolha, verdadeiro ou falso (corrigidas na hora) e abertas (o professor corrige). Cada questionário pode abrir desde o início ou depois da aula N.
+- **Responder**: até 3 tentativas, vale a maior nota. Depois de enviar, a pessoa vê o que acertou; as respostas certas aparecem com nota máxima, depois da 3ª tentativa ou com a turma encerrada. Com pergunta aberta esperando correção, não dá para refazer até o professor corrigir.
+- **Correção**: o professor recebe aviso quando alguém responde pergunta aberta, dá os pontos de cada uma, e o aluno é avisado com a nota.
+- **Boletim**: o aluno vê frequência e nota na turma; quem ensina vê o boletim da turma toda. A nota é a média da melhor tentativa de cada questionário já liberado (liberado e não respondido conta zero).
+- **Nota mínima opcional** por curso (quem cuida do curso define): com ela, o certificado exige frequência **e** nota. A turma só encerra depois de corrigidas as respostas abertas. O certificado mostra a nota.
+- Teste da Agenda ajustado: a janela de 14 dias pega 2 ou 3 encontros do GC conforme o dia em que roda.
+
+## [0.19.0] — 2026-12-09 — Fase 2, Etapa 6: Lembretes de cultura
 
 - **Valor da semana** toda segunda às 7h e **uma característica da nossa cultura** toda quinta às 7h, por notificação, no mesmo rodízio do Início.
 - **Visão e missão** às 8h no aniversário da igreja ("A ICB Caçador faz N anos hoje!") e em datas especiais cadastradas pelo ADM.

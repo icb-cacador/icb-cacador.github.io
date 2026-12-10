@@ -544,6 +544,32 @@ Teremos café da manhã para todos.`, null, 'Helena Prado', `now() - interval '5
   }
   await como('Carlos Martello', 'select assisti_aula($1)', [aulasDemo[4]]);
   for (const a of aulasDemo.slice(0, 2)) await como('Helena Prado', 'select marcar_presenca($1, $2, true)', [a, ids['Carlos Martello']]);
+  // Questionários do Curso de Membresia (valem para todas as turmas) e algumas respostas
+  await q('update cursos set nota_minima = 70 where id = $1', [membresia]);
+  const qRevisao = (await como('Helena Prado', 'select salvar_questionario(null, $1, $2) id', [membresia, JSON.stringify({
+    titulo: 'Revisão: quem somos', instrucoes: 'Responda com base na 1ª aula. Você tem 3 tentativas.', apos_aula: 1,
+    questoes: [
+      { tipo: 'escolha', enunciado: 'Como a ICB Caçador se define?', opcoes: ['Uma empresa de eventos', 'Uma família para fazer parte', 'Um clube de amigos'], correta: 1, pontos: 2 },
+      { tipo: 'escolha', enunciado: 'Os Grupos da Casa são o lugar da comunhão no dia a dia.', opcoes: ['Verdadeiro', 'Falso'], correta: 0 },
+      { tipo: 'escolha', enunciado: 'Quantos são os propósitos da igreja?', opcoes: ['Três', 'Cinco', 'Sete'], correta: 1 },
+    ] })])).rows[0].id;
+  const qFinal = (await como('Helena Prado', 'select salvar_questionario(null, $1, $2) id', [membresia, JSON.stringify({
+    titulo: 'Salvação e batismo', apos_aula: 2,
+    questoes: [
+      { tipo: 'escolha', enunciado: 'O batismo é o que nos salva.', opcoes: ['Verdadeiro', 'Falso'], correta: 1, pontos: 2 },
+      { tipo: 'aberta', enunciado: 'Com suas palavras: por que você quer ser batizado(a) ou o que o seu batismo significou?', pontos: 3 },
+    ] })])).rows[0].id;
+  await como('Helena Prado', 'select salvar_questionario(null, $1, $2)', [membresia, JSON.stringify({
+    titulo: 'Aliança de Membresia', apos_aula: 4,
+    questoes: [{ tipo: 'aberta', enunciado: 'Qual compromisso da Aliança mais fala com você hoje? Por quê?', pontos: 2 }] })]);
+  const perguntas = async (qid: string) => (await q('select id from questoes where questionario_id = $1 order by ordem', [qid])).rows.map((r) => r.id as string);
+  const [r1, r2, r3] = await perguntas(qRevisao);
+  await como('Carlos Martello', 'select enviar_respostas($1, $2, $3)', [qRevisao, tAtual, JSON.stringify({ [r1]: 1, [r2]: 0, [r3]: 0 })]);
+  if (ids['Larissa Melo']) {
+    await como('Larissa Melo', 'select enviar_respostas($1, $2, $3)', [qRevisao, tAtual, JSON.stringify({ [r1]: 1, [r2]: 0, [r3]: 1 })]);
+    const [f1, f2] = await perguntas(qFinal);
+    await como('Larissa Melo', 'select enviar_respostas($1, $2, $3)', [qFinal, tAtual, JSON.stringify({ [f1]: 1, [f2]: 'Quero declarar publicamente que entreguei minha vida a Jesus e agora caminho com Ele e com esta família.' })]);
+  }
   const tVelha = (await como('Helena Prado', 'select salvar_turma(null, $1, $2) id', [membresia, JSON.stringify({ nome: 'Turma de outubro', local: 'Salão da igreja', professores: [ids['Helena Prado']] })])).rows[0].id;
   const aulaVelha = (await como('Helena Prado', `select salvar_aula(null, $1, jsonb_build_object('titulo', 'Encontro único', 'inicio', now() - interval '50 days')) id`, [tVelha])).rows[0].id;
   await como('Helena Prado', 'select matricular($1, $2)', [tVelha, ids['Sofia Ramos']]);

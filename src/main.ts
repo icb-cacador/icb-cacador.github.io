@@ -45,6 +45,7 @@ import { telaCulto, telaGestaoMinistracoes } from './nucleos/culto/telas';
 import { telaAviso, telaAvisos, telaNovoAviso } from './nucleos/comunicacao/avisos';
 import { cartoesCrescer, telaAnotacoes, telaDevocional, telaGestaoDevocional, telaGestaoLeitura, telaLeitura } from './nucleos/devocional/devocional';
 import { cartaoCursosCrescer, telaCursos, telaTurma, telaVerificarCertificado } from './nucleos/cursos/cursos';
+import { telaMontarQuestionarios, telaQuestionario, telaRespostasQuestionario } from './nucleos/cursos/questionarios';
 import { cartaoTrilhoCrescer, telaAprovacoesTrilho, telaEditarTrilho, telaTrilho } from './nucleos/trilho/trilho';
 import { telaCartaoVisitante, telaQRVisitante, telaRaizes, telaVisitante } from './nucleos/raizes/telas';
 import {
@@ -116,6 +117,9 @@ const rotas: Rota[] = [
   { caminho: '/gestao/leitura', titulo: 'Plano de leitura da igreja', aba: 'mais', voltar: '/leitura', permissao: ['leitura', 'gerir'], render: telaGestaoLeitura },
   { caminho: '/cursos', titulo: 'Cursos', aba: 'crescer', voltar: '/crescer', render: telaCursos },
   { caminho: '/cursos/turma/:id', titulo: 'Turma', aba: 'crescer', voltar: '/cursos', render: telaTurma },
+  { caminho: '/cursos/turma/:id/questionarios', titulo: 'Questionários', aba: 'crescer', voltar: '/cursos/turma/:id', render: telaMontarQuestionarios },
+  { caminho: '/cursos/turma/:id/questionario/:q', titulo: 'Questionário', aba: 'crescer', voltar: '/cursos/turma/:id', render: telaQuestionario },
+  { caminho: '/cursos/turma/:id/respostas/:q', titulo: 'Respostas', aba: 'crescer', voltar: '/cursos/turma/:id', render: telaRespostasQuestionario },
   { caminho: '/certificado', titulo: 'Verificar certificado', aba: 'inicio', publica: true, render: telaVerificarCertificado },
   { caminho: '/certificado/:codigo', titulo: 'Verificar certificado', aba: 'inicio', publica: true, render: telaVerificarCertificado },
   { caminho: '/trilho', titulo: 'Meu Trilho', aba: 'crescer', voltar: '/crescer', render: telaTrilho },
