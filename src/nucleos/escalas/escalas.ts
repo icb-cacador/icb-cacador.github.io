@@ -20,7 +20,7 @@ interface Minhas {
 }
 interface Funcao {
   id: string; nome: string; atuacao: string | null; quantidade: number; quando: 'cultos' | 'dia'; dias: number[];
-  momentos: string[]; define: 'lider' | 'pastores'; instrucoes: string; posso: boolean;
+  momentos: string[]; define: 'lider' | 'pastores'; instrucoes: string; posso: boolean; monta_repertorio?: boolean;
 }
 interface PessoaVaga { escala_id: string; pessoa_id: string; nome: string; status: Status; motivo: string | null; publicada: boolean; troca: string | null }
 interface Vaga { funcao_id: string; evento_id: string | null; data: string; inicio: string; titulo: string; pessoas: PessoaVaga[] }
@@ -139,6 +139,7 @@ export async function telaMinhasEscalas(alvo: HTMLElement): Promise<void> {
             if (motivo === null) throw Object.assign(new Error(''), { cancelado: true });
             await rpc('pedir_troca', { p_escala: e.id, p_motivo: motivo });
           }, 'Pedido de troca enviado. Você continua na escala até a troca ser aprovada.', recarregar) }, 'Pedir troca'),
+        e.evento_id && e.grupo.toLowerCase() === 'louvor' && h('a', { class: 'botao botao-secundario', href: `#/louvor/culto/${e.evento_id}` }, icone('musica', 18), 'Repertório'),
         e.evento_id && h('a', { class: 'botao-link', href: `#/agenda/${e.evento_id}/roteiro` }, 'Roteiro do culto'),
         e.status !== 'recusou' && h('button', { class: 'botao-link perigo', type: 'button', onclick: naoPosso }, 'Não posso')),
     );
@@ -265,7 +266,8 @@ export async function telaEscalaMes(alvo: HTMLElement, params: Record<string, st
     // já está em outra função deste ministério no mesmo momento do culto (ou no mesmo dia, sem culto)
     const ocupado = (p: PessoaEscalavel) => d.vagas.find((o) => o !== v && o.data === v.data && o.evento_id === v.evento_id
       && o.pessoas.some((x) => x.pessoa_id === p.id && x.status !== 'recusou')
-      && (!v.evento_id || (funcoes.get(o.funcao_id)?.momentos ?? []).some((m) => f.momentos.includes(m))));
+      && (!v.evento_id || (!f.monta_repertorio && !funcoes.get(o.funcao_id)?.monta_repertorio
+        && (funcoes.get(o.funcao_id)?.momentos ?? []).some((m) => f.momentos.includes(m)))));
     const motivo = (p: PessoaEscalavel) => (indisponivel(p) ? 'não pode' : ocupado(p) ? `já está em ${funcoes.get(ocupado(p)!.funcao_id)?.nome}` : '');
     const escolher = podeMexer && ocupadas < f.quantidade && candidatos.length > 0 && h('select', {
       class: 'escalar-select', 'aria-label': `Escalar em ${f.nome}`,
@@ -401,12 +403,13 @@ export async function secaoEscalaCulto(evento: { id: string; tipo: string; cance
 interface MusicaRoteiro { musica_id: string; titulo: string; artista: string; tom: string; link: string }
 interface ItemRoteiro {
   id?: string; titulo: string; duracao_min: number | null; observacao: string; funcao_id: string | null; funcao?: string | null;
-  responsavel_texto: string; responsaveis?: string[]; musicas: MusicaRoteiro[];
+  responsavel_texto: string; responsaveis?: string[]; musicas: MusicaRoteiro[]; louvor?: boolean;
 }
 interface Roteiro {
   posso_editar: boolean; escala: EscalaCulto[]; itens: ItemRoteiro[];
   funcoes: { id: string; nome: string; grupo: string }[] | null;
   anterior: { evento_id: string; titulo: string; inicio: string } | null;
+  ve_repertorio?: boolean; repertorio?: { existe: boolean; publicado: boolean };
 }
 interface MusicaBusca { id: string; titulo: string; artista: string; tom: string; link: string; vezes: number; ultima: string | null }
 
@@ -449,7 +452,8 @@ function desenharRoteiro(alvo: HTMLElement, ev: { id: string; titulo: string; in
               icone('musica', 16),
               h('span', null, h('strong', null, m.titulo), m.artista && h('small', null, m.artista)),
               m.tom && h('span', { class: 'tom' }, m.tom),
-              m.link && h('a', { href: m.link, target: '_blank', rel: 'noopener', class: 'botao-link' }, 'Abrir'))))));
+              m.link && h('a', { href: m.link, target: '_blank', rel: 'noopener', class: 'botao-link' }, 'Abrir')))),
+            i.louvor && r.ve_repertorio && h('a', { class: 'botao-link', href: `#/louvor/culto/${ev.id}` }, icone('musica', 16), ' Repertório e cifras')));
       }))
     : h('p', { class: 'pequeno' }, r.posso_editar ? 'O roteiro ainda não foi montado.' : 'O roteiro ainda não foi montado pela liderança.');
 
@@ -533,7 +537,10 @@ function editarRoteiro(alvo: HTMLElement, ev: { id: string; titulo: string; inic
       h('div', { class: 'grade-roteiro' }, h('label', { class: 'campo' }, 'O quê', titulo), h('label', { class: 'campo' }, 'Minutos', duracao)),
       h('label', { class: 'campo' }, 'Responsável', funcao, texto),
       obs,
-      editorMusicas(it, desenhar));
+      it.louvor || /louvor/i.test(it.titulo)
+        ? h('p', { class: 'pequeno' }, icone('musica', 16), ' As músicas vêm do repertório do Louvor. ',
+          h('a', { class: 'botao-link', href: `#/louvor/culto/${ev.id}` }, 'Abrir repertório'))
+        : editorMusicas(it, desenhar));
   };
 
   const salvar = executar(async () => {
@@ -541,7 +548,8 @@ function editarRoteiro(alvo: HTMLElement, ev: { id: string; titulo: string; inic
     await rpc('salvar_roteiro', { p_evento: ev.id, p_itens: itens.map((i) => ({
       titulo: i.titulo.trim(), duracao_min: i.duracao_min, funcao_id: i.funcao_id,
       responsavel_texto: i.funcao_id ? '' : i.responsavel_texto.trim(), observacao: i.observacao.trim(),
-      musicas: i.musicas.map((m) => ({ musica_id: m.musica_id, tom: m.tom })),
+      // No momento do louvor as músicas são do repertório; só guarda as antigas do roteiro se ainda não há repertório
+      musicas: (i.louvor || /louvor/i.test(i.titulo)) && r.repertorio?.existe ? [] : i.musicas.map((m) => ({ musica_id: m.musica_id, tom: m.tom })),
     })) });
   }, 'Roteiro salvo.', recarregar);
 

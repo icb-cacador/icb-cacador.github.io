@@ -109,8 +109,8 @@ export async function semearDemo(db: PGlite) {
   await servir('Raízes', 'Helena Prado', ['Acompanhamento'], true);
   await servir('Raízes', 'Renata Berger', ['Recepção', 'Contato com visitantes']);
   await servir('Raízes', 'Irene Bastos', ['Recepção', 'Contato com visitantes']);
-  await servir('Louvor', 'Gabriel Rech', ['Violão', 'Vocal'], true);
-  await servir('Louvor', 'Larissa Melo', ['Vocal', 'Teclado']);
+  await servir('Louvor', 'Gabriel Rech', ['Ministro(a)', 'Violão', 'Vocal'], true);
+  await servir('Louvor', 'Larissa Melo', ['Ministro(a)', 'Vocal', 'Teclado']);
   await servir('Louvor', 'Eduarda Prudente', ['Vocal']);
   await servir('Louvor', 'Josiane Kurtz', ['Vocal']);
   await servir('Louvor', 'Sofia Ramos', ['Vocal']); // Visitante: ainda não entra na escala
@@ -499,6 +499,20 @@ A             Bm
 Celebra o Senhor
 G          D         A
 A alegria é nossa força` })]);
+  // Repertório do próximo domingo (publicado pela liderança), anotação da equipe e nota pessoal
+  if (proximo) {
+    const mid = async (t: string) => (await q(`select id from musicas where titulo = $1`, [t])).rows[0].id as string;
+    await como('Gabriel Rech', 'select salvar_repertorio($1, $2)', [proximo, JSON.stringify({
+      recado: 'Ensaio na quinta, 19h30. Chegar 8h no domingo para passar o som.', publicar: true,
+      musicas: [
+        { musica_id: await mid('Casa de Festa'), tom: 'E', observacao: 'Abertura animada, bateria entra no refrão.' },
+        { musica_id: await mid('Grande é o Senhor') },
+        { musica_id: await mid('Manhã de Graça'), tom: 'A', observacao: 'Começa só voz e violão.' },
+        { musica_id: await mid('Bondade de Deus'), tom: 'G' },
+      ] })]);
+    await como('Gabriel Rech', 'select salvar_anotacao_equipe($1, $2)', [await mid('Manhã de Graça'), 'A ponte é 2x. No final, só teclado e voz.']);
+    await como('Gabriel Rech', 'select salvar_nota_pessoal($1, $2)', [await mid('Manhã de Graça'), 'Capo 2 no violão.']);
+  }
   await como('Gabriel Rech', 'select salvar_manual_ministerio($1, $2)', [min['Louvor'],
     '# Antes do culto\n- Ensaio na quinta, 19h30, com o repertório do roteiro\n- Chegar 1 hora antes no domingo para passar o som\n- Oração com a equipe 15 minutos antes\n\n# Durante\nConduzimos a igreja a adorar, não a assistir. Olhos na igreja, não no celular.\n\n# Depois\n- Desligar e guardar os instrumentos\n- Avisar a liderança se algo precisar de conserto']);
 

@@ -7,31 +7,40 @@ import { supabase } from '../base/supabase';
 import { classificar, distanciaTons, limparCifra, normalizarSemitons, tomValido, transporCifra, transporTom, type Linha } from './cifra';
 
 interface ItemLista { id: string; titulo: string; artista: string; tom: string; bpm: number | null; marcadores: string[]; tem_cifra: boolean; vezes: number; ultima: string | null }
+interface CultoLouvor { evento_id: string; titulo: string; inicio: string; publicado: boolean; musicas: number; ministro: string | null; minhas_funcoes: string[]; posso_editar: boolean }
 interface Lista { posso_editar: boolean; marcadores: string[]; musicas: ItemLista[] }
 interface Musica {
   id: string; titulo: string; artista: string; tom: string; bpm: number | null; link: string; link_cifra: string; marcadores: string[]; cifra: string;
   atualizado_em: string; atualizado_por: string | null; posso_editar: boolean; vezes: number;
+  anotacao_equipe: string; posso_anotar: boolean; minha_nota: string;
   historico: { evento_id: string; titulo: string; inicio: string; tom: string }[];
 }
 
-async function rpc<T = unknown>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+export async function rpc<T = unknown>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args);
   if (error) throw error;
   return data as T;
 }
-const carregando = (alvo: HTMLElement) => { if (!alvo.childElementCount) trocar(alvo, h('div', { class: 'carregando' }, 'Carregando…')); };
-const erro = (alvo: HTMLElement, titulo: string, e: unknown) => trocar(alvo, h('section', { class: 'cartao' }, h('h2', null, titulo), h('p', null, mensagemDeErro(e))));
-const dataCurta = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: '2-digit' });
+export const carregando = (alvo: HTMLElement) => { if (!alvo.childElementCount) trocar(alvo, h('div', { class: 'carregando' }, 'Carregando…')); };
+export const erro = (alvo: HTMLElement, titulo: string, e: unknown) => trocar(alvo, h('section', { class: 'cartao' }, h('h2', null, titulo), h('p', null, mensagemDeErro(e))));
+export const diaSemana = (iso: string) => {
+  const d = new Date(iso);
+  const dia = d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'short' }).replace('.', '');
+  const data = d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' });
+  const hora = d.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }).replace(':00', 'h').replace(':', 'h');
+  return [`${dia} ${data}`, hora] as const;
+};
+export const dataCurta = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: '2-digit' });
 
 // Preferências deste aparelho: tamanho da letra, só letra, velocidade da rolagem e o tom escolhido em cada música
 const CHAVE_PREFS = 'icb.louvor.prefs';
 interface PrefsLouvor { fonte: number; soLetra: boolean; velocidade: number; colunas: boolean }
-function lerPrefs(): PrefsLouvor {
+export function lerPrefs(): PrefsLouvor {
   const padrao: PrefsLouvor = { fonte: 1, soLetra: false, velocidade: 3, colunas: false };
   try { return { ...padrao, ...JSON.parse(localStorage.getItem(CHAVE_PREFS) ?? '{}') }; }
   catch { return padrao; }
 }
-const salvarPrefs = (p: PrefsLouvor) => localStorage.setItem(CHAVE_PREFS, JSON.stringify(p));
+export const salvarPrefs = (p: PrefsLouvor) => localStorage.setItem(CHAVE_PREFS, JSON.stringify(p));
 const chaveTom = (id: string) => `icb.louvor.tom.${id}`;
 const lerSemitons = (id: string) => normalizarSemitons(Number(localStorage.getItem(chaveTom(id))) || 0);
 const salvarSemitons = (id: string, s: number) => (s ? localStorage.setItem(chaveTom(id), String(s)) : localStorage.removeItem(chaveTom(id)));
@@ -44,7 +53,13 @@ export async function telaLouvor(alvo: HTMLElement): Promise<void> {
   const busca = h('input', { type: 'search', placeholder: 'Título, artista ou trecho da letra', 'aria-label': 'Buscar música' }) as HTMLInputElement;
   let marcador = '';
   let primeira: Lista;
-  try { primeira = await rpc<Lista>('musicas_louvor', { p_texto: '', p_marcador: '' }); } catch (e) { return erro(alvo, 'Louvor', e); }
+  let cultos: CultoLouvor[] = [];
+  try {
+    [primeira, cultos] = await Promise.all([
+      rpc<Lista>('musicas_louvor', { p_texto: '', p_marcador: '' }),
+      rpc<CultoLouvor[]>('cultos_louvor').catch(() => []),
+    ]);
+  } catch (e) { return erro(alvo, 'Louvor', e); }
 
   const lista = h('div', { class: 'lista-musicas' });
   const chips = h('div', { class: 'chips chips-rolagem', role: 'group', 'aria-label': 'Filtrar por marcador' });
@@ -71,6 +86,21 @@ export async function telaLouvor(alvo: HTMLElement): Promise<void> {
   desenharChips(primeira.marcadores);
   desenhar(primeira);
   trocar(alvo,
+    cultos.length > 0 && h('section', { class: 'cartao' },
+      h('h2', null, 'Próximos cultos'),
+      h('ul', { class: 'cultos-louvor' }, cultos.map((c, i) => h('li', { hidden: i >= 4 },
+        h('a', { href: `#/louvor/culto/${c.evento_id}`, class: 'culto-louvor' },
+          h('span', { class: 'culto-louvor-data' }, diaSemana(c.inicio)[0], h('br', null), diaSemana(c.inicio)[1]),
+          h('span', { class: 'culto-louvor-texto' },
+            h('strong', null, c.titulo),
+            h('small', null, [c.musicas ? `${c.musicas} música${c.musicas === 1 ? '' : 's'}` : 'Sem músicas',
+              c.ministro && `Ministro(a): ${c.ministro}`].filter(Boolean).join(' · ')),
+            c.minhas_funcoes.length > 0 && h('small', { class: 'culto-louvor-eu' }, `Você: ${c.minhas_funcoes.join(', ')}`)),
+          h('span', { class: `selo ${c.publicado ? 'selo-ok' : 'selo-claro'}` }, c.publicado ? 'Publicado' : c.posso_editar ? 'Montar' : 'Em montagem'))))),
+      cultos.length > 4 && h('button', { type: 'button', class: 'botao-link', style: 'margin-top:0.5rem', onclick: (e: Event) => {
+        alvo.querySelectorAll<HTMLElement>('.cultos-louvor li[hidden]').forEach((li) => { li.hidden = false; });
+        (e.target as HTMLElement).remove();
+      } }, `Ver mais ${cultos.length - 4} cultos`)),
     h('section', { class: 'cartao' },
       h('h2', null, 'Banco de músicas'),
       h('p', { class: 'pequeno' }, `${primeira.musicas.length} música${primeira.musicas.length === 1 ? '' : 's'} · cifra, tom e modo palco`),
@@ -83,7 +113,7 @@ export async function telaLouvor(alvo: HTMLElement): Promise<void> {
 // =====================================================================
 // Música: cifra com mudança de tom
 // =====================================================================
-function desenharCifra(linhas: Linha[], soLetra: boolean) {
+export function desenharCifra(linhas: Linha[], soLetra: boolean) {
   const visiveis = soLetra
     ? linhas.filter((l) => l.tipo !== 'acordes' && l.tipo !== 'tab').filter((l, i, a) => !(l.tipo === 'vazia' && a[i - 1]?.tipo === 'vazia'))
     : linhas;
@@ -114,7 +144,7 @@ function desenharCifra(linhas: Linha[], soLetra: boolean) {
  * Aplica o tamanho da letra. Em 2 colunas (com acordes), diminui o que for preciso para a linha
  * mais comprida caber na coluna sem rolar para o lado, já que os acordes não podem quebrar linha.
  */
-function ajustarEscala(corpo: HTMLElement, escala: number, prefs: PrefsLouvor) {
+export function ajustarEscala(corpo: HTMLElement, escala: number, prefs: PrefsLouvor) {
   corpo.classList.toggle('duas-colunas', prefs.colunas);
   corpo.style.setProperty('--cifra-escala', String(escala));
   if (!prefs.colunas || prefs.soLetra || !corpo.isConnected) return;
@@ -132,22 +162,35 @@ function ajustarEscala(corpo: HTMLElement, escala: number, prefs: PrefsLouvor) {
 }
 
 
-function controleTom(m: Musica, aoMudar: (s: number) => void) {
-  let s = lerSemitons(m.id);
+/** Tom de uma música na tela: o tom de partida, o deslocamento padrão e onde guardar a escolha. */
+export interface TomCifra { base: string; padrao: number; rotuloPadrao: string; ler: () => number; gravar: (s: number) => void }
+
+/** Tom guardado neste aparelho (tela da música): padrão é o tom original. */
+const tomDaMusica = (id: string, tom: string): TomCifra =>
+  ({ base: tom, padrao: 0, rotuloPadrao: 'Tom original', ler: () => lerSemitons(id), gravar: (s) => salvarSemitons(id, s) });
+
+export function controleTom(t: TomCifra, aoMudar: (s: number) => void) {
+  let s = t.ler();
   const rotulo = h('span', { class: 'tom-atual', 'aria-live': 'polite' });
-  const voltar = h('button', { type: 'button', class: 'botao-link', onclick: () => mudar(-s) }, 'Tom original');
+  const voltar = h('button', { type: 'button', class: 'botao-link', onclick: () => mudar(t.padrao - s) }, t.rotuloPadrao);
   const pintar = () => {
-    const destino = m.tom ? transporTom(m.tom, s) : '';
-    rotulo.textContent = m.tom ? (s ? `${m.tom} → ${destino}` : `Tom ${m.tom}`) : s ? `${s > 0 ? '+' : ''}${s / 2} tom` : 'Tom original';
-    voltar.style.display = s === 0 ? 'none' : '';
+    const destino = t.base ? transporTom(t.base, s) : '';
+    rotulo.textContent = t.base ? (s ? `${t.base} → ${destino}` : `Tom ${t.base}`) : s ? `${s > 0 ? '+' : ''}${s / 2} tom` : 'Tom original';
+    voltar.style.display = s === t.padrao ? 'none' : '';
   };
-  const mudar = (d: number) => { s = normalizarSemitons(s + d); salvarSemitons(m.id, s); pintar(); aoMudar(s); };
+  const mudar = (d: number) => { s = normalizarSemitons(s + d); t.gravar(s); pintar(); aoMudar(s); };
   pintar();
   return h('div', { class: 'controle-tom', role: 'group', 'aria-label': 'Mudar o tom' },
     h('button', { type: 'button', class: 'botao-tom', 'aria-label': 'Descer meio tom', onclick: () => mudar(-1) }, '−½'),
     rotulo,
     h('button', { type: 'button', class: 'botao-tom', 'aria-label': 'Subir meio tom', onclick: () => mudar(1) }, '+½'),
     voltar);
+}
+
+/** Recados que acompanham a cifra (observação do dia, anotação da equipe, nota pessoal). */
+export function notasCifra(notas: [string, string][]) {
+  const n = notas.filter(([, t]) => t.trim());
+  return n.length ? h('div', { class: 'cifra-notas' }, n.map(([rotulo, t]) => h('p', null, h('strong', null, `${rotulo}: `), t))) : null;
 }
 
 export async function telaMusica(alvo: HTMLElement, params: Record<string, string>): Promise<void> {
@@ -161,6 +204,8 @@ export async function telaMusica(alvo: HTMLElement, params: Record<string, strin
     trocar(corpo, ...desenharCifra(transporCifra(m.cifra, lerSemitons(m.id), m.tom), prefs.soLetra));
     ajustarEscala(corpo, prefs.fonte, prefs);
   };
+  const faixa = (): FaixaPalco => ({ titulo: m.titulo, cifra: m.cifra, tom: tomDaMusica(m.id, m.tom),
+    notas: [['Equipe', m.anotacao_equipe], ['Minha nota', m.minha_nota]] });
   const soLetra = h('input', { type: 'checkbox', checked: prefs.soLetra, onchange: (e: Event) => {
     prefs.soLetra = (e.target as HTMLInputElement).checked; salvarPrefs(prefs); pintar();
   } }) as HTMLInputElement;
@@ -191,38 +236,80 @@ export async function telaMusica(alvo: HTMLElement, params: Record<string, strin
     m.cifra
       ? h('section', { class: 'cartao cartao-cifra' },
         h('div', { class: 'cifra-barra' },
-          controleTom(m, pintar),
+          controleTom(tomDaMusica(m.id, m.tom), pintar),
           h('div', { class: 'cifra-opcoes' },
             h('label', { class: 'troca' }, soLetra, ' Só letra'),
             h('label', { class: 'troca' }, colunas, ' 2 colunas'),
             h('span', { class: 'tamanho-letra', role: 'group', 'aria-label': 'Tamanho da letra' },
               h('button', { type: 'button', class: 'botao-tom', 'aria-label': 'Diminuir letra', onclick: tamanho(-0.1) }, 'A−'),
               h('button', { type: 'button', class: 'botao-tom', 'aria-label': 'Aumentar letra', onclick: tamanho(0.1) }, 'A+')))),
+        notasCifra([['Equipe', m.anotacao_equipe], ['Minha nota', m.minha_nota]]),
         corpo,
-        h('button', { type: 'button', class: 'botao botao-primario botao-bloco', onclick: () => abrirPalco(m) }, icone('musica', 20), ' Modo palco'))
+        h('button', { type: 'button', class: 'botao botao-primario botao-bloco', onclick: () => abrirPalco([faixa()]) }, icone('musica', 20), ' Modo palco'))
       : h('section', { class: 'cartao' }, h('p', { class: 'ajuda' }, 'Esta música ainda não tem cifra.'),
         m.posso_editar && h('a', { class: 'botao botao-secundario', href: `#/louvor/${m.id}/editar` }, 'Colar a cifra')),
+    secaoAnotacoes(m),
     h('section', { class: 'cartao' },
       h('h3', null, 'Nos cultos'),
       m.historico.length === 0
-        ? h('p', { class: 'ajuda' }, 'Ainda não entrou no roteiro de nenhum culto.')
+        ? h('p', { class: 'ajuda' }, 'Ainda não entrou no repertório de nenhum culto.')
         : h('ul', { class: 'lista-simples' }, m.historico.map((x) =>
           h('li', null, `${dataCurta(x.inicio)} · ${x.titulo}`, x.tom && h('span', { class: 'pequeno' }, ` · tom ${x.tom}`)))),
       m.vezes > m.historico.length && h('p', { class: 'pequeno' }, `Em ${m.vezes} cultos ao todo.`),
       h('p', { class: 'pequeno' }, `Atualizada em ${dataCurta(m.atualizado_em)}${m.atualizado_por ? ` por ${m.atualizado_por}` : ''}.`)));
 }
 
+// Anotação da equipe (liderança e quem ministra escrevem) e nota pessoal (só a pessoa vê)
+function secaoAnotacoes(m: Musica) {
+  const caixa = (texto: string, salvar: (t: string) => Promise<unknown>, placeholder: string, aoSalvar: (t: string) => void) => {
+    const area = h('textarea', { rows: 3, maxlength: 2000, placeholder }) as HTMLTextAreaElement;
+    area.value = texto;
+    const botao = h('button', { type: 'button', class: 'botao botao-secundario', onclick: async () => {
+      botao.disabled = true;
+      try { await salvar(area.value); aoSalvar(area.value.trim()); avisar('Anotação salva.'); }
+      catch (e) { avisar(mensagemDeErro(e), 'erro'); }
+      finally { botao.disabled = false; }
+    } }, 'Salvar') as HTMLButtonElement;
+    return h('div', { class: 'anotacao-editor' }, area, botao);
+  };
+  const equipe = h('div');
+  const pintarEquipe = (editando = false) => trocar(equipe,
+    h('div', { class: 'linha' }, h('h3', null, 'Anotação da equipe'),
+      m.posso_anotar && !editando && h('button', { type: 'button', class: 'botao-link', onclick: () => pintarEquipe(true) }, m.anotacao_equipe ? 'Editar' : 'Escrever')),
+    editando
+      ? caixa(m.anotacao_equipe, (t) => rpc('salvar_anotacao_equipe', { p_musica: m.id, p_texto: t }), 'Ex.: a ponte é 2x; final só com teclado',
+        (t) => { m.anotacao_equipe = t; pintarEquipe(); })
+      : h('p', { class: m.anotacao_equipe ? 'anotacao-texto' : 'ajuda' }, m.anotacao_equipe || 'Nenhuma anotação da equipe.'));
+  pintarEquipe();
+  return h('section', { class: 'cartao' },
+    equipe,
+    h('h3', null, 'Minha nota'),
+    h('p', { class: 'pequeno' }, 'Só você vê. Aparece na cifra e no modo palco.'),
+    caixa(m.minha_nota, (t) => rpc('salvar_nota_pessoal', { p_musica: m.id, p_texto: t }), 'Ex.: capo 2; faço a 2ª voz', (t) => { m.minha_nota = t; }));
+}
+
 // =====================================================================
 // Modo palco: tela cheia, letra grande, tela acesa e rolagem automática
 // =====================================================================
-function abrirPalco(m: Musica) {
+export interface FaixaPalco { titulo: string; cifra: string; tom: TomCifra; notas: [string, string][] }
+
+/** Abre o palco com uma ou mais músicas (repertório: anterior/próxima). */
+export function abrirPalco(faixas: FaixaPalco[], inicio = 0) {
   const prefs = lerPrefs();
+  let atual = Math.min(Math.max(0, inicio), faixas.length - 1);
   const fontePalco = () => prefs.fonte * 1.25;
   const corpo = h('div', { class: 'cifra cifra-palco', style: `--cifra-escala:${fontePalco()}` });
-  const rolagem = h('div', { class: 'palco-rolagem' }, h('h2', { class: 'palco-titulo' }, m.titulo), corpo, h('div', { class: 'palco-fim' }, '· fim ·'));
+  const titulo = h('h2', { class: 'palco-titulo' });
+  const notas = h('div');
+  const fim = h('div', { class: 'palco-fim' });
+  const rolagem = h('div', { class: 'palco-rolagem' }, titulo, notas, corpo, fim);
+  const lugarTom = h('span', { class: 'palco-tom' });
+  const f = () => faixas[atual];
   const pintar = () => {
     corpo.classList.toggle('so-letra', prefs.soLetra);
-    trocar(corpo, ...desenharCifra(transporCifra(m.cifra, lerSemitons(m.id), m.tom), prefs.soLetra));
+    trocar(corpo, ...(f().cifra
+      ? desenharCifra(transporCifra(f().cifra, f().tom.ler(), f().tom.base), prefs.soLetra)
+      : [h('p', { class: 'palco-sem-cifra' }, 'Esta música ainda não tem cifra no app.')]));
     ajustarEscala(corpo, fontePalco(), prefs);
   };
 
@@ -264,6 +351,31 @@ function abrirPalco(m: Musica) {
     prefs.soLetra = !prefs.soLetra; salvarPrefs(prefs); soLetra.setAttribute('aria-pressed', String(prefs.soLetra)); pintar();
   } }, 'Só letra');
 
+  // Repertório: anterior / próxima
+  const voltarFaixa = h('button', { type: 'button', class: 'botao-palco', onclick: () => irPara(atual - 1) }, '‹ Anterior') as HTMLButtonElement;
+  const proxima = h('button', { type: 'button', class: 'botao-palco palco-proxima', onclick: () => irPara(atual + 1) }) as HTMLButtonElement;
+  const posicao = h('span', { class: 'palco-posicao' });
+  const navegacao = faixas.length > 1 ? h('div', { class: 'palco-navegacao' }, voltarFaixa, posicao, proxima) : null;
+  const mostrarFaixa = () => {
+    titulo.textContent = faixas.length > 1 ? `${atual + 1}. ${f().titulo}` : f().titulo;
+    trocar(notas, notasCifra(f().notas));
+    trocar(lugarTom, controleTom(f().tom, pintar));
+    const depois = faixas[atual + 1];
+    fim.textContent = depois ? `Próxima: ${depois.titulo}` : '· fim ·';
+    if (navegacao) {
+      voltarFaixa.disabled = atual === 0;
+      proxima.disabled = !depois;
+      proxima.textContent = depois ? `${depois.titulo} ›` : 'Fim';
+      posicao.textContent = `${atual + 1}/${faixas.length}`;
+    }
+    pintar();
+    rolagem.scrollTop = 0;
+  };
+  const irPara = (i: number) => {
+    if (i < 0 || i >= faixas.length) return;
+    atual = i; rolando = false; pintarPlay(); mostrarFaixa();
+  };
+
   const fechar = () => {
     rolando = false;
     void trava?.release().catch(() => null);
@@ -277,11 +389,13 @@ function abrirPalco(m: Musica) {
   const teclas = (e: KeyboardEvent) => {
     if (e.key === 'Escape') fechar();
     if (e.key === ' ') { e.preventDefault(); play.click(); }
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') irPara(atual + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') irPara(atual - 1);
   };
-  const palco = h('div', { class: 'palco', role: 'dialog', 'aria-modal': 'true', 'aria-label': `Modo palco: ${m.titulo}` },
+  const palco = h('div', { class: 'palco', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Modo palco' },
     h('div', { class: 'palco-barra' },
       h('button', { type: 'button', class: 'botao-palco', 'aria-label': 'Sair do modo palco', onclick: fechar }, '✕'),
-      controleTom(m, pintar),
+      lugarTom,
       soLetra,
       colunas,
       h('span', { class: 'palco-grupo' },
@@ -291,13 +405,14 @@ function abrirPalco(m: Musica) {
         h('button', { type: 'button', class: 'botao-palco', 'aria-label': 'Rolar mais devagar', onclick: mudarVelocidade(-1) }, '−'),
         play, velocidade,
         h('button', { type: 'button', class: 'botao-palco', 'aria-label': 'Rolar mais rápido', onclick: mudarVelocidade(1) }, '+'))),
-    rolagem);
+    rolagem,
+    navegacao);
   // Tocar na letra pausa/continua a rolagem
   rolagem.addEventListener('click', () => { if (rolando) play.click(); });
 
   pintarPlay();
   document.body.appendChild(palco);
-  pintar();
+  mostrarFaixa();
   new ResizeObserver(() => ajustarEscala(corpo, fontePalco(), prefs)).observe(corpo);
   document.body.classList.add('palco-aberto');
   document.addEventListener('visibilitychange', aoVoltar);
@@ -420,5 +535,5 @@ export async function telaEditarMusica(alvo: HTMLElement, params: Record<string,
         h('a', { class: 'botao-link', href: nova ? '#/louvor' : `#/louvor/${params.id}` }, 'Cancelar'))),
     !nova && h('section', { class: 'cartao' },
       h('button', { type: 'button', class: 'botao-link perigo', onclick: apagar }, 'Apagar música'),
-      h('p', { class: 'pequeno' }, 'Só dá para apagar se a música nunca entrou no roteiro de um culto.')));
+      h('p', { class: 'pequeno' }, 'Só dá para apagar se a música nunca entrou no repertório de um culto.')));
 }

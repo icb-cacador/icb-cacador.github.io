@@ -1,6 +1,16 @@
 # Changelog
 
-## [0.21.1] — não publicado — Louvor: cifra copiada do celular e 2 colunas
+## [0.22.0] — não publicado — Fase 3, Etapa 2: Louvor — repertório do culto
+
+- **Repertório de cada culto**: em Mais → Louvor aparecem os próximos cultos. Cada um tem o repertório com as músicas em ordem, o **tom do dia** de cada uma, uma observação curta ("começa só voz e violão") e um recado para a equipe. Quem está escalado no Louvor também chega por **Minhas escalas → Repertório**.
+- **Quem monta**: a liderança do Louvor, os pastores e quem está escalado como **Ministro(a) de louvor** naquele culto. A função nova entra na escala do Louvor; a liderança marca a atuação "Ministro(a)" em quem pode ministrar. Quem ministra também pode cantar ou tocar no mesmo culto (não conta como conflito na escala) e pode cadastrar uma música nova só com título, artista e tom.
+- **Rascunho e publicar**: a equipe só vê depois de publicado. Ao publicar, quem está escalado no Louvor (inclui a Projeção) recebe uma notificação com a lista. Se mudar depois, sai um aviso "Repertório alterado" — um só, 10 minutos depois da última mudança.
+- **Modo palco do repertório**: passa por todas as músicas em sequência, já no tom do dia, com Anterior/Próxima e "Próxima: …" no fim de cada música. Mostra a observação do dia, a anotação da equipe e a sua nota em cima da cifra.
+- **Sem internet**: ao abrir um repertório publicado, uma cópia fica salva no aparelho. Sem sinal no culto, a tela e o palco abrem com essa cópia.
+- **Anotações na música**: anotação da equipe (escrita pela liderança e por quem ministra; todos do Louvor veem) e **nota pessoal** (só você vê, ex.: "capo 2").
+- **Roteiro do culto**: o momento do louvor mostra as músicas do repertório, com atalho para as cifras. Cultos antigos montados só pelo roteiro continuam valendo e contando no histórico.
+
+## [0.21.1] — 2026-12-10 — Louvor: cifra copiada do celular e 2 colunas
 
 - **Cifra copiada no celular**: o texto colado vinha com um caractere invisível no começo de cada linha (espaço de largura zero), e o app não reconhecia nenhum acorde. Agora esses caracteres são ignorados — inclusive nas cifras já salvas, sem precisar colar de novo — e são limpos ao salvar. Acorde sozinho na linha (ex.: "A" em cima da letra) também passa a ser reconhecido.
 - **2 colunas**: opção na música e no modo palco para ver a música inteira de uma vez. A música segue em sequência, preenchendo as duas colunas por igual; a linha de acordes nunca se separa da letra de baixo, e a letra diminui só o necessário para a linha mais comprida caber, sem quebrar o alinhamento dos acordes. Fica melhor com o celular deitado ou no tablet. A escolha fica guardada no aparelho.

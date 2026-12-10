@@ -47,6 +47,7 @@ import { cartoesCrescer, telaAnotacoes, telaDevocional, telaGestaoDevocional, te
 import { cartaoCursosCrescer, telaCursos, telaTurma, telaVerificarCertificado } from './nucleos/cursos/cursos';
 import { telaMontarQuestionarios, telaQuestionario, telaRespostasQuestionario } from './nucleos/cursos/questionarios';
 import { telaEditarMusica, telaLouvor, telaMusica } from './nucleos/louvor/louvor';
+import { telaEditarRepertorio, telaRepertorio } from './nucleos/louvor/repertorio';
 import { cartaoTrilhoCrescer, telaAprovacoesTrilho, telaEditarTrilho, telaTrilho } from './nucleos/trilho/trilho';
 import { telaCartaoVisitante, telaQRVisitante, telaRaizes, telaVisitante } from './nucleos/raizes/telas';
 import {
@@ -97,6 +98,8 @@ const rotas: Rota[] = [
   { caminho: '/ministerios', titulo: 'Ministérios', aba: 'mais', voltar: '/mais', render: telaMinisterios },
   { caminho: '/ministerios/:id', titulo: 'Ministério', aba: 'mais', voltar: '/ministerios', render: telaGrupo },
   { caminho: '/louvor', titulo: 'Louvor', aba: 'mais', voltar: '/mais', render: telaLouvor },
+  { caminho: '/louvor/culto/:id', titulo: 'Repertório', aba: 'mais', voltar: '/louvor', render: telaRepertorio },
+  { caminho: '/louvor/culto/:id/editar', titulo: 'Montar repertório', aba: 'mais', voltar: '/louvor/culto/:id', render: telaEditarRepertorio },
   { caminho: '/louvor/nova', titulo: 'Nova música', aba: 'mais', voltar: '/louvor', render: telaEditarMusica },
   { caminho: '/louvor/:id', titulo: 'Música', aba: 'mais', voltar: '/louvor', render: telaMusica },
   { caminho: '/louvor/:id/editar', titulo: 'Editar música', aba: 'mais', voltar: '/louvor/:id', render: telaEditarMusica },

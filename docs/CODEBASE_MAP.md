@@ -75,7 +75,7 @@ icb-cacador/
 │       ├── discipulado/     # discipulado, árvore, cuidado, guia
 │       ├── trilho/          # Trilho de crescimento e aprovações
 │       ├── cursos/          # cursos, turmas, aulas, chamada, certificado
-│       ├── louvor/          # banco de músicas, cifra (tom), modo palco
+│       ├── louvor/          # banco de músicas, cifra (tom), modo palco, repertório do culto
 │       ├── devocional/      # devocional, plano de leitura, anotações
 │       ├── biblia/          # referências bíblicas e planos (puro) + links (DOM)
 │       └── auditoria/       # tela de auditoria
@@ -142,7 +142,7 @@ icb-cacador/
 | **discipulado** | discipulado | `/discipulado`, `/discipulado/:id`, `/arvore`, `/cuidado`, `/guia` | `meu_discipulado`, `definir_discipulador`, `registrar_encontro_discipulado`, `alertas_discipulado` |
 | **trilho** | trilho | `/trilho`, `/trilho/pessoa/:id`, `/trilho/aprovacoes`, `/trilho/editar` | `meu_trilho`, `informar_requisito`, `confirmar_requisito`, `decidir_aprovacao_trilho`, `fila_trilho`, `salvar_trilho` |
 | **cursos** | cursos, questionarios | `/cursos`, `/cursos/turma/:id`, `/cursos/turma/:id/questionarios` (montar), `…/questionario/:q` (responder), `…/respostas/:q` (corrigir), `/certificado/:codigo` (pública) | `cursos_lista`, `turma_detalhe`, `salvar_aula`, `marcar_presenca`, `encerrar_turma`, `verificar_certificado` (anon); questionários: `questionarios_turma`, `questionarios_curso`, `salvar_questionario`, `abrir_questionario`, `enviar_respostas`, `respostas_questionario`, `corrigir_tentativa`, `salvar_nota_minima` |
-| **louvor** | louvor, cifra (funções puras: acordes, mudança de tom) | `/louvor`, `/louvor/nova`, `/louvor/:id` (cifra, tom, modo palco), `/louvor/:id/editar` | `ve_louvor`, `musicas_louvor`, `musica`, `salvar_musica`, `apagar_musica` |
+| **louvor** | louvor, cifra (funções puras: acordes, mudança de tom), repertorio (cópia offline em localStorage `icb.louvor.rep.<evento>`) | `/louvor`, `/louvor/nova`, `/louvor/:id` (cifra, tom, modo palco), `/louvor/:id/editar`, `/louvor/culto/:id`, `/louvor/culto/:id/editar` | `ve_louvor`, `musicas_louvor`, `musica`, `salvar_musica`, `apagar_musica`, `cultos_louvor`, `repertorio`, `salvar_repertorio`, `salvar_anotacao_equipe`, `salvar_nota_pessoal` |
 | **devocional** | devocional | `/devocional[/:data]`, `/leitura`, `/anotacoes`, `/gestao/devocional`, `/gestao/leitura` | `devocional_do_dia`, `salvar_reflexao`, `compartilhar_reflexao`, `leitura_hoje`, `marcar_leitura`, `salvar_plano_leitura` |
 | **biblia** | biblia (puro), links (DOM) | — | `acharReferencias`, `lerReferencia`, `linkBiblia` (bible.com: NVI 129, NAA 1840), `gerarPlano`; a versão fica em `localStorage['icb-versao-biblia']` |
 | **auditoria** | telas | `/gestao/auditoria` | tabela `auditoria` |
@@ -168,6 +168,7 @@ Helpers locais (`rpc<T>`, `executar`, `carregando`, `plural`) aparecem **copiado
 | `…16100000_fase1c_escalas` | escalas, indisponibilidades, trocas, músicas, roteiro, manual |
 | `…17…discipulado`, `…18…raizes_funil`, `…19…trilho`, `…20…cursos`, `…21…devocional` | Fase 2 (ver Guia de navegação) |
 | `…22100000_fase2_lembretes_cultura` | config `lembretes_cultura`, cron `lembretes-cultura` (06:00 local) → `agendar_lembretes_cultura`; categoria `cultura` ignora a preferência da pessoa (`publico_da_notificacao` redefinida) |
+| `…25100000_fase3_repertorio` | `repertorios`, `repertorio_musicas`, `musica_notas`; `escala_funcoes.monta_repertorio` (função "Ministro(a) de louvor", sem conflito de momento); `musicas.anotacao_equipe`; `musicas_do_culto`/`musicas_tocadas` (repertório ou, sem ele, roteiro); `roteiro`, `escala_mes`, `conflito_escala`, `musica`, `musicas_louvor`, `salvar_musica`, `apagar_musica` redefinidas |
 | `…24100000_fase3_louvor` | `musicas` ganha `cifra`, `bpm`, `marcadores`, `link_cifra`; `ve_louvor`, `musicas_louvor`, `musica`, `apagar_musica`; `salvar_musica` redefinida (edita: liderança do Louvor; quem monta roteiro só cria o básico) |
 | `…23100000_fase2_questionarios` | `questionarios`, `questoes`, `tentativas` (só via RPC); `cursos.nota_minima`, `matriculas.nota`; `encerrar_turma`, `concluir_matricula_interno` e `certificado` redefinidas (aprovação = frequência e nota, via `aprovado_no_curso`) |
 
