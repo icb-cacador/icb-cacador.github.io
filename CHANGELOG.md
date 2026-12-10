@@ -1,6 +1,12 @@
 # Changelog
 
-## [0.22.0] — não publicado — Fase 3, Etapa 2: Louvor — repertório do culto
+## [0.22.1] — não publicado — Nome completo no cadastro
+
+- **Nome completo obrigatório**: no primeiro acesso, o campo "Nome completo" vem com o nome do Google, mas agora só passa com **nome e sobrenome, sem abreviar** ("Maria S." ou só "Maria" não passam). Nome escrito todo em maiúsculas ou minúsculas é arrumado sozinho ("MARIA DOS SANTOS" → "Maria dos Santos").
+- **Corrigir depois**: a própria pessoa troca em Perfil → Dados pessoais, com a mesma regra. O **ADM** corrige o nome de qualquer pessoa em Mais → Pessoas da igreja, no lápis ao lado do nome. Os pais seguem a mesma regra no nome dos filhos.
+- Quem já está cadastrado não precisa fazer nada: a regra vale quando o nome é alterado. Entrar de novo com o Google não muda o nome corrigido.
+
+## [0.22.0] — 2026-12-10 — Fase 3, Etapa 2: Louvor — repertório do culto
 
 - **Repertório de cada culto**: em Mais → Louvor aparecem os próximos cultos. Cada um tem o repertório com as músicas em ordem, o **tom do dia** de cada uma, uma observação curta ("começa só voz e violão") e um recado para a equipe. Quem está escalado no Louvor também chega por **Minhas escalas → Repertório**.
 - **Quem monta**: a liderança do Louvor, os pastores e quem está escalado como **Ministro(a) de louvor** naquele culto. A função nova entra na escala do Louvor; a liderança marca a atuação "Ministro(a)" em quem pode ministrar. Quem ministra também pode cantar ou tocar no mesmo culto (não conta como conflito na escala) e pode cadastrar uma música nova só com título, artista e tom.

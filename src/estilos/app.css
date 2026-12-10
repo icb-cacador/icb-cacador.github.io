@@ -1671,3 +1671,7 @@ body.palco-aberto { overflow: hidden; }
 .rep-item-editor .linha { align-items: center; flex-wrap: nowrap; }
 .rep-item-editor .linha-botoes { display: flex; flex-direction: row; gap: 0.25rem; flex-shrink: 0; }
 .rep-item-editor .botao-icone { width: 2.3rem; height: 2.3rem; }
+
+/* Diretório: ADM corrige o nome na própria linha */
+.lista-diretorio .pessoa-item { flex-wrap: wrap; }
+.corrigir-nome { flex-basis: 100%; display: grid; gap: .5rem; padding-top: .5rem; }

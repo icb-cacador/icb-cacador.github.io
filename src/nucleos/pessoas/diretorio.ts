@@ -4,7 +4,7 @@ import { botaoConversar } from '../comunicacao/chat';
 import { estado, nomePapel, pode, recarregarPessoa, type Papel } from '../base/sessao';
 import { supabase } from '../base/supabase';
 import { avatar } from './telas';
-import { carregarBairros, dataBR, limparCacheBairros, linkWhatsApp } from './dados';
+import { carregarBairros, dataBR, erroNomeCompleto, formatarNome, limparCacheBairros, linkWhatsApp } from './dados';
 
 interface Linha {
   id: string; nome: string; foto_url: string | null; papel: Papel;
@@ -30,6 +30,33 @@ export async function telaDiretorio(alvo: HTMLElement) {
     gcs.map((g) => h('option', { value: g }, g)),
     h('option', { value: '-' }, 'Sem Grupo da Casa'));
   const mesAtual = String(new Date().getMonth() + 1).padStart(2, '0');
+  const podeCorrigir = pode('pessoas', 'editar_todas');
+  const corrigirNome = (p: Linha, li: HTMLElement) => {
+    const campo = h('input', { type: 'text', value: p.nome, autocomplete: 'off', 'aria-label': `Nome completo de ${p.nome}` });
+    const salvar = h('button', { class: 'botao botao-primario', type: 'submit' }, 'Salvar');
+    const form: HTMLFormElement = h('form', { class: 'corrigir-nome', onsubmit: async (e: Event) => {
+      e.preventDefault();
+      const novo = formatarNome(campo.value);
+      campo.value = novo;
+      if (novo === p.nome) return desenhar();
+      const erro = erroNomeCompleto(novo);
+      if (erro) return avisar(erro, 'erro');
+      salvar.disabled = true;
+      const { error } = await supabase.from('pessoas').update({ nome: novo }).eq('id', p.id);
+      salvar.disabled = false;
+      if (error) return avisar(mensagemDeErro(error), 'erro');
+      p.nome = novo;
+      if (p.id === estado.pessoa?.id) await recarregarPessoa();
+      avisar('Nome corrigido.');
+      desenhar();
+    } },
+      h('label', { class: 'campo' }, 'Nome completo', campo,
+        h('small', { class: 'pequeno' }, 'Nome e sobrenome, sem abreviar.')),
+      h('div', { class: 'linha-botoes' }, salvar,
+        h('button', { class: 'botao botao-secundario', type: 'button', onclick: () => desenhar() }, 'Cancelar')));
+    li.append(form);
+    campo.focus();
+  };
   const aniversariantes = h('label', { class: 'checkbox' }, h('input', { type: 'checkbox' }), 'Aniversariantes do mês');
 
   const desenhar = () => {
@@ -41,16 +68,18 @@ export async function telaDiretorio(alvo: HTMLElement) {
       (!g || (g === '-' ? !p.grupos : (p.grupos ?? '').split(', ').includes(g))) &&
       (!soAniv || p.aniversario?.endsWith(`/${mesAtual}`)));
     contagem.textContent = `${visiveis.length} pessoa(s)`;
-    trocar(lista, visiveis.map((p) => h('li', { class: 'pessoa-item' },
+    trocar(lista, visiveis.map((p) => { const li = h('li', { class: 'pessoa-item' },
       avatar(p, 44),
       h('div', { class: 'pessoa-info' },
         h('strong', null, p.nome, p.id === estado.pessoa?.id && h('span', { class: 'pequeno' }, ' (você)')),
         h('span', { class: 'pequeno' }, [p.grupos, p.bairro].filter(Boolean).join(' · ') || (p.papel === 'visitante' ? 'Visitante' : '')),
         p.aniversario && h('span', { class: 'pequeno' }, '🎂 ', p.aniversario),
       ),
+      podeCorrigir && h('button', { class: 'botao-icone', type: 'button', 'aria-label': `Corrigir o nome de ${p.nome}`, title: 'Corrigir nome',
+        onclick: () => { if (!li.querySelector('.corrigir-nome')) corrigirNome(p, li); } }, icone('lapis', 20)),
       botaoConversar(p),
       p.telefone && h('a', { class: 'botao-icone', href: linkWhatsApp(p.telefone), target: '_blank', rel: 'noopener', 'aria-label': `WhatsApp de ${p.nome}` }, icone('conversa', 20)),
-    )));
+    ); return li; }));
   };
   busca.addEventListener('input', desenhar);
   filtroGC.addEventListener('change', desenhar);

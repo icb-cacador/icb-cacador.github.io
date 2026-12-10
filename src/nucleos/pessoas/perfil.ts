@@ -8,6 +8,7 @@ import {
   baixarJSON, buscarCep, carregarBairros, celularValido, consentimentosAtuais, dataBR, ESTADOS_CIVIS,
   itensDoPerfil, mascararCelular, nomeGC, registrarConsentimento, salvarEu, TALENTOS_SUGERIDOS,
   temGrupoDaCasa,
+  erroNomeCompleto, formatarNome,
 } from './dados';
 
 // ---------------------------------------------------------------------
@@ -149,11 +150,15 @@ async function secaoDados(alvo: HTMLElement) {
     await ind.salvar(() => salvarEu({ endereco: achado.logradouro || null, cidade: achado.localidade, uf: achado.uf, ...(b ? { bairro_id: b.id } : {}) }));
   });
 
+  const nomeInput = input('text', eu.nome, { autocomplete: 'name' });
   trocar(alvo,
     h('section', { class: 'cartao' },
       cabecalhoSecao('Dados pessoais', ind, 'Salvamos automaticamente ao sair de cada campo.'),
-      campo('Nome completo', input('text', eu.nome, { autocomplete: 'name' }), 'nome', ind,
-        { validar: (v) => (v ? null : 'Informe seu nome.') }),
+      campo('Nome completo', nomeInput, 'nome', ind, {
+        validar: erroNomeCompleto,
+        valor: (v) => (nomeInput.value = formatarNome(v)),
+        ajuda: 'Nome e sobrenome, sem abreviar. É assim que você aparece para a igreja.',
+      }),
       h('label', { class: 'campo' }, 'E-mail', input('email', eu.email, { disabled: true }),
         h('small', { class: 'pequeno' }, 'É o e-mail da sua conta Google.')),
       h('div', { class: 'grade-2' },

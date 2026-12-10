@@ -4,7 +4,9 @@ import { avisar, h, hojeCacador, icone, mensagemDeErro, trocar } from '../base/d
 import { estado } from '../base/sessao';
 import { supabase } from '../base/supabase';
 import { avatar } from './telas';
-import { consentimentosAtuais, dataBR, idade, mascararCelular, registrarConsentimento } from './dados';
+import {
+  consentimentosAtuais, dataBR, erroNomeCompleto, formatarNome, idade, mascararCelular, registrarConsentimento,
+} from './dados';
 import { formularioSaude } from './perfil';
 
 interface Membro {
@@ -92,7 +94,7 @@ export async function telaFamilia(alvo: HTMLElement) {
   const nascFilho = h('input', { type: 'date', required: true, max: hojeCacador() });
   const sexoFilho = h('select', null, h('option', { value: '' }, '—'), h('option', { value: 'feminino' }, 'Feminino'), h('option', { value: 'masculino' }, 'Masculino'));
   const formFilho = h('form', { class: 'cartao form-filho', hidden: true, onsubmit: acao(() => rpc('adicionar_filho', {
-    p_familia: familiaId, p_nome: nomeFilho.value, p_nascimento: nascFilho.value, p_sexo: sexoFilho.value,
+    p_familia: familiaId, p_nome: formatarNome(nomeFilho.value), p_nascimento: nascFilho.value, p_sexo: sexoFilho.value,
   }), 'Filho(a) cadastrado(a)!') },
     h('h3', null, 'Novo filho(a)'),
     h('label', { class: 'campo' }, 'Nome completo', nomeFilho),
@@ -199,7 +201,13 @@ export async function telaFilho(alvo: HTMLElement, params: Record<string, string
     h('section', { class: 'cartao' },
       h('div', { class: 'linha' }, h('h2', null, filho.nome), status),
       h('label', { class: 'campo' }, 'Nome completo', h('input', { type: 'text', value: filho.nome,
-        onchange: (e: Event) => { const v = (e.target as HTMLInputElement).value.trim(); if (v) void salvar({ nome: v }); } })),
+        onchange: (e: Event) => {
+          const i = e.target as HTMLInputElement;
+          i.value = formatarNome(i.value);
+          const erro = erroNomeCompleto(i.value);
+          if (erro) return avisar(erro, 'erro');
+          void salvar({ nome: i.value });
+        } })),
       h('div', { class: 'grade-2' },
         h('label', { class: 'campo' }, 'Nascimento', h('input', { type: 'date', value: filho.nascimento ?? '',
           onchange: (e: Event) => salvar({ nascimento: (e.target as HTMLInputElement).value || null }) })),

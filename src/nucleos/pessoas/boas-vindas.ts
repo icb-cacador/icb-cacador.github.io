@@ -7,7 +7,8 @@ import { avisar, h, hojeCacador, mensagemDeErro, publico, trocar } from '../base
 import { estado, recarregarPessoa } from '../base/sessao';
 import { supabase } from '../base/supabase';
 import {
-  carregarBairros, carregarGCs, celularValido, mascararCelular, nomeGC, registrarConsentimento, salvarEu,
+  carregarBairros, carregarGCs, celularValido, erroNomeCompleto, formatarNome, mascararCelular, nomeGC,
+  registrarConsentimento, salvarEu,
 } from './dados';
 
 export async function telaBoasVindas(alvo: HTMLElement) {
@@ -84,7 +85,8 @@ export async function telaBoasVindas(alvo: HTMLElement) {
   const passoDados = async () => {
     const bairros = await carregarBairros();
     const opcoesConheceu = (estado.config.como_conheceu as string[] | undefined) ?? ['Amigo ou família', 'Instagram', 'Passei em frente', 'Evento da igreja', 'Outro'];
-    const nome = h('input', { type: 'text', value: eu.nome, autocomplete: 'name', required: true });
+    const nome = h('input', { type: 'text', value: formatarNome(eu.nome), autocomplete: 'name', required: true,
+      onblur: () => { nome.value = formatarNome(nome.value); } });
     const celular = h('input', { type: 'tel', value: mascararCelular(eu.celular ?? ''), autocomplete: 'tel', inputmode: 'tel', placeholder: '(49) 99999-9999', required: true,
       oninput: (e: Event) => { const i = e.target as HTMLInputElement; i.value = mascararCelular(i.value); } });
     const nascimento = h('input', { type: 'date', value: eu.nascimento ?? '', max: hojeCacador(), required: true });
@@ -99,6 +101,9 @@ export async function telaBoasVindas(alvo: HTMLElement) {
     const continuar = h('button', { class: 'botao botao-primario botao-bloco', type: 'submit' }, 'Continuar');
     const form: HTMLFormElement = h('form', { class: 'cartao', onsubmit: async (e: Event) => {
       e.preventDefault();
+      nome.value = formatarNome(nome.value);
+      const erroNome = erroNomeCompleto(nome.value);
+      if (erroNome) { nome.focus(); nome.scrollIntoView({ block: 'center' }); return avisar(erroNome, 'erro'); }
       if (!celularValido(celular.value)) return avisar('Confira o número do celular, com DDD.', 'erro');
       const fd = new FormData(form);
       continuar.disabled = true;
@@ -118,7 +123,8 @@ export async function telaBoasVindas(alvo: HTMLElement) {
         avisar(mensagemDeErro(err), 'erro');
       }
     } },
-      h('label', { class: 'campo' }, 'Nome completo', nome),
+      h('label', { class: 'campo' }, 'Nome completo', nome,
+        h('small', { class: 'pequeno' }, 'Confira se está completo, com sobrenome e sem abreviar. É assim que seu nome aparece nas escalas, nos Grupos da Casa e nos certificados.')),
       h('div', { class: 'grade-2' },
         h('label', { class: 'campo' }, 'Celular (WhatsApp)', celular),
         h('label', { class: 'campo' }, 'Data de nascimento', nascimento),

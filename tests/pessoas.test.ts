@@ -182,7 +182,7 @@ describe('Família', () => {
     await expect(como('ana', `select convidar_conjuge($1, 'carla@exemplo.com')`, [familia])).rejects.toThrow(/dois responsáveis/);
   });
   it('cadastra um filho (sem login)', async () => {
-    filho = (await como('ana', `select adicionar_filho($1, 'Lucas', '2018-05-10', 'masculino') f`, [familia])).rows[0].f as string;
+    filho = (await como('ana', `select adicionar_filho($1, 'Lucas Souza', '2018-05-10', 'masculino') f`, [familia])).rows[0].f as string;
     const r = await sistema(`select crianca, auth_user_id, papel from pessoas where id = $1`, [filho]);
     expect(r[0]).toMatchObject({ crianca: true, auth_user_id: null });
   });
@@ -232,7 +232,7 @@ describe('Família', () => {
     await como('bruno', `select responder_convite_familia($1, true)`, [familia]);
   });
   it('remover o filho tira o vínculo e desativa o cadastro', async () => {
-    const outro = (await como('ana', `select adicionar_filho($1, 'Bebê', '2025-01-01', '') f`, [familia])).rows[0].f as string;
+    const outro = (await como('ana', `select adicionar_filho($1, 'Bebê Souza', '2025-01-01', '') f`, [familia])).rows[0].f as string;
     await como('bruno', `select remover_filho($1)`, [outro]);
     const r = await sistema(`select ativo from pessoas where id = $1`, [outro]);
     expect(r[0].ativo).toBe(false);

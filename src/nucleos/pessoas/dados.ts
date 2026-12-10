@@ -121,6 +121,8 @@ export function mascararCelular(v: string) {
 }
 export const celularValido = (v: string) => /^\d{10,11}$/.test(v.replace(/\D/g, ''));
 
+export { erroNomeCompleto, formatarNome } from './nome';
+
 /** Link do WhatsApp para um celular brasileiro. */
 export const linkWhatsApp = (celular: string) => `https://wa.me/55${celular.replace(/\D/g, '')}`;
 
