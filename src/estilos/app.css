@@ -1611,3 +1611,7 @@ body.palco-aberto { overflow: hidden; }
 .palco-fim { text-align: center; color: #6d7d78; margin-top: 2rem; }
 .cifra.so-letra { white-space: pre-wrap; font-family: var(--fonte-texto); font-size: calc(1.05rem * var(--cifra-escala)); }
 .cifra-palco.so-letra { font-size: calc(1.35rem * var(--cifra-escala)); }
+.cifra.duas-colunas { column-count: 2; column-gap: 1.25rem; column-rule: 1px solid var(--borda); overflow-x: hidden; }
+.cifra-palco.duas-colunas { column-rule-color: #2c3532; }
+.cifra-bloco { break-inside: avoid; }
+.duas-colunas .cifra-vazia { break-after: auto; }

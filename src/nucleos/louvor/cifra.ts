@@ -32,13 +32,23 @@ export function ehLinhaDeAcordes(linha: string): boolean {
   const acordes = tokens.filter(ehAcorde);
   if (!acordes.length) return false;
   if (!tokens.every((t) => ehAcorde(t) || MARCA.test(t))) return false;
-  // "E" ou "A" sozinhos numa linha podem ser letra; só aceita se a linha tiver espaço de alinhamento
-  if (tokens.length === 1 && /^[AE]$/.test(tokens[0]) && !/^\s|\s{2,}/.test(linha)) return false;
   return true;
 }
 
+/**
+ * Limpa o texto colado: o celular costuma trazer caracteres invisíveis (espaço de largura zero
+ * no começo de cada linha, marca de ordem de bytes) e espaços "não separáveis" no lugar de espaços.
+ */
+export function limparCifra(texto: string): string {
+  return texto
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, '')
+    .replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g, ' ')
+    .replace(/\t/g, '    ');
+}
+
 export function classificar(texto: string): Linha[] {
-  return texto.replace(/\r\n?/g, '\n').replace(/\t/g, '    ').split('\n').map((l) => {
+  return limparCifra(texto).split('\n').map((l) => {
     const t = l.replace(/\s+$/, '');
     if (!t.trim()) return { tipo: 'vazia', texto: '' };
     if (/^\s*[A-Ga-g][#b]?\|[-0-9|hpbr/\\~x ]*$/.test(t) || /^\s*[eBGDAE]\|/.test(t)) return { tipo: 'tab', texto: t };

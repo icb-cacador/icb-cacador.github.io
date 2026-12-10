@@ -1,6 +1,11 @@
 # Changelog
 
-## [0.21.0] — não publicado — Fase 3, Etapa 1: Louvor — banco de músicas
+## [0.21.1] — não publicado — Louvor: cifra copiada do celular e 2 colunas
+
+- **Cifra copiada no celular**: o texto colado vinha com um caractere invisível no começo de cada linha (espaço de largura zero), e o app não reconhecia nenhum acorde. Agora esses caracteres são ignorados — inclusive nas cifras já salvas, sem precisar colar de novo — e são limpos ao salvar. Acorde sozinho na linha (ex.: "A" em cima da letra) também passa a ser reconhecido.
+- **2 colunas**: opção na música e no modo palco para ver a música inteira de uma vez. Cada estrofe fica inteira numa coluna e a letra diminui só o necessário para a linha mais comprida caber, sem quebrar o alinhamento dos acordes. Fica melhor com o celular deitado ou no tablet. A escolha fica guardada no aparelho.
+
+## [0.21.0] — 2026-12-10 — Fase 3, Etapa 1: Louvor — banco de músicas
 
 - **Mais → Louvor** (equipe do Louvor, pastores e ADM): banco de músicas com busca por título, artista ou trecho da letra, e filtro por marcador (Adoração, Celebração, Santa Ceia…). Cada música mostra o tom, o BPM e em quantos cultos já entrou.
 - **Cifra**: a liderança do Louvor cola a cifra do jeito que vem do Cifra Club (acordes na linha de cima da letra); o app reconhece sozinho acordes, seções ([Refrão], [Intro]) e tablaturas. Botão para procurar a cifra na internet e campo para guardar o link da página.

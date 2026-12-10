@@ -1,7 +1,7 @@
 // Fase 3, Etapa 1: leitura da cifra e mudança de tom.
 import { describe, expect, it } from 'vitest';
 import {
-  classificar, distanciaTons, ehAcorde, ehLinhaDeAcordes, normalizarSemitons, tomValido,
+  classificar, distanciaTons, limparCifra, ehAcorde, ehLinhaDeAcordes, normalizarSemitons, tomValido,
   transporAcorde, transporCifra, transporLinha, transporTom,
 } from '../src/nucleos/louvor/cifra';
 
@@ -19,7 +19,7 @@ describe('Cifra', () => {
     expect(ehLinhaDeAcordes('| G  D | Em  C |  (2x)')).toBe(true);
     expect(ehLinhaDeAcordes('Grande é o Senhor')).toBe(false);
     expect(ehLinhaDeAcordes('E a tua graça')).toBe(false);
-    expect(ehLinhaDeAcordes('A')).toBe(false);       // pode ser letra
+    expect(ehLinhaDeAcordes('A')).toBe(true);        // acorde sozinho na linha (comum no Cifra Club)
     expect(ehLinhaDeAcordes('     A')).toBe(true);   // alinhado: é acorde
     const tipos = classificar('[Refrão]\nG    D\nSanto, santo\n\nE|---0---2---|').map((l) => l.tipo);
     expect(tipos).toEqual(['secao', 'acordes', 'letra', 'vazia', 'tab']);
@@ -45,6 +45,13 @@ describe('Cifra', () => {
     expect(transporLinha('C D', 1, false)).toBe('C# D#'); // nunca cola dois acordes
     const r = transporCifra('[Intro] G  C\nG       C\nGrande é o Senhor', 2, 'G');
     expect(r.map((l) => l.texto)).toEqual(['[Intro] A  D', 'A       D', 'Grande é o Senhor']);
+  });
+
+  it('ignora caracteres invisíveis de quem copia no celular', () => {
+    const colada = '\u200B[Intro] A  Em7  G  D\n\n\u200BA\n\u200B  Pressionados\n\u200B          A4  A\n\u200BNão caminha__mos\n\u00A0\u00A0\u00A0D2\u00A0\u00A0E6\n\uFEFFletra';
+    expect(classificar(colada).map((l) => l.tipo)).toEqual(['acordes', 'vazia', 'acordes', 'letra', 'acordes', 'letra', 'acordes', 'letra']);
+    expect(limparCifra('\u200B  A/C#\u00A0 D2')).toBe('  A/C#  D2');
+    expect(transporCifra(colada, 2, 'A')[4].texto).toBe('          B4  B');
   });
 
   it('calcula a distância entre tons', () => {

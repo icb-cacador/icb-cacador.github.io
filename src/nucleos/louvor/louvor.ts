@@ -4,7 +4,7 @@
 import { avisar, h, icone, mensagemDeErro, trocar } from '../base/dom';
 import { ir } from '../base/roteador';
 import { supabase } from '../base/supabase';
-import { classificar, distanciaTons, normalizarSemitons, tomValido, transporCifra, transporTom, type Linha } from './cifra';
+import { classificar, distanciaTons, limparCifra, normalizarSemitons, tomValido, transporCifra, transporTom, type Linha } from './cifra';
 
 interface ItemLista { id: string; titulo: string; artista: string; tom: string; bpm: number | null; marcadores: string[]; tem_cifra: boolean; vezes: number; ultima: string | null }
 interface Lista { posso_editar: boolean; marcadores: string[]; musicas: ItemLista[] }
@@ -25,10 +25,11 @@ const dataCurta = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { t
 
 // Preferências deste aparelho: tamanho da letra, só letra, velocidade da rolagem e o tom escolhido em cada música
 const CHAVE_PREFS = 'icb.louvor.prefs';
-interface PrefsLouvor { fonte: number; soLetra: boolean; velocidade: number }
+interface PrefsLouvor { fonte: number; soLetra: boolean; velocidade: number; colunas: boolean }
 function lerPrefs(): PrefsLouvor {
-  try { return { fonte: 1, soLetra: false, velocidade: 3, ...JSON.parse(localStorage.getItem(CHAVE_PREFS) ?? '{}') }; }
-  catch { return { fonte: 1, soLetra: false, velocidade: 3 }; }
+  const padrao: PrefsLouvor = { fonte: 1, soLetra: false, velocidade: 3, colunas: false };
+  try { return { ...padrao, ...JSON.parse(localStorage.getItem(CHAVE_PREFS) ?? '{}') }; }
+  catch { return padrao; }
 }
 const salvarPrefs = (p: PrefsLouvor) => localStorage.setItem(CHAVE_PREFS, JSON.stringify(p));
 const chaveTom = (id: string) => `icb.louvor.tom.${id}`;
@@ -86,16 +87,46 @@ function desenharCifra(linhas: Linha[], soLetra: boolean) {
   const visiveis = soLetra
     ? linhas.filter((l) => l.tipo !== 'acordes' && l.tipo !== 'tab').filter((l, i, a) => !(l.tipo === 'vazia' && a[i - 1]?.tipo === 'vazia'))
     : linhas;
-  return visiveis.map((l) => {
-    if (l.tipo === 'vazia') return h('div', { class: 'cifra-vazia' }, ' ');
+  const linha = (l: Linha) => {
     if (l.tipo === 'acordes') {
       // [Intro] no começo da linha fica com cara de seção
       const m = l.texto.match(/^(\s*\[[^\]]+\])(.*)$/);
       return m ? h('div', { class: 'cifra-acordes' }, h('span', { class: 'cifra-secao' }, m[1]), m[2]) : h('div', { class: 'cifra-acordes' }, l.texto);
     }
     return h('div', { class: `cifra-${l.tipo}` }, l.texto);
-  });
+  };
+  // Cada estrofe (linhas entre linhas vazias) vira um bloco: em 2 colunas, um bloco não se parte ao meio
+  const saida: HTMLElement[] = [];
+  let bloco: HTMLElement | null = null;
+  for (const l of visiveis) {
+    if (l.tipo === 'vazia') { bloco = null; saida.push(h('div', { class: 'cifra-vazia' }, ' ')); continue; }
+    if (!bloco) { bloco = h('div', { class: 'cifra-bloco' }); saida.push(bloco); }
+    bloco.appendChild(linha(l));
+  }
+  return saida;
 }
+
+/**
+ * Aplica o tamanho da letra. Em 2 colunas (com acordes), diminui o que for preciso para a linha
+ * mais comprida caber na coluna sem rolar para o lado, já que os acordes não podem quebrar linha.
+ */
+function ajustarEscala(corpo: HTMLElement, escala: number, prefs: PrefsLouvor) {
+  corpo.classList.toggle('duas-colunas', prefs.colunas);
+  corpo.style.setProperty('--cifra-escala', String(escala));
+  if (!prefs.colunas || prefs.soLetra || !corpo.isConnected) return;
+  const maior = Math.max(1, ...[...corpo.querySelectorAll('.cifra-bloco > div')].map((d) => (d.textContent ?? '').length));
+  const sonda = h('span', { style: 'position:absolute;visibility:hidden;white-space:pre' }, '0'.repeat(40));
+  corpo.appendChild(sonda);
+  const porLetra = sonda.getBoundingClientRect().width / 40 / escala; // largura de uma letra na escala 1
+  sonda.remove();
+  const estilo = getComputedStyle(corpo);
+  const coluna = (corpo.clientWidth - parseFloat(estilo.columnGap || '0')) / 2 - 4;
+  if (porLetra > 0 && coluna > 0) {
+    const cabe = Math.floor((coluna / (maior * porLetra)) * 100) / 100;
+    corpo.style.setProperty('--cifra-escala', String(Math.max(0.45, Math.min(escala, cabe))));
+  }
+}
+
 
 function controleTom(m: Musica, aoMudar: (s: number) => void) {
   let s = lerSemitons(m.id);
@@ -124,15 +155,20 @@ export async function telaMusica(alvo: HTMLElement, params: Record<string, strin
   const pintar = () => {
     corpo.classList.toggle('so-letra', prefs.soLetra);
     trocar(corpo, ...desenharCifra(transporCifra(m.cifra, lerSemitons(m.id), m.tom), prefs.soLetra));
+    ajustarEscala(corpo, prefs.fonte, prefs);
   };
   const soLetra = h('input', { type: 'checkbox', checked: prefs.soLetra, onchange: (e: Event) => {
     prefs.soLetra = (e.target as HTMLInputElement).checked; salvarPrefs(prefs); pintar();
   } }) as HTMLInputElement;
+  const colunas = h('input', { type: 'checkbox', checked: prefs.colunas, onchange: (e: Event) => {
+    prefs.colunas = (e.target as HTMLInputElement).checked; salvarPrefs(prefs); pintar();
+  } }) as HTMLInputElement;
   const tamanho = (d: number) => () => {
     prefs.fonte = Math.min(2, Math.max(0.7, Math.round((prefs.fonte + d) * 10) / 10)); salvarPrefs(prefs);
-    corpo.style.setProperty('--cifra-escala', String(prefs.fonte));
+    ajustarEscala(corpo, prefs.fonte, prefs);
   };
   pintar();
+  new ResizeObserver(() => ajustarEscala(corpo, prefs.fonte, prefs)).observe(corpo);
 
   trocar(alvo,
     h('section', { class: 'cartao' },
@@ -154,6 +190,7 @@ export async function telaMusica(alvo: HTMLElement, params: Record<string, strin
           controleTom(m, pintar),
           h('div', { class: 'cifra-opcoes' },
             h('label', { class: 'troca' }, soLetra, ' Só letra'),
+            h('label', { class: 'troca' }, colunas, ' 2 colunas'),
             h('span', { class: 'tamanho-letra', role: 'group', 'aria-label': 'Tamanho da letra' },
               h('button', { type: 'button', class: 'botao-tom', 'aria-label': 'Diminuir letra', onclick: tamanho(-0.1) }, 'A−'),
               h('button', { type: 'button', class: 'botao-tom', 'aria-label': 'Aumentar letra', onclick: tamanho(0.1) }, 'A+')))),
@@ -182,6 +219,7 @@ function abrirPalco(m: Musica) {
   const pintar = () => {
     corpo.classList.toggle('so-letra', prefs.soLetra);
     trocar(corpo, ...desenharCifra(transporCifra(m.cifra, lerSemitons(m.id), m.tom), prefs.soLetra));
+    ajustarEscala(corpo, fontePalco(), prefs);
   };
 
   // Tela acesa enquanto o palco estiver aberto
@@ -213,8 +251,11 @@ function abrirPalco(m: Musica) {
 
   const tamanho = (d: number) => () => {
     prefs.fonte = Math.min(2, Math.max(0.7, Math.round((prefs.fonte + d) * 10) / 10)); salvarPrefs(prefs);
-    corpo.style.setProperty('--cifra-escala', String(fontePalco()));
+    ajustarEscala(corpo, fontePalco(), prefs);
   };
+  const colunas = h('button', { type: 'button', class: 'botao-palco', 'aria-pressed': String(prefs.colunas), onclick: () => {
+    prefs.colunas = !prefs.colunas; salvarPrefs(prefs); colunas.setAttribute('aria-pressed', String(prefs.colunas)); pintar();
+  } }, '2 colunas');
   const soLetra = h('button', { type: 'button', class: 'botao-palco', 'aria-pressed': String(prefs.soLetra), onclick: () => {
     prefs.soLetra = !prefs.soLetra; salvarPrefs(prefs); soLetra.setAttribute('aria-pressed', String(prefs.soLetra)); pintar();
   } }, 'Só letra');
@@ -238,6 +279,7 @@ function abrirPalco(m: Musica) {
       h('button', { type: 'button', class: 'botao-palco', 'aria-label': 'Sair do modo palco', onclick: fechar }, '✕'),
       controleTom(m, pintar),
       soLetra,
+      colunas,
       h('span', { class: 'palco-grupo' },
         h('button', { type: 'button', class: 'botao-palco', 'aria-label': 'Diminuir letra', onclick: tamanho(-0.1) }, 'A−'),
         h('button', { type: 'button', class: 'botao-palco', 'aria-label': 'Aumentar letra', onclick: tamanho(0.1) }, 'A+')),
@@ -249,9 +291,10 @@ function abrirPalco(m: Musica) {
   // Tocar na letra pausa/continua a rolagem
   rolagem.addEventListener('click', () => { if (rolando) play.click(); });
 
-  pintar();
   pintarPlay();
   document.body.appendChild(palco);
+  pintar();
+  new ResizeObserver(() => ajustarEscala(corpo, fontePalco(), prefs)).observe(corpo);
   document.body.classList.add('palco-aberto');
   document.addEventListener('visibilitychange', aoVoltar);
   document.addEventListener('keydown', teclas);
@@ -332,7 +375,7 @@ export async function telaEditarMusica(alvo: HTMLElement, params: Record<string,
       botao.disabled = true;
       const id = await rpc<string>('salvar_musica', { p_id: nova ? null : params.id, p_dados: {
         titulo: titulo.value.trim(), artista: artista.value.trim(), tom: t, bpm: bpm.value, link: link.value.trim(),
-        link_cifra: linkCifra.value.trim(), marcadores: lerMarcadores(), cifra: cifra.value, novo: nova,
+        link_cifra: linkCifra.value.trim(), marcadores: lerMarcadores(), cifra: limparCifra(cifra.value), novo: nova,
       } });
       // Mudou o tom original: a escolha guardada neste aparelho passa a valer a partir do novo tom
       if (!nova && m.tom && t && m.tom !== t) {
