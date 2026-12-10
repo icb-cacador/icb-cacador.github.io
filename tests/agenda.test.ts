@@ -80,7 +80,7 @@ describe('Cultos fixos', () => {
   });
 
   it('cancelar uma data (feriado) avisa todo mundo; membro comum não cancela', async () => {
-    const id = (await sistema(`select id from eventos where titulo = 'Reunião de Oração' order by data_fixa limit 1`))[0].id;
+    const id = (await sistema(`select id from eventos where titulo = 'Reunião de Oração' and inicio > now() order by data_fixa limit 1`))[0].id;
     await como('ana', `update eventos set cancelado = true where id = $1`, [id]);
     expect((await sistema(`select cancelado from eventos where id = $1`, [id]))[0].cancelado).toBe(false);
     await como('pastor', `update eventos set cancelado = true where id = $1`, [id]);
