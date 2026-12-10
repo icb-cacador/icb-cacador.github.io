@@ -163,7 +163,7 @@ export async function telaInicio(alvo: HTMLElement) {
   const saudacao = hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
   const hoje = agora.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
   const cartaoValor = h('section', { class: 'cartao cartao-vidro cartao-valor' }, h('p', { class: 'rotulo' }, 'Valor da semana'), h('p', null, '…'));
-  const frase = h('p', { class: 'frase-linha' });
+  const frase = h('section', { class: 'cartao cartao-vidro cartao-frase' });
   const avisos = h('div', { class: 'avisos-inicio' });
   const devocional = h('div');
   const cartaoCulto = h('section', { class: 'cartao cartao-vidro cartao-culto' },
@@ -177,13 +177,14 @@ export async function telaInicio(alvo: HTMLElement) {
     h('section', { class: 'saudacao' },
       h('p', { class: 'saudacao-data' }, hoje),
       h('h1', null, `${saudacao}, `, h('em', null, primeiroNome || 'bem-vindo(a)')),
-      h('p', null, app.slogan + '.'),
+      h('p', null, `${app.nome}, ${app.slogan.charAt(0).toLowerCase()}${app.slogan.slice(1)}.`),
     ),
     devocional,
     avisos,
     cartaoValor,
+    frase,
     cartaoCulto,
-    h('div', { class: 'acesso-titulo' }, h('h2', null, 'Acesso rápido'), frase),
+    h('div', { class: 'acesso-titulo' }, h('h2', null, 'Acesso rápido')),
     h('nav', { class: 'acesso-rapido', 'aria-label': 'Acesso rápido' },
       atalho('#/gc', 'gc', 'Meu Grupo da Casa', 'Participantes, encontros e materiais'),
       atalho('#/agenda', 'agenda', 'Agenda', 'Cultos, eventos e as suas escalas'),
@@ -209,7 +210,7 @@ export async function telaInicio(alvo: HTMLElement) {
         h('p', null, v.texto ?? ''),
       );
     } else cartaoValor.remove();
-    if (f) frase.textContent = `“${f.titulo}”`;
+    if (f) trocar(frase, h('p', { class: 'rotulo' }, 'Uma característica da nossa cultura para lembrar'), h('p', { class: 'frase-cultura' }, `“${f.titulo}”`));
     else frase.remove();
   } catch {
     cartaoValor.remove();

@@ -1,4 +1,5 @@
 // Meu perfil (Fase 1A): resumo + seções com salvamento automático.
+import { FUNCOES } from '../grupos/dados';
 import { avisar, h, icone, mensagemDeErro, trocar } from '../base/dom';
 import { estado, nomePapel, recarregarPessoa, type PessoaCompleta } from '../base/sessao';
 import { supabase } from '../base/supabase';
@@ -201,6 +202,16 @@ async function secaoEspiritual(alvo: HTMLElement) {
   const { data: gs } = await supabase.from('grupos').select('id, nome, perfil, tipo');
   const porId = new Map(((gs ?? []) as { id: string; nome: string; perfil: string | null; tipo: string }[]).map((g) => [g.id, g]));
   const meus = ((grupos ?? []) as { grupo_id: string; status: string }[]).filter((x) => porId.get(x.grupo_id)?.tipo === 'grupo_da_casa');
+  // Quem lidera ou supervisiona GCs
+  const hoje = new Date().toISOString().slice(0, 10);
+  const { data: fs } = await supabase.from('funcoes').select('funcao, grupo_id, inicio, fim').eq('pessoa_id', eu.id);
+  const cuidados = ((fs ?? []) as { funcao: string; grupo_id: string | null; inicio: string; fim: string | null }[])
+    .filter((f) => f.grupo_id && f.inicio <= hoje && (!f.fim || f.fim >= hoje) && FUNCOES[f.funcao]
+      && ['grupo_da_casa', 'rede'].includes(porId.get(f.grupo_id)?.tipo ?? ''))
+    .map((f) => {
+      const g = porId.get(f.grupo_id!)!;
+      return `${FUNCOES[f.funcao]} · ${g.tipo === 'rede' ? `rede ${g.nome}` : nomeGC(g)}`;
+    });
 
   trocar(alvo,
     h('section', { class: 'cartao' },
@@ -218,7 +229,8 @@ async function secaoEspiritual(alvo: HTMLElement) {
           return h('li', null, h('strong', null, nomeGC(g)),
             m.status === 'pendente' && h('span', { class: 'selo selo-pendente' }, 'Aguardando o líder'));
         }))
-        : h('p', { class: 'ajuda' }, 'Você ainda não está em um Grupo da Casa. Em breve, você vai poder procurar um grupo perto de você por aqui.'),
+        : !cuidados.length && h('p', { class: 'ajuda' }, 'Você ainda não está em um Grupo da Casa. Em breve, você vai poder procurar um grupo perto de você por aqui.'),
+      cuidados.length > 0 && h('ul', { class: 'lista-simples' }, cuidados.map((c) => h('li', null, h('strong', null, c)))),
     ),
     h('a', { class: 'cartao cartao-link', href: '#/trilho' },
       icone('crescer', 26),

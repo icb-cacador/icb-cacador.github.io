@@ -83,13 +83,19 @@ export function itensDoPerfil(p: PessoaCompleta, temGC: boolean): { rotulo: stri
   ];
 }
 
+/** Participa de um GC, ou cuida de GCs (liderança do GC ou supervisão de rede). */
 export async function temGrupoDaCasa(): Promise<boolean> {
-  const [{ data }, gcs] = await Promise.all([
+  const [{ data }, { data: funcoes }, gcs] = await Promise.all([
     supabase.from('grupo_membros').select('grupo_id').eq('pessoa_id', estado.pessoa!.id).eq('status', 'ativo').is('saiu_em', null),
+    supabase.from('funcoes').select('funcao, grupo_id, inicio, fim').eq('pessoa_id', estado.pessoa!.id),
     carregarGCs(),
   ]);
   const ids = new Set(gcs.map((g) => g.id));
-  return ((data ?? []) as { grupo_id: string }[]).some((m) => ids.has(m.grupo_id));
+  const hoje = new Date().toISOString().slice(0, 10);
+  const cuida = ((funcoes ?? []) as { funcao: string; grupo_id: string | null; inicio: string; fim: string | null }[])
+    .some((f) => f.inicio <= hoje && (!f.fim || f.fim >= hoje) && f.grupo_id
+      && (f.funcao === 'supervisor' || (['lider', 'colider', 'lider_treinamento', 'anfitriao'].includes(f.funcao) && ids.has(f.grupo_id))));
+  return cuida || ((data ?? []) as { grupo_id: string }[]).some((m) => ids.has(m.grupo_id));
 }
 
 /** Idade em anos a partir de AAAA-MM-DD. */

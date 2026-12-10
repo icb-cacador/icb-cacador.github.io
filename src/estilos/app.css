@@ -1484,3 +1484,5 @@ a.visitante-cabeca { text-decoration: none; color: inherit; }
 .form-devocional { display: flex; flex-direction: column; gap: 0.5rem; }
 .form-devocional .linha-form { display: grid; grid-template-columns: 1fr 6rem; gap: 0.5rem; }
 .dias-plano { font-family: ui-monospace, monospace; font-size: 0.9rem; }
+.cartao-frase .rotulo { margin: 0 0 0.35rem; }
+.frase-cultura { margin: 0; font-family: var(--fonte-titulo); font-style: italic; font-size: 1.15rem; line-height: 1.45; }

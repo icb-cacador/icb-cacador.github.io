@@ -1,6 +1,12 @@
 # Changelog
 
-## [0.18.0] — não publicado — Fase 2, Etapa 5: Devocional, plano de leitura e anotações
+## [0.18.1] — não publicado — Ajustes
+
+- **Perfil**: quem lidera ou supervisiona Grupos da Casa não aparece mais com "Grupo da Casa" pendente; a Vida espiritual mostra a função (ex.: Supervisor(a) · rede Grupos da Casa).
+- **Início**: a saudação diz "ICB Caçador, uma família para fazer parte." e a frase da cultura ganhou um card próprio: "Uma característica da nossa cultura para lembrar".
+- **Ícone de Configurações** redesenhado (estava achatado).
+
+## [0.18.0] — 2026-12-09 — Fase 2, Etapa 5: Devocional, plano de leitura e anotações
 
 - **Devocional diário** (Início, Crescer): título, versículo com o trecho citado, texto, pergunta para refletir e oração. Navega pelos dias anteriores. Notificação às 6h (nova opção: Devocional).
 - **Minha reflexão**: privada, salva sozinha. Um botão manda uma cópia para o mural do seu Grupo da Casa (uma vez, se a pessoa quiser).
