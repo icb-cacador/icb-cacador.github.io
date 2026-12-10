@@ -3,7 +3,7 @@
 ## [0.21.1] — não publicado — Louvor: cifra copiada do celular e 2 colunas
 
 - **Cifra copiada no celular**: o texto colado vinha com um caractere invisível no começo de cada linha (espaço de largura zero), e o app não reconhecia nenhum acorde. Agora esses caracteres são ignorados — inclusive nas cifras já salvas, sem precisar colar de novo — e são limpos ao salvar. Acorde sozinho na linha (ex.: "A" em cima da letra) também passa a ser reconhecido.
-- **2 colunas**: opção na música e no modo palco para ver a música inteira de uma vez. Cada estrofe fica inteira numa coluna e a letra diminui só o necessário para a linha mais comprida caber, sem quebrar o alinhamento dos acordes. Fica melhor com o celular deitado ou no tablet. A escolha fica guardada no aparelho.
+- **2 colunas**: opção na música e no modo palco para ver a música inteira de uma vez. A música segue em sequência, preenchendo as duas colunas por igual; a linha de acordes nunca se separa da letra de baixo, e a letra diminui só o necessário para a linha mais comprida caber, sem quebrar o alinhamento dos acordes. Fica melhor com o celular deitado ou no tablet. A escolha fica guardada no aparelho.
 
 ## [0.21.0] — 2026-12-10 — Fase 3, Etapa 1: Louvor — banco de músicas
 

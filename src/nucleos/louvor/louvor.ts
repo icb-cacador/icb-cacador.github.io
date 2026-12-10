@@ -95,13 +95,17 @@ function desenharCifra(linhas: Linha[], soLetra: boolean) {
     }
     return h('div', { class: `cifra-${l.tipo}` }, l.texto);
   };
-  // Cada estrofe (linhas entre linhas vazias) vira um bloco: em 2 colunas, um bloco não se parte ao meio
+  // A linha de acordes fica junto da letra de baixo: em 2 colunas, os dois nunca se separam
   const saida: HTMLElement[] = [];
-  let bloco: HTMLElement | null = null;
-  for (const l of visiveis) {
-    if (l.tipo === 'vazia') { bloco = null; saida.push(h('div', { class: 'cifra-vazia' }, ' ')); continue; }
-    if (!bloco) { bloco = h('div', { class: 'cifra-bloco' }); saida.push(bloco); }
-    bloco.appendChild(linha(l));
+  for (let i = 0; i < visiveis.length; i++) {
+    const l = visiveis[i];
+    if (l.tipo === 'vazia') { saida.push(h('div', { class: 'cifra-vazia' }, ' ')); continue; }
+    if (l.tipo === 'acordes' && visiveis[i + 1]?.tipo === 'letra') {
+      saida.push(h('div', { class: 'cifra-par' }, linha(l), linha(visiveis[i + 1])));
+      i++;
+      continue;
+    }
+    saida.push(linha(l));
   }
   return saida;
 }
@@ -114,7 +118,7 @@ function ajustarEscala(corpo: HTMLElement, escala: number, prefs: PrefsLouvor) {
   corpo.classList.toggle('duas-colunas', prefs.colunas);
   corpo.style.setProperty('--cifra-escala', String(escala));
   if (!prefs.colunas || prefs.soLetra || !corpo.isConnected) return;
-  const maior = Math.max(1, ...[...corpo.querySelectorAll('.cifra-bloco > div')].map((d) => (d.textContent ?? '').length));
+  const maior = Math.max(1, ...[...corpo.querySelectorAll('.cifra-acordes, .cifra-letra, .cifra-tab, div.cifra-secao')].map((d) => (d.textContent ?? '').length));
   const sonda = h('span', { style: 'position:absolute;visibility:hidden;white-space:pre' }, '0'.repeat(40));
   corpo.appendChild(sonda);
   const porLetra = sonda.getBoundingClientRect().width / 40 / escala; // largura de uma letra na escala 1
