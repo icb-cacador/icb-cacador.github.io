@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.25.1] — não publicado — Ajustes no site público
+## [0.25.1] — publicado em 2026-12-11 — Ajustes no site público
 
 - **Capa no computador**: em telas largas o texto ficava espremido numa coluna estreita; agora ocupa a largura normal, e a foto mostra o abraço.
 - **Horários** numa lista só, cada encontro em uma linha (dia e hora à esquerda, culto à direita).
