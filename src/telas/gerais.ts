@@ -356,6 +356,7 @@ async function preferenciasNotificacao(): Promise<HTMLElement> {
     ['trilho', 'Trilho', 'Etapas aprovadas, passos confirmados e, para quem aprova, as pendências'],
     ['chat', 'Conversas', 'Mensagens novas nas suas conversas (dá para silenciar cada uma)'],
     ['familia', 'Família', 'Convites para fazer parte de uma família'],
+    ...(estado.veKids ? [['kids_aulas', 'Aulas do Kids', 'O que seu filho aprendeu no domingo (quando a liderança do Kids ligar)'] as [string, string, string]] : []),
   ];
   const interruptor = (titulo: string, descricao: string, ligado: boolean, mudar: (v: boolean) => void) =>
     h('label', { class: 'interruptor' },

@@ -1707,3 +1707,16 @@ body.palco-aberto { overflow: hidden; }
 .kids-sala-linha > input { grid-column: 1 / -1; }
 .kids-idades { display: flex; align-items: center; gap: 0.3rem; }
 .kids-idades input { width: 3.5rem; }
+
+/* Kids — aulas */
+.kids-aula h3 { margin: 1rem 0 .3rem; font-size: 1rem; }
+.kids-pergunta { background: var(--superficie-2, rgba(127,127,127,.1)); border-radius: 12px; padding: .7rem .9rem; margin: .6rem 0; }
+.kids-pergunta p { margin: .2rem 0 0; }
+.kids-material { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; }
+.kids-aprendeu { list-style: none; padding: 0; margin: 0; display: grid; gap: .9rem; }
+.kids-aula-dia { display: grid; gap: .15rem; text-decoration: none; color: inherit; }
+.kids-links { display: grid; gap: .5rem; margin: .3rem 0; }
+.kids-link-linha { display: grid; grid-template-columns: 1fr auto; gap: .4rem; }
+.kids-link-linha input[type=url] { grid-column: 1; }
+.kids-link-linha .botao-icone { grid-row: 1 / span 2; grid-column: 2; align-self: center; }
+.kids-aula .botao-link[hidden], .linha-botoes .botao-link[hidden] { display: none; }

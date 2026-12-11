@@ -713,6 +713,19 @@ A alegria é nossa força` })]);
       [ev, i === 1 ? [alice, davi] : [alice, davi, heitor]]);
   }
 
+  // Aulas do Kids: a de hoje (culto de demonstração), a do último domingo e a do próximo
+  await q(`insert into kids_aulas (data, titulo, referencia, objetivo, roteiro, pergunta, links, criado_por) values
+    (hoje_local(), 'Davi e Golias', '1Sm 17.45', 'Entender que Deus é maior do que qualquer medo.',
+     $1, 'Qual é o "gigante" que te dá medo? Vamos orar juntos por isso?',
+     '[{"titulo": "Vídeo da história", "url": "https://www.youtube.com/watch?v=exemplo"}]', $2),
+    ((select (inicio at time zone 'America/Sao_Paulo')::date from eventos where id = $3), 'A arca de Noé', 'Gn 6.13-22',
+     'Obedecer a Deus mesmo quando ninguém entende.', 'História com fantoches e montagem da arca de papel.',
+     'O que Noé fez quando Deus pediu algo difícil?', '[]', $2),
+    (hoje_local() + 1 + (6 - extract(dow from hoje_local())::int) % 7, 'Jesus acalma a tempestade', 'Mc 4.35-41',
+     'Confiar em Jesus nas horas difíceis.', '', 'Quando você sentiu medo e lembrou de Jesus?', '[]', $2)`,
+    ['Abertura: música "Meu Deus é tão grande".\n\nHistória: contar com as pedrinhas na mão (1Sm 17.40-50).\n\nAtividade: cada criança desenha o seu "gigante" e escreve "Deus é maior".\n\nOração em duplas.',
+     ids['Camila Lima'], domingosKids[0]]);
+
   // No demo nada é enviado de verdade
   await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem like 'cultura_%' and criada_para < now()`);
   await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado', 'escala', 'escala_troca', 'discipulado', 'raizes', 'raizes_gc', 'trilho', 'trilho_pedido', 'trilho_apto', 'curso', 'devocional_autor')`);

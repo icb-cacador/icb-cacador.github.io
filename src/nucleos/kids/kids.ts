@@ -4,6 +4,7 @@
 import { avisar, h, icone, mensagemDeErro, trocar } from '../base/dom';
 import { supabase } from '../base/supabase';
 import { erroNomeCompleto, formatarNome, mascararCelular } from '../pessoas/dados';
+import { dataAula, referencia, type Aula } from './aulas';
 
 async function rpc<T = unknown>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args);
@@ -35,11 +36,31 @@ interface Inicio {
 export async function telaKids(alvo: HTMLElement): Promise<void> {
   carregando(alvo);
   let d: Inicio;
-  try { d = await rpc<Inicio>('kids_inicio'); } catch (e) { return falhou(alvo, e); }
+  let semana: Aula | null = null;
+  let aprendeu: Aula[] = [];
+  try {
+    [d, semana, aprendeu] = await Promise.all([rpc<Inicio>('kids_inicio'), rpc<Aula | null>('kids_aula_semana'), rpc<Aula[]>('kids_aprendeu')]);
+  } catch (e) { return falhou(alvo, e); }
   const recarregar = () => telaKids(alvo);
 
   trocar(alvo,
     d.meus_filhos.length > 0 && cartaoFilhos(d, recarregar),
+    aprendeu.length > 0 && h('section', { class: 'cartao' },
+      h('h2', null, 'O que aprenderam no Kids'),
+      h('ul', { class: 'kids-aprendeu' }, aprendeu.map((a) => h('li', null,
+        h('a', { href: `#/kids/aula/${a.id}` }, h('strong', null, a.titulo)),
+        h('small', { class: 'pequeno' }, ` · ${dataAula(a.data)} · ${a.filhos?.join(' e ') ?? ''}`),
+        a.referencia && h('div', { class: 'pequeno' }, referencia(a.referencia)),
+        a.pergunta && h('p', { class: 'kids-pergunta' }, h('strong', null, 'Para conversar em casa: '), a.pergunta))))),
+    d.equipe && h('section', { class: 'cartao' },
+      h('h2', null, 'Aula da semana'),
+      semana
+        ? h('a', { href: `#/kids/aula/${semana.id}`, class: 'culto-louvor' },
+          h('span', { class: 'culto-louvor-data' }, dataAula(semana.data)),
+          h('span', { class: 'culto-louvor-texto' }, h('strong', null, semana.titulo), semana.referencia && h('small', null, semana.referencia)),
+          icone('seta', 20))
+        : h('p', { class: 'pequeno' }, d.lidera ? 'Nenhuma aula cadastrada para os próximos dias.' : 'A liderança ainda não cadastrou a próxima aula.'),
+      h('a', { class: 'botao-link', href: '#/kids/aulas' }, d.lidera ? 'Cadastrar e ver as aulas' : 'Ver todas as aulas')),
     d.equipe && h('section', { class: 'cartao' },
       h('h2', null, 'Sala do Kids hoje'),
       d.cultos_hoje.length === 0
@@ -140,7 +161,11 @@ type Recarregar = (novo?: NovoCodigo) => void;
 export async function telaSalaKids(alvo: HTMLElement, params: Record<string, string>, novo?: NovoCodigo): Promise<void> {
   carregando(alvo);
   let d: SalaDia;
-  try { d = await rpc<SalaDia>('kids_sala', { p_evento: params.id }); } catch (e) { return falhou(alvo, e); }
+  let aula: Aula | null = null;
+  try { [d, aula] = await Promise.all([rpc<SalaDia>('kids_sala', { p_evento: params.id }), rpc<Aula | null>('kids_aula_semana')]); }
+  catch (e) { return falhou(alvo, e); }
+  const dataEvento = new Date(d.evento.inicio).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+  if (aula && aula.data !== dataEvento) aula = null;
   const recarregar: Recarregar = (n) => { void telaSalaKids(alvo, params, n); };
   const naSala = d.presentes.filter((p) => !p.saida_em);
   const sairam = d.presentes.filter((p) => p.saida_em);
@@ -158,6 +183,8 @@ export async function telaSalaKids(alvo: HTMLElement, params: Record<string, str
       h('span', { class: `selo ${d.checkin ? 'selo-ok' : 'selo-claro'}` }, d.checkin ? 'Check-in ligado' : 'Só presença'),
       h('button', { class: 'botao-icone', type: 'button', 'aria-label': 'Atualizar a lista', title: 'Atualizar', onclick: () => recarregar() }, icone('relogio', 20))),
     codigoNovo,
+    aula && h('a', { class: 'cartao kids-aula-dia', href: `#/kids/aula/${aula.id}` },
+      h('span', { class: 'pequeno' }, 'Aula de hoje'), h('strong', null, aula.titulo), aula.referencia && h('small', null, aula.referencia)),
     d.hoje ? cartaoEntrada(d, recarregar) : h('p', { class: 'cartao ajuda' }, 'A entrada só é feita no dia do culto.'),
     !d.ve_saude && naSala.length > 0 && h('p', { class: 'pequeno' }, 'Alergias e medicações aparecem para quem está escalado neste culto e para a liderança do Kids.'),
     naSala.length === 0
@@ -373,7 +400,9 @@ function ligarFamilia(p: Presente, recarregar: Recarregar, fechar: () => void) {
 export async function telaConfigurarKids(alvo: HTMLElement): Promise<void> {
   carregando(alvo);
   let d: Inicio;
-  try { d = await rpc<Inicio>('kids_inicio'); } catch (e) { return falhou(alvo, e); }
+  let recepcao: { id: string; ativo: boolean } | null = null;
+  try { [d, recepcao] = await Promise.all([rpc<Inicio>('kids_inicio'), rpc<{ id: string; ativo: boolean } | null>('kids_recepcao_escala')]); }
+  catch (e) { return falhou(alvo, e); }
   if (!d.lidera) return trocar(alvo, h('p', { class: 'cartao ajuda' }, 'Só a liderança do Kids configura.'));
 
   const checkin = h('input', { type: 'checkbox', checked: d.checkin, onchange: async (e: Event) => {
@@ -423,7 +452,17 @@ export async function telaConfigurarKids(alvo: HTMLElement): Promise<void> {
       h('h2', null, 'Check-in com código'),
       h('label', { class: 'checkbox checkbox-destaque' }, checkin, 'Ligar o check-in'),
       h('p', { class: 'pequeno' }, 'Ligado: os pais fazem a entrada pelo app a partir de 1 hora antes do culto e recebem um código; a equipe também pode fazer a entrada na sala. A criança só sai com o código conferido.'),
-      h('p', { class: 'pequeno' }, 'Desligado: a equipe só marca quem está na sala. Alergias, "Chamar responsável" e a contagem por culto funcionam do mesmo jeito.')),
+      h('p', { class: 'pequeno' }, 'Desligado: a equipe só marca quem está na sala. Alergias, "Chamar responsável" e a contagem por culto funcionam do mesmo jeito.'),
+      recepcao && h('label', { class: 'checkbox' },
+        h('input', { type: 'checkbox', checked: recepcao.ativo, onchange: async (e: Event) => {
+          const i = e.target as HTMLInputElement;
+          try {
+            await rpc('salvar_funcao_escala', { p_id: recepcao!.id, p_grupo: null, p_dados: { ativo: i.checked } });
+            avisar(i.checked ? 'Recepção Kids entrou na escala.' : 'Recepção Kids saiu da escala.');
+          } catch (err) { i.checked = !i.checked; avisar(mensagemDeErro(err), 'erro'); }
+        } }),
+        'Função "Recepção Kids" na escala (quem recebe as crianças e confere o código)')),
+    h('a', { class: 'botao botao-secundario botao-bloco', href: '#/kids/aulas' }, 'Aulas do Kids e aviso aos pais'),
     form,
     d.outros_eventos && d.outros_eventos.length > 0 && h('section', { class: 'cartao' },
       h('h2', null, 'Kids em outros eventos'),

@@ -1,6 +1,14 @@
 # Changelog
 
-## [0.23.0] — não publicado — Fase 3, Etapa 3: Kids
+## [0.24.0] — não publicado — Fase 3, Etapa 4: aulas do Kids
+
+- **Aulas do Kids** (Kids → Aula da semana → Cadastrar e ver as aulas): a liderança cadastra a aula de cada domingo com título, texto bíblico (vira link para a Bíblia), objetivo, roteiro e atividades, pergunta para conversar em casa, até 5 links e um PDF de até 10 MB.
+- A equipe vê a **aula da semana** na tela do Kids e na sala do dia, e o **histórico** das aulas anteriores para não repetir tema. Quem está escalado recebe na véspera, às 18h, "Aula do Kids amanhã".
+- **O que aprenderam no Kids**: os pais veem o resumo (título, texto bíblico, objetivo e a pergunta para casa) das aulas em que o filho esteve na sala. O roteiro fica só para a equipe.
+- **Aviso aos pais desligado.** A liderança liga em Aulas do Kids → Aviso aos pais; ligado, os pais recebem o resumo às 17h do dia da aula e cada um pode desligar nas próprias configurações.
+- **Recepção Kids** entrou como função da escala, desligada. A liderança liga em Kids → Configurar quando o check-in com código estiver em uso.
+
+## [0.23.0] — publicado em 2026-12-10 — Fase 3, Etapa 3: Kids
 
 - **Mais → Kids**, para a equipe do Kids, a liderança e os pais. Hoje há **uma sala, de 1 a 12 anos**; a liderança cadastra outras salas e faixas de idade quando precisar, e cada criança vai sozinha para a sala da idade.
 - **Sala do dia** (equipe do Kids): no dia do culto de domingo, a equipe marca quem está na sala, procurando pelo nome. **Alergias, medicações e contato de emergência** aparecem em destaque para quem está escalado no culto e para a liderança do Kids — só das crianças presentes e só se os pais autorizaram os dados de saúde. Cada consulta fica registrada.
