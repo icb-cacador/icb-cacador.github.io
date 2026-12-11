@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.22.1] — não publicado — Nome completo no cadastro
+## [0.22.1] — 2026-12-10 — Nome completo no cadastro
 
 - **Nome completo obrigatório**: no primeiro acesso, o campo "Nome completo" vem com o nome do Google, mas agora só passa com **nome e sobrenome, sem abreviar** ("Maria S." ou só "Maria" não passam). Nome escrito todo em maiúsculas ou minúsculas é arrumado sozinho ("MARIA DOS SANTOS" → "Maria dos Santos").
 - **Corrigir depois**: a própria pessoa troca em Perfil → Dados pessoais, com a mesma regra. O **ADM** corrige o nome de qualquer pessoa em Mais → Pessoas da igreja, no lápis ao lado do nome. Os pais seguem a mesma regra no nome dos filhos.
