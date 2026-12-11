@@ -11,7 +11,7 @@ import { codigoPix } from '../src/nucleos/base/pix';
 interface Culto { titulo: string; descricao: string; dia_semana: number; horario: string; regra: string; local: string }
 interface Cultura { tipo: string; titulo: string; subtitulo: string | null; texto: string | null; referencia: string | null }
 interface Dados {
-  igreja: { endereco?: string; mapa?: string; email?: string; whatsapp?: string; instagram?: string; youtube?: string;
+  igreja: { endereco?: string; mapa?: string; email?: string; whatsapp?: string; instagram?: string; facebook?: string; youtube?: string;
     historia?: string; projetos?: { titulo: string; texto: string; link?: string }[] };
   cultura: Cultura[]; cultos: Culto[]; pix: { chave: string; recebedor: string; cidade: string } | null;
 }
@@ -63,12 +63,15 @@ async function carregar(): Promise<Dados | null> {
 function preencher(d: Dados) {
   const ig = d.igreja ?? {};
   if (ig.endereco) $('endereco').forEach((e) => (e.textContent = ig.endereco!));
+  if (ig.endereco) $('mapa-embutido').forEach((f) => ((f as HTMLIFrameElement).src =
+    `https://www.google.com/maps?q=${encodeURIComponent(ig.endereco!.replace(/\s*·\s*/g, ', ').replace(/\s*–\s*/g, ' - '))}&z=16&output=embed`));
   if (ig.mapa) document.querySelectorAll<HTMLAnchorElement>('[data-site-href="mapa"]').forEach((a) => (a.href = ig.mapa!));
 
   // Contatos (rodapé e página de contato)
   const contatos: [string, string, string][] = [];
   if (ig.whatsapp) contatos.push(['WhatsApp', `https://wa.me/55${ig.whatsapp.replace(/\D/g, '').replace(/^55/, '')}`, ig.whatsapp]);
   if (ig.instagram) contatos.push(['Instagram', `https://instagram.com/${ig.instagram.replace(/^@/, '')}`, `@${ig.instagram.replace(/^@/, '')}`]);
+  if (ig.facebook) contatos.push(['Facebook', `https://facebook.com/${ig.facebook.replace(/^@/, '')}`, `/${ig.facebook.replace(/^@/, '')}`]);
   if (ig.youtube) contatos.push(['YouTube', ig.youtube, 'Canal no YouTube']);
   if (ig.email) contatos.push(['E-mail', `mailto:${ig.email}`, ig.email]);
   $('contatos').forEach((ul) => ul.replaceChildren(...contatos.map(([tipo, href, texto]) =>
@@ -84,31 +87,37 @@ function preencher(d: Dados) {
     }
     const regra = (c: Culto) => c.regra === 'primeira_do_mes' ? ' (1º domingo do mês)' : c.regra === 'exceto_primeira' ? ' (demais domingos)' : '';
     const linhas = [...grupos].map(([quando, cs]) =>
-      el('li', {}, el('strong', {}, quando), ...cs.map((c) => el('span', {}, c.titulo + (cs.length > 1 ? regra(c) : '')))));
+      el('li', {}, el('strong', {}, quando), el('span', {}, cs.map((c) => c.titulo + (cs.length > 1 ? regra(c) : '')).join(' · '))));
     $('cultos').forEach((ul) => ul.replaceChildren(...linhas.map((l) => l.cloneNode(true))));
   }
 
   // Cultura
   const doTipo = (t: string) => d.cultura.filter((c) => c.tipo === t);
-  const visao = doTipo('visao')[0];
-  if (visao?.texto) $('visao').forEach((p) => (p.textContent = visao.texto!));
   const vm = $('visao-missao')[0];
   if (vm) {
-    vm.replaceChildren(...['visao', 'missao', 'declaracao'].flatMap((t) => doTipo(t)).map((c) =>
-      el('article', { class: 'destaque' }, el('h2', {}, c.titulo), c.texto ? el('p', {}, c.texto) : null,
-        c.referencia ? el('p', { class: 'pequeno' }, c.referencia) : null)));
+    vm.replaceChildren(...['visao', 'missao'].flatMap((t) => doTipo(t)).map((c) =>
+      el('article', { class: 'destaque' }, el('p', { class: 'destaque-rotulo' }, c.titulo), c.texto ? el('p', { class: 'destaque-texto' }, c.texto) : null)));
   }
+  const declaracao = doTipo('declaracao')[0];
+  if (declaracao?.texto) $('declaracao').forEach((b) => {
+    b.replaceChildren(el('p', { class: 'destaque-rotulo' }, declaracao.titulo), el('p', {}, declaracao.texto!));
+    b.hidden = false;
+  });
   const propositos = doTipo('proposito');
   if (propositos.length) {
-    $('propositos').forEach((ul) => ul.replaceChildren(...propositos.map((c) =>
-      el('li', {}, el('h3', {}, c.titulo), c.subtitulo ? el('p', {}, c.subtitulo) : null))));
     // No site, só o título e a frase de cada propósito (o texto completo, com público e compromisso, fica no app)
+    $('propositos').forEach((ol) => ol.replaceChildren(...propositos.map((c, i) =>
+      el('li', {}, el('span', { class: 'proposito-num' }, String(i + 1)), el('h3', {}, c.titulo),
+        c.subtitulo ? el('p', {}, c.subtitulo.replace(/\p{Lu}{2,}/gu, (m) => m[0] + m.slice(1).toLowerCase())) : null))));
     $('propositos-bloco').forEach((s) => (s.hidden = false));
   }
   const valores = doTipo('valor');
   if (valores.length) {
+    // Os valores formam um acróstico (a letra fica no subtítulo)
+    const letra = (c: Cultura) => (c.subtitulo?.trim() || c.titulo[0]).slice(0, 1).toUpperCase();
     $('valores').forEach((ul) => ul.replaceChildren(...valores.map((c) =>
-      el('li', {}, el('h3', {}, c.titulo), c.texto ? el('p', {}, c.texto) : null))));
+      el('li', {}, el('span', { class: 'valor-letra', 'aria-hidden': 'true' }, letra(c)),
+        el('div', {}, el('h3', {}, c.titulo), c.texto ? el('p', {}, c.texto) : null)))));
     $('valores-bloco').forEach((s) => (s.hidden = false));
   }
   if (ig.historia?.trim()) {

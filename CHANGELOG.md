@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.25.1] — não publicado — Ajustes no site público
+
+- **Capa no computador**: em telas largas o texto ficava espremido numa coluna estreita; agora ocupa a largura normal, e a foto mostra o abraço.
+- **Horários** numa lista só, cada encontro em uma linha (dia e hora à esquerda, culto à direita).
+- **Início**: o cartão "Quem somos" fala da igreja (antes mostrava a visão); a chamada do app ficou compacta e sem o logo repetido perto do rodapé.
+- **Quem somos**: visão e missão lado a lado, a declaração de propósitos logo abaixo em destaque, os cinco propósitos numa linha (no celular, em lista) e os valores com a letra de cada um.
+- **Contato**: mapa do Google dentro do cartão do endereço; horários e contatos ao lado.
+- **Facebook** (/icbcacador) nos contatos do site; o ADM edita em Cadastro e privacidade › Site público.
+
 ## [0.25.0] — publicado em 2026-12-11 — Fase 5, Etapa 1: site público
 
 - **icbcacador.com.br** passa a ser o site da igreja: Início (horários e endereço), Quem somos (visão, missão, propósitos, valores, história e projetos sociais), Contribua (Pix com QR Code e "copia e cola") e Contato.

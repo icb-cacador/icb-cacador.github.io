@@ -5,12 +5,12 @@ import { estado } from '../base/sessao';
 
 interface Projeto { titulo: string; texto: string; link?: string }
 interface ConfigSite {
-  endereco: string; mapa: string; email: string; whatsapp: string; instagram: string; youtube: string;
+  endereco: string; mapa: string; email: string; whatsapp: string; instagram: string; facebook: string; youtube: string;
   historia: string; projetos: Projeto[];
 }
 
 export function cartaoSite(podeEditar: boolean, salvarConfig: (chave: string, valor: unknown) => Promise<void>) {
-  const c: ConfigSite = { endereco: '', mapa: '', email: '', whatsapp: '', instagram: '', youtube: '', historia: '', projetos: [],
+  const c: ConfigSite = { endereco: '', mapa: '', email: '', whatsapp: '', instagram: '', facebook: '', youtube: '', historia: '', projetos: [],
     ...((estado.config.site as Partial<ConfigSite> | undefined) ?? {}) };
   const campo = (rotulo: string, el: HTMLElement, ajuda?: string) =>
     h('label', { class: 'campo' }, rotulo, el, ajuda && h('small', { class: 'ajuda' }, ajuda));
@@ -22,6 +22,7 @@ export function cartaoSite(podeEditar: boolean, salvarConfig: (chave: string, va
   const email = texto(c.email, 120, { type: 'email' });
   const whatsapp = texto(c.whatsapp, 20, { type: 'tel', placeholder: '(49) 99999-9999' });
   const instagram = texto(c.instagram, 60, { placeholder: '@icbcacador' });
+  const facebook = texto(c.facebook, 80, { placeholder: 'icbcacador' });
   const youtube = texto(c.youtube, 200, { type: 'url', placeholder: 'https://youtube.com/@…' });
   const historia = h('textarea', { rows: 6, maxlength: 4000, disabled: !podeEditar,
     placeholder: 'Como a igreja começou, marcos importantes… (linha em branco separa os parágrafos)' }, c.historia) as HTMLTextAreaElement;
@@ -48,7 +49,8 @@ export function cartaoSite(podeEditar: boolean, salvarConfig: (chave: string, va
     }
     void salvarConfig('site', {
       endereco: endereco.value.trim(), mapa: mapa.value.trim(), email: email.value.trim(), whatsapp: whatsapp.value.trim(),
-      instagram: instagram.value.trim().replace(/^@/, ''), youtube: youtube.value.trim(), historia: historia.value.trim(),
+      instagram: instagram.value.trim().replace(/^@/, ''),
+      facebook: facebook.value.trim().replace(/^https?:\/\/(www\.)?facebook\.com\//, '').replace(/^[@/]/, '').replace(/\/$/, ''), youtube: youtube.value.trim(), historia: historia.value.trim(),
       projetos: linhas.filter((p) => p.t.value.trim()).map((p) => ({ titulo: p.t.value.trim(), texto: p.x.value.trim(), ...(p.l.value.trim() ? { link: p.l.value.trim() } : {}) })),
     });
   };
@@ -61,6 +63,7 @@ export function cartaoSite(podeEditar: boolean, salvarConfig: (chave: string, va
     campo('E-mail', email),
     campo('WhatsApp', whatsapp, 'Deixe vazio para não mostrar.'),
     campo('Instagram', instagram, 'Só o nome do perfil. Deixe vazio para não mostrar.'),
+    campo('Facebook', facebook, 'Só o nome da página (facebook.com/…). Deixe vazio para não mostrar.'),
     campo('YouTube', youtube, 'Deixe vazio para não mostrar.'),
     campo('Nossa história', historia, 'Aparece em Quem somos. Vazio: a seção não aparece.'),
     h('div', { class: 'campo' }, 'Projetos sociais', lista,
