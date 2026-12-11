@@ -726,13 +726,6 @@ A alegria é nossa força` })]);
     ['Abertura: música "Meu Deus é tão grande".\n\nHistória: contar com as pedrinhas na mão (1Sm 17.40-50).\n\nAtividade: cada criança desenha o seu "gigante" e escreve "Deus é maior".\n\nOração em duplas.',
      ids['Camila Lima'], domingosKids[0]]);
 
-  // Site público: contatos e textos de exemplo (no app de verdade, o ADM preenche em Cadastro e privacidade)
-  await q(`update configuracoes set valor = valor || $1::jsonb where chave = 'site'`, [JSON.stringify({
-    whatsapp: '(49) 99999-0000', instagram: 'icbcacador',
-    historia: 'Texto de exemplo da demonstração: aqui vai a história da igreja, contada em poucos parágrafos.\n\nO ADM escreve este texto no app, em Cadastro e privacidade › Site público.',
-    projetos: [{ titulo: 'Projeto de exemplo', texto: 'Descrição curta de um projeto social da igreja (texto da demonstração).' }],
-  })]);
-
   // No demo nada é enviado de verdade
   await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem like 'cultura_%' and criada_para < now()`);
   await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado', 'escala', 'escala_troca', 'discipulado', 'raizes', 'raizes_gc', 'trilho', 'trilho_pedido', 'trilho_apto', 'curso', 'devocional_autor')`);

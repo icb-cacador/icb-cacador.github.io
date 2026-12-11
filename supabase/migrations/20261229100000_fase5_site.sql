@@ -10,11 +10,15 @@ insert into public.configuracoes (chave, valor, descricao, publico) values
      'endereco', 'Rua Coronel Vidal Ramos, 386 · Centro · Caçador – SC',
      'mapa', 'https://www.google.com/maps/search/?api=1&query=Rua+Coronel+Vidal+Ramos+386+Cacador+SC',
      'email', 'contato.icbcacador@gmail.com',
-     'whatsapp', '',
-     'instagram', '',
+     'whatsapp', '(49) 99196-2700',
+     'instagram', 'icb.cacador',
      'youtube', '',
-     'historia', '',
-     'projetos', '[]'::jsonb),
+     'historia', 'A Igreja Casa da Bênção nasceu em 9 de junho de 1964, em Belo Horizonte (MG), com o nome de Tabernáculo Evangélico de Jesus. Foi fundada pelos missionários Doriel e Ruth de Oliveira. Os primeiros anos foram de forte perseguição religiosa e política, a ponto de o missionário Doriel chegar a ser preso. Mesmo assim, a igreja cresceu, marcada por milagres e libertações.
+
+Em 1970 a igreja se mudou para Brasília. A primeira sede foi uma pequena igreja de madeira em Taguatinga, e a oração e o evangelismo nas praças da capital fizeram a obra crescer. Na década de 1980 veio o templo de alvenaria e, em 1985, a Catedral da Bênção, com 5.000 lugares, inaugurada com mais de 10.000 pessoas presentes.
+
+Hoje são mais de 2.000 igrejas no Brasil e em vários países, como Estados Unidos, Argentina, Chile, Gana, Costa do Marfim, Japão, Inglaterra e Suíça. A ICB Caçador faz parte dessa família: uma igreja com propósitos, que quer alcançar pessoas para Cristo, conectá-las à família de Deus, ajudá-las a crescer, servir e honrar a Deus com a vida.',
+     'projetos', jsonb_build_array(jsonb_build_object('titulo', 'Mesa da Fartura', 'texto', 'Nos primeiros domingos do mês arrecadamos alimentos e roupas, que depois são entregues a famílias que precisam de apoio. Quer ajudar? Traga a sua doação no culto do primeiro domingo do mês.'))),
    'Textos e contatos do site público (icbcacador.com.br)', true)
 on conflict (chave) do nothing;
 
