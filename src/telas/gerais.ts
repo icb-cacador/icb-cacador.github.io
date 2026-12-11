@@ -449,6 +449,7 @@ export function telaMais(alvo: HTMLElement) {
       souMembroDoChat() && itemMenu('#/escalas', 'agenda', 'Minhas escalas', 'Quando você serve, trocas e dias em que não pode'),
       itemMenu('#/ministerios', 'estrela', 'Ministérios', 'Onde servir e as equipes em que você está'),
       estado.veLouvor && itemMenu('#/louvor', 'musica', 'Louvor', 'Músicas, cifras, tom e modo palco'),
+      estado.veKids && itemMenu('#/kids', 'kids', 'Kids', 'Sala do dia, entrada e saída das crianças, aniversariantes'),
       itemMenu('#/pessoas', 'pessoas', 'Pessoas da igreja', 'Encontre os irmãos e os aniversariantes'),
       itemMenu('#/perfil/familia', 'casa', 'Minha família', 'Cônjuge, filhos e quem pode buscá-los'),
       itemMenu('#/cultura', 'cultura', 'Nossa Cultura'),

@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.23.0] — não publicado — Fase 3, Etapa 3: Kids
+
+- **Mais → Kids**, para a equipe do Kids, a liderança e os pais. Hoje há **uma sala, de 1 a 12 anos**; a liderança cadastra outras salas e faixas de idade quando precisar, e cada criança vai sozinha para a sala da idade.
+- **Sala do dia** (equipe do Kids): no dia do culto de domingo, a equipe marca quem está na sala, procurando pelo nome. **Alergias, medicações e contato de emergência** aparecem em destaque para quem está escalado no culto e para a liderança do Kids — só das crianças presentes e só se os pais autorizaram os dados de saúde. Cada consulta fica registrada.
+- **Chamar o responsável**: um toque avisa os pais no celular ("Venha até a sala do Kids") e mostra os telefones de quem pode buscar. Esse aviso a pessoa não desliga.
+- **Criança visitante**: a equipe cadastra na hora (nome, nascimento, responsável com celular, alergias). Quando o responsável criar a conta, a liderança liga a criança à família dele.
+- **Check-in com código — desligado por enquanto.** A liderança liga em Kids → Configurar. Ligado: os pais fazem a entrada pelo app a partir de 1 hora antes do culto e recebem um código de 4 letras; a equipe também faz a entrada na sala. A criança só sai com o código conferido e com alguém da lista de responsáveis e autorizados; os pais recebem "Lucas saiu às 11h12 com Vó Maria". Sem o código, só a liderança libera, escrevendo o motivo (fica na auditoria).
+- **Aniversariantes do Kids** do mês e **crianças por culto** (para a liderança). A liderança também pode abrir o Kids em outro evento da semana.
+
 ## [0.22.1] — 2026-12-10 — Nome completo no cadastro
 
 - **Nome completo obrigatório**: no primeiro acesso, o campo "Nome completo" vem com o nome do Google, mas agora só passa com **nome e sobrenome, sem abreviar** ("Maria S." ou só "Maria" não passam). Nome escrito todo em maiúsculas ou minúsculas é arrumado sozinho ("MARIA DOS SANTOS" → "Maria dos Santos").

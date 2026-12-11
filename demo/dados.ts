@@ -684,6 +684,35 @@ A alegria é nossa força` })]);
   await q(`select agendar_lembretes_cultura(hoje_local() - k) from generate_series(1, 14) k`);
   await q(`update notificacoes set enviados = 18 where origem like 'cultura_%' and criada_para < now()`);
 
+  // Kids: mais crianças, alergia da Alice, um culto aberto agora com a sala montada e a frequência dos últimos domingos
+  const heitor = (await q(`insert into pessoas (nome, nascimento, sexo, crianca, cadastro_concluido_em)
+    values ('Heitor Costa', make_date(2019, extract(month from current_date)::int, 18), 'masculino', true, now()) returning id`)).rows[0].id;
+  await q(`insert into familia_membros (familia_id, pessoa_id, papel) values ($1, $2, 'filho')`, [fc, heitor]);
+  const alice = (await q(`select id from pessoas where nome = 'Alice Lima'`)).rows[0].id;
+  const davi = (await q(`select id from pessoas where nome = 'Davi Lima'`)).rows[0].id;
+  await q(`insert into consentimentos (pessoa_id, tipo, aceito, meio, registrado_por) values ($1, 'saude', true, 'responsavel', $2)`, [alice, ids['Camila Lima']]);
+  await q(`insert into pessoa_saude (pessoa_id, alergias, medicacoes, emergencia_nome, emergencia_telefone)
+    values ($1, 'Amendoim e castanhas', 'Antialérgico na bolsa (só com a mãe)', 'Camila Lima', '(49) 98802-1074')`, [alice]);
+  const cultoKids = (await q(`insert into eventos (titulo, tipo, proposito, inicio, fim, criado_por)
+    values ('Culto especial (demonstração do Kids)', 'culto', 'adoracao', now() - interval '20 minutes', now() + interval '100 minutes', $1) returning id`,
+    [ids['Helena Prado']])).rows[0].id;
+  await q(`insert into kids_eventos_abertos (evento_id, aberto_por) values ($1, $2)`, [cultoKids, ids['Camila Lima']]);
+  for (const [funcao, nome] of [['Professor(a)', 'Camila Lima'], ['Auxiliar', 'Josiane Kurtz']]) {
+    await q(`insert into escalas (funcao_id, evento_id, data, pessoa_id, publicada, status)
+      select f.id, $2, hoje_local(), $3, true, 'confirmado' from escala_funcoes f where f.grupo_id = $4 and f.nome = $1`,
+      [funcao, cultoKids, ids[nome], min['Kids']]);
+  }
+  await q(`insert into kids_presencas (evento_id, crianca_id, sala_id, origem, entrada_em, entrada_por)
+    select $1, c, (select id from kids_salas limit 1), 'equipe', now() - interval '15 minutes', $2 from unnest($3::uuid[]) c`,
+    [cultoKids, ids['Josiane Kurtz'], [alice, heitor]]);
+  const domingosKids = (await q(`select id from eventos where tipo = 'culto' and extract(dow from inicio at time zone 'America/Sao_Paulo') = 0
+    and inicio < now() order by inicio desc limit 3`)).rows.map((r: { id: string }) => r.id);
+  for (const [i, ev] of domingosKids.entries()) {
+    await q(`insert into kids_presencas (evento_id, crianca_id, sala_id, origem, entrada_em)
+      select $1, c, (select id from kids_salas limit 1), 'equipe', (select inicio from eventos where id = $1) from unnest($2::uuid[]) c`,
+      [ev, i === 1 ? [alice, davi] : [alice, davi, heitor]]);
+  }
+
   // No demo nada é enviado de verdade
   await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem like 'cultura_%' and criada_para < now()`);
   await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado', 'escala', 'escala_troca', 'discipulado', 'raizes', 'raizes_gc', 'trilho', 'trilho_pedido', 'trilho_apto', 'curso', 'devocional_autor')`);

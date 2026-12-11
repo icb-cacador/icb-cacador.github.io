@@ -48,6 +48,7 @@ import { cartaoCursosCrescer, telaCursos, telaTurma, telaVerificarCertificado } 
 import { telaMontarQuestionarios, telaQuestionario, telaRespostasQuestionario } from './nucleos/cursos/questionarios';
 import { telaEditarMusica, telaLouvor, telaMusica } from './nucleos/louvor/louvor';
 import { telaEditarRepertorio, telaRepertorio } from './nucleos/louvor/repertorio';
+import { telaConfigurarKids, telaKids, telaSalaKids } from './nucleos/kids/kids';
 import { cartaoTrilhoCrescer, telaAprovacoesTrilho, telaEditarTrilho, telaTrilho } from './nucleos/trilho/trilho';
 import { telaCartaoVisitante, telaQRVisitante, telaRaizes, telaVisitante } from './nucleos/raizes/telas';
 import {
@@ -97,6 +98,9 @@ const rotas: Rota[] = [
   { caminho: '/gc/:id/multiplicar', titulo: 'Multiplicar grupo', aba: 'gc', voltar: '/gc/:id', render: telaMultiplicar },
   { caminho: '/ministerios', titulo: 'Ministérios', aba: 'mais', voltar: '/mais', render: telaMinisterios },
   { caminho: '/ministerios/:id', titulo: 'Ministério', aba: 'mais', voltar: '/ministerios', render: telaGrupo },
+  { caminho: '/kids', titulo: 'Kids', aba: 'mais', voltar: '/mais', render: telaKids },
+  { caminho: '/kids/configurar', titulo: 'Configurar o Kids', aba: 'mais', voltar: '/kids', render: telaConfigurarKids },
+  { caminho: '/kids/culto/:id', titulo: 'Sala do Kids', aba: 'mais', voltar: '/kids', render: telaSalaKids },
   { caminho: '/louvor', titulo: 'Louvor', aba: 'mais', voltar: '/mais', render: telaLouvor },
   { caminho: '/louvor/culto/:id', titulo: 'Repertório', aba: 'mais', voltar: '/louvor', render: telaRepertorio },
   { caminho: '/louvor/culto/:id/editar', titulo: 'Montar repertório', aba: 'mais', voltar: '/louvor/culto/:id', render: telaEditarRepertorio },

@@ -1675,3 +1675,35 @@ body.palco-aberto { overflow: hidden; }
 /* Diretório: ADM corrige o nome na própria linha */
 .lista-diretorio .pessoa-item { flex-wrap: wrap; }
 .corrigir-nome { flex-basis: 100%; display: grid; gap: .5rem; padding-top: .5rem; }
+
+/* Kids */
+.kids-codigo { display: grid; justify-items: center; gap: 0.35rem; text-align: center; padding: 1rem; margin: 0.75rem 0;
+  border: 2px dashed var(--destaque); border-radius: 14px; background: var(--destaque-suave); }
+.kids-codigo strong { font-size: 2.6rem; letter-spacing: 0.3em; padding-left: 0.3em; font-family: ui-monospace, monospace; }
+.kids-codigo small { color: var(--texto-suave); }
+.kids-filhos, .kids-presentes, .kids-sairam, .kids-busca, .kids-aniversarios, .kids-frequencia, .kids-telefones, .kids-eventos { list-style: none; padding: 0; margin: 0.5rem 0; display: grid; gap: 0.5rem; }
+.kids-filho { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid var(--borda); }
+.kids-filho:last-child { border-bottom: 0; }
+.kids-filho-nome { display: grid; }
+.kids-filho input[type=checkbox] { width: 1.4rem; height: 1.4rem; }
+.kids-codigo[hidden], .kids-visitante[hidden], .kids-sem-codigo[hidden], .kids-busca + .botao[hidden], .kids-visitante-bloco .botao[hidden],
+.kids-saida label[hidden] { display: none; }
+.kids-topo { display: flex; align-items: center; gap: 0.5rem 0.75rem; flex-wrap: wrap; }
+.kids-topo > div { flex: 1 1 100%; min-width: 0; }
+.kids-topo h2 { margin: 0; }
+.kids-topo p { margin: 0.2rem 0 0; }
+.kids-topo .botao-icone { margin-left: auto; }
+.kids-crianca { display: grid; gap: 0.6rem; }
+.kids-crianca-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
+.kids-crianca-topo > div { display: grid; }
+.kids-saude { margin: 0; list-style: none; background: #fde2e1; color: #7a1c1c; border-radius: 8px; padding: 0.5rem 0.75rem; display: grid; gap: 0.2rem; }
+.kids-botoes { flex-wrap: wrap; }
+.kids-saida, .kids-ligar, .kids-visitante { display: grid; gap: 0.6rem; padding-top: 0.5rem; border-top: 1px solid var(--borda); }
+.kids-campo-codigo { font-size: 1.6rem; letter-spacing: 0.3em; text-transform: uppercase; font-family: ui-monospace, monospace; text-align: center; }
+.kids-visitante-bloco { margin-top: 0.75rem; }
+.kids-frequencia li { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 0.5rem; }
+.kids-frequencia small { grid-column: 1 / -1; }
+.kids-sala-linha { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem; }
+.kids-sala-linha > input { grid-column: 1 / -1; }
+.kids-idades { display: flex; align-items: center; gap: 0.3rem; }
+.kids-idades input { width: 3.5rem; }

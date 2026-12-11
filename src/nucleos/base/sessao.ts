@@ -76,9 +76,10 @@ interface Estado {
   aprovaTrilho: boolean;
   /** Equipe do Louvor, pastores e ADM: vê o banco de músicas. */
   veLouvor: boolean;
+  veKids: boolean;
 }
 
-export const estado: Estado = { sessao: null, pessoa: null, config: {}, permissoes: [], minhasFuncoes: [], atendeRaizes: false, veEstudoGC: false, veRelatoriosCulto: false, aprovaTrilho: false, veLouvor: false };
+export const estado: Estado = { sessao: null, pessoa: null, config: {}, permissoes: [], minhasFuncoes: [], atendeRaizes: false, veEstudoGC: false, veRelatoriosCulto: false, aprovaTrilho: false, veLouvor: false, veKids: false };
 
 const ouvintes = new Set<() => void>();
 export const aoMudarSessao = (fn: () => void) => ouvintes.add(fn);
@@ -105,6 +106,7 @@ async function carregarPessoa() {
     estado.veRelatoriosCulto = false;
     estado.aprovaTrilho = false;
     estado.veLouvor = false;
+    estado.veKids = false;
     return;
   }
   // Logo após o primeiro login o gatilho do banco cria a pessoa; tenta algumas vezes.
@@ -121,7 +123,7 @@ async function carregarPessoa() {
     await new Promise((r) => setTimeout(r, 600));
   }
   const hoje = hojeCacador();
-  const [perm, func, conf, raizes, estudo, cultos, trilho, louvor] = await Promise.all([
+  const [perm, func, conf, raizes, estudo, cultos, trilho, louvor, kids] = await Promise.all([
     supabase.from('permissoes').select('recurso, acao, papeis, funcoes_permitidas'),
     estado.pessoa
       ? supabase.from('funcoes').select('funcao, inicio, fim').eq('pessoa_id', estado.pessoa.id)
@@ -132,12 +134,14 @@ async function carregarPessoa() {
     estado.pessoa ? supabase.rpc('ve_relatorios_culto') : Promise.resolve({ data: false }),
     estado.pessoa ? supabase.rpc('pode_aprovar_trilho') : Promise.resolve({ data: false }),
     estado.pessoa ? supabase.rpc('ve_louvor') : Promise.resolve({ data: false }),
+    estado.pessoa ? supabase.rpc('ve_kids') : Promise.resolve({ data: false }),
   ]);
   estado.atendeRaizes = raizes.data === true;
   estado.veEstudoGC = estudo.data === true;
   estado.veRelatoriosCulto = cultos.data === true;
   estado.aprovaTrilho = trilho.data === true;
   estado.veLouvor = louvor.data === true;
+  estado.veKids = kids.data === true;
   estado.config = Object.fromEntries(((conf.data ?? []) as { chave: string; valor: unknown }[]).map((c) => [c.chave, c.valor]));
   estado.permissoes = (perm.data as Permissao[]) ?? [];
   estado.minhasFuncoes = ((func.data ?? []) as { funcao: string; inicio: string; fim: string | null }[])
