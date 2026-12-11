@@ -109,7 +109,9 @@ Os testes de permissão rodam as migrações num Postgres embutido (PGlite) com 
 
 ### Domínio
 - O app fica em **app.icbcacador.com.br** (domínio próprio do repositório `icb-cacador.github.io`, definido em *Settings → Pages → Custom domain*; o endereço antigo `icb-cacador.github.io` redireciona sozinho).
-- O endereço principal **icbcacador.com.br** é o repositório `icb-cacador/site` (por enquanto leva para o app; depois vira o site público).
+- O endereço principal **icbcacador.com.br** é o site público. O código fica aqui, em `site/` (páginas HTML, `site.ts`, `site.css`, cabeçalho e rodapé em `site/partes/`); o repositório `icb-cacador/site` só publica (workflow *Publicar o site*: todo dia às 6h ou quando pedido em Actions).
+  - `npm run site`: prévia local com os dados da demonstração (porta 5175). `npm run build:site`: gera `dist-site/`.
+  - Os textos e contatos vêm da configuração `site` (editada no app pelo ADM) pela função `site_publico()`; mudar textos não exige publicar.
 - DNS no Registro.br: `app` e `www` como CNAME para `icb-cacador.github.io`; a raiz com os 4 registros A do GitHub Pages (185.199.108–111.153). Domínio verificado na organização do GitHub.
 
 As páginas `public/privacidade.html` e `public/termos.html` são estáticas (abrem sem login e sem JavaScript).

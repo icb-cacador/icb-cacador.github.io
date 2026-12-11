@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://icbcacador.com.br/sitemap.xml

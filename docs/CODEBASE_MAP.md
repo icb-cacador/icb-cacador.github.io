@@ -76,6 +76,7 @@ icb-cacador/
 │       ├── trilho/          # Trilho de crescimento e aprovações
 │       ├── cursos/          # cursos, turmas, aulas, chamada, certificado
 │       ├── louvor/          # banco de músicas, cifra (tom), modo palco, repertório do culto
+│       ├── site/            # cartão do ADM para editar o site público (configurar.ts)
 │       ├── kids/            # sala do dia, entrada/saída com código, criança visitante, salas, aulas
 │       ├── devocional/      # devocional, plano de leitura, anotações
 │       ├── biblia/          # referências bíblicas e planos (puro) + links (DOM)
@@ -170,6 +171,7 @@ Helpers locais (`rpc<T>`, `executar`, `carregando`, `plural`) aparecem **copiado
 | `…16100000_fase1c_escalas` | escalas, indisponibilidades, trocas, músicas, roteiro, manual |
 | `…17…discipulado`, `…18…raizes_funil`, `…19…trilho`, `…20…cursos`, `…21…devocional` | Fase 2 (ver Guia de navegação) |
 | `…22100000_fase2_lembretes_cultura` | config `lembretes_cultura`, cron `lembretes-cultura` (06:00 local) → `agendar_lembretes_cultura`; categoria `cultura` ignora a preferência da pessoa (`publico_da_notificacao` redefinida) |
+| `…29100000_fase5_site` | configuração pública `site` (endereço, mapa, contatos, história, projetos); `site_publico()` para anon: textos do site, cultura pública (visão, missão, declaração, propósitos, valores), cultos fixos abertos e Pix |
 | `…28100000_fase3_kids_aulas` | `kids_aulas` (uma por data; PDF no bucket privado `kids`, até 10 MB); `kids_aulas`, `kids_aula` (pais: só o resumo, se o filho esteve na sala), `salvar_kids_aula`, `apagar_kids_aula`, `kids_aula_semana`, `kids_aprendeu`, `kids_configurar_aviso_pais`, `kids_recepcao_escala`; cron `avisos-kids` (12h): véspera 18h para a equipe escalada (categoria escalas) e dia da aula 17h para os pais (categoria `kids_aulas`, só com `kids.aviso_pais` ligado — começa desligado); função de escala "Recepção Kids" (desligada) |
 | `…27100000_fase3_kids` | `kids_salas` (padrão: 1 sala de 1 a 12 anos), `kids_presencas` (código nulo = só presença), `kids_eventos_abertos`; config `kids.checkin` (começa desligado); `kids_inicio`, `kids_sala`, `kids_entrada`, `kids_saida` (código ou liderança com motivo, auditado), `kids_chamar`, `kids_cadastrar_visitante`, `kids_vincular_familia`, `kids_configurar`, `kids_salvar_salas`, `kids_abrir_evento`; categoria de notificação `kids` (a pessoa não desliga) |
 | `…26100000_nome_completo` | trigger `pessoas_conferir_nome`: nome e sobrenome sem abreviar quando um usuário altera o nome; `formatar_nome`, `nome_completo_valido` |

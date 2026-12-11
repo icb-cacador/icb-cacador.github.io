@@ -13,5 +13,5 @@
     "noUnusedLocals": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["src", "tests", "demo", "vite.config.ts"]
+  "include": ["src", "tests", "demo", "site", "vite.config.ts", "vite.site.config.ts"]
 }

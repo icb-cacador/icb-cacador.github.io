@@ -1,6 +1,14 @@
 # Changelog
 
-## [0.24.1] — não publicado — Endereço próprio
+## [0.25.0] — não publicado — Fase 5, Etapa 1: site público
+
+- **icbcacador.com.br** passa a ser o site da igreja: Início (horários e endereço), Quem somos (visão, missão, propósitos, valores, história e projetos sociais), Contribua (Pix com QR Code e "copia e cola") e Contato.
+- Os horários vêm dos cultos fixos da Agenda; visão, missão, propósitos e valores, de Nossa Cultura (só o que está marcado como público). Nada pessoal aparece no site.
+- **ADM edita o site no app**: Pessoas › Cadastro e privacidade › Site público (endereço, mapa, e-mail, WhatsApp, Instagram, YouTube, história e projetos sociais). As mudanças aparecem no site na hora.
+- Aparece bem no Google e no WhatsApp (título, descrição e foto de compartilhamento). Links antigos do app no endereço principal (icbcacador.com.br/#/…) levam para o app.
+- "Quero conhecer" e "Quero participar de um grupo" abrem o cartão do visitante, que cai no Raízes.
+
+## [0.24.1] — publicado em 2026-12-11 — Endereço próprio
 
 - O app passa a abrir em **app.icbcacador.com.br**. O endereço antigo (icb-cacador.github.io) leva sozinho para o novo.
 - **icbcacador.com.br** (e www) leva para o app até o site público ficar pronto.

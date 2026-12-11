@@ -5,6 +5,7 @@ import { estado, nomePapel, pode, recarregarPessoa, type Papel } from '../base/s
 import { supabase } from '../base/supabase';
 import { avatar } from './telas';
 import { carregarBairros, dataBR, erroNomeCompleto, formatarNome, limparCacheBairros, linkWhatsApp } from './dados';
+import { cartaoSite } from '../site/configurar';
 
 interface Linha {
   id: string; nome: string; foto_url: string | null; papel: Papel;
@@ -186,6 +187,7 @@ export async function telaGestaoCadastro(alvo: HTMLElement) {
       } }, novoBairro, h('button', { class: 'botao botao-secundario', type: 'submit' }, 'Adicionar')),
     ),
     cartaoPix(podeEditar, salvarConfig),
+    cartaoSite(podeEditar, salvarConfig),
     h('section', { class: 'cartao' },
       h('h2', null, '"Como conheceu a igreja"'),
       h('p', { class: 'pequeno' }, 'Uma opção por linha.'),
