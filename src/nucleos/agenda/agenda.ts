@@ -374,6 +374,14 @@ export async function telaFormEvento(alvo: HTMLElement, params: Record<string, s
   desenharResp();
 
   const avisarPush = h('input', { type: 'checkbox', checked: true }) as HTMLInputElement;
+  // Site público (icbcacador.com.br): só eventos abertos à igreja toda
+  const noSite = h('input', { type: 'checkbox' }) as HTMLInputElement;
+  if (editando) noSite.checked = Boolean((await supabase.from('eventos').select('no_site').eq('id', editando.id).maybeSingle()).data?.no_site);
+  const caixaSite = h('label', { class: 'checkbox' }, noSite,
+    h('span', null, 'Mostrar no site da igreja', h('br'),
+      h('small', { class: 'ajuda' }, 'Aparece em icbcacador.com.br. Se for gratuito e sem perguntas, dá para se inscrever pelo próprio site.')));
+  const mostrarCaixaSite = () => { caixaSite.hidden = publico.value !== 'todos'; };
+  publico.addEventListener('change', mostrarCaixaSite);
   const inscricao = camposInscricao(editando ? await configInscricao(editando.id) : null);
   if (editando) {
     titulo.value = editando.titulo;
@@ -389,6 +397,7 @@ export async function telaFormEvento(alvo: HTMLElement, params: Record<string, s
     publico.value = editando.publico;
     caixaGrupos.hidden = editando.publico !== 'grupos';
   }
+  mostrarCaixaSite();
 
   const botao = h('button', { class: 'botao botao-primario', type: 'submit' }, editando ? 'Salvar' : 'Criar evento');
   const salvar = async (ev: Event) => {
@@ -401,6 +410,7 @@ export async function telaFormEvento(alvo: HTMLElement, params: Record<string, s
       titulo: titulo.value.trim(), tipo: tipo.value, proposito: proposito.value, inicio, fim,
       local: local.value.trim(), descricao: descricao.value.trim(), publico: publico.value,
       grupos: publico.value === 'grupos' ? [...escolhidos] : [], responsavel_id: responsavel?.id ?? null,
+      no_site: publico.value === 'todos' && noSite.checked,
     };
     if (!editando) dados.avisar = avisarPush.checked;
     try { Object.assign(dados, inscricao.valores()); } catch (e) { return avisar((e as Error).message, 'erro'); }
@@ -432,6 +442,7 @@ export async function telaFormEvento(alvo: HTMLElement, params: Record<string, s
       h('datalist', { id: 'locais-evento' }, h('option', { value: ENDERECO_IGREJA })),
       h('label', { class: 'campo' }, 'Público', publico),
       caixaGrupos,
+      caixaSite,
       h('div', { class: 'campo' }, 'Responsável', h('p', { class: 'pequeno' }, nomeResp), buscaResp, listaResp),
       h('label', { class: 'campo' }, 'Descrição (opcional)', descricao),
       tipo.value !== 'culto' && inscricao.el,

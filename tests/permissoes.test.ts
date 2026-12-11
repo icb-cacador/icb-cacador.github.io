@@ -24,7 +24,7 @@ async function definirPapel(pessoa: string, papel: string) {
 
 beforeAll(async () => {
   db = await criarBanco();
-  u.adm = await criarUsuario(db, 'MateusMiottoB@gmail.com', 'ADM Inicial'); // maiúsculas de propósito
+  u.adm = await criarUsuario(db, 'ADM.Inicial@ICBcacador.com.br', 'ADM Inicial'); // maiúsculas de propósito
   u.visitante = await criarUsuario(db, 'visitante@exemplo.com');
   u.membro = await criarUsuario(db, 'membro@exemplo.com');
   u.lider = await criarUsuario(db, 'lider@exemplo.com');

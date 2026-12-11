@@ -25,7 +25,7 @@ async function como<T = any>(quem: string | null, sql: string, params: unknown[]
 
 beforeAll(async () => {
   db = await criarBanco();
-  u.adm = await criarUsuario(db, 'mateusmiottob@gmail.com', 'Mateus');
+  u.adm = await criarUsuario(db, 'adm.inicial@icbcacador.com.br', 'Mateus');
   u.pastor = await criarUsuario(db, 'pastor@exemplo.com', 'Caroline');
   u.ana = await criarUsuario(db, 'ana@exemplo.com', 'Ana');
   u.bruno = await criarUsuario(db, 'bruno@exemplo.com', 'Bruno');

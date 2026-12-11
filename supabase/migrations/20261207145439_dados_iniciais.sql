@@ -8,7 +8,7 @@
 -- Configurações
 -- ---------------------------------------------------------------------
 insert into public.configuracoes (chave, valor, descricao, publico) values
-  ('adm_inicial_email', '"mateusmiottob@gmail.com"',
+  ('adm_inicial_email', '"adm.inicial@icbcacador.com.br"',
    'E-mail que vira ADM automaticamente no primeiro login com Google.', false),
   ('igreja_nome', '"ICB Caçador"', 'Nome da igreja.', true),
   ('igreja_cidade', '"Caçador"', 'Cidade da igreja.', true),

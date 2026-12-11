@@ -174,3 +174,56 @@ a.cartao:hover { border-color: var(--destaque); box-shadow: 0 6px 20px rgb(31 79
 .rodape .contato-tipo { color: #b7dcd6; }
 .rodape-fim { border-top: 1px solid rgb(255 255 255 / .15); margin-top: 2rem; padding-top: 1.2rem; font-size: .9rem; text-align: center; }
 [data-site="historia"] p { max-width: 46rem; }
+
+/* Seções e textos auxiliares */
+.secao-curta { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+.introducao-simples { max-width: 44rem; font-size: 1.15rem; color: var(--texto-suave); margin: 0; }
+.titulo-com-link { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; }
+.titulo-com-link a { font-weight: 600; text-decoration: none; }
+.vazio { color: var(--texto-suave); margin: 0; }
+.selo-site { display: inline-block; background: var(--salvia); color: var(--destaque-escuro); border-radius: 999px;
+  padding: .35rem .9rem; font-weight: 600; font-size: .9rem; }
+.botao-texto { background: none; border: 0; padding: 0; font: 600 1rem var(--corpo); color: var(--destaque); cursor: pointer; }
+.botao-texto:hover { text-decoration: underline; }
+
+/* Eventos */
+.eventos { display: grid; gap: 1rem; }
+.evento { display: flex; gap: 1.3rem; background: #fff; border: 1px solid var(--borda); border-radius: var(--raio); padding: 1.4rem 1.5rem; }
+.evento-data { flex: none; width: 4.2rem; height: 4.6rem; border-radius: 12px; background: var(--destaque); color: #fff;
+  display: grid; place-content: center; text-align: center; line-height: 1.05; }
+.evento-dia { font: 500 1.9rem var(--titulo); }
+.evento-mes { text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; font-weight: 600; color: #cfe6e2; }
+.evento-corpo { flex: 1; min-width: 0; }
+.evento-corpo h3 { margin-bottom: .2rem; font-size: 1.35rem; }
+.evento-quando { margin: 0; font-weight: 600; color: var(--destaque-escuro); }
+.evento-local { margin: 0 0 .6rem; color: var(--texto-suave); }
+.evento-corpo p { margin-top: 0; }
+.evento .botoes { margin-top: .8rem; }
+@media (max-width: 560px) { .evento { flex-direction: column; gap: .8rem; } .evento-data { width: auto; height: auto; display: inline-flex; align-self: flex-start; gap: .5rem; padding: .5rem .9rem; justify-content: flex-start; align-items: baseline; } .evento-dia { font-size: 1.4rem; } }
+
+/* Janela com formulário */
+.janela { border: 0; border-radius: var(--raio); padding: 0; width: min(30rem, calc(100% - 2rem)); max-height: calc(100% - 2rem);
+  box-shadow: 0 20px 60px rgb(17 36 38 / .3); color: var(--texto); }
+.janela::backdrop { background: rgb(17 36 38 / .55); }
+.form-site { padding: 1.6rem; display: grid; gap: .9rem; }
+.form-site h2 { font-size: 1.5rem; margin: 0; }
+.form-site .pequeno { margin: -.4rem 0 0; }
+.form-campo { display: grid; gap: .3rem; font-weight: 600; font-size: .95rem; }
+.form-campo input, .form-campo select { font: 400 1rem var(--corpo); padding: .7rem .8rem; border: 1px solid #c9d4cf; border-radius: 10px; background: #fff; color: var(--texto); width: 100%; }
+.form-campo input:focus, .form-campo select:focus { outline: 2px solid var(--destaque); outline-offset: 1px; border-color: var(--destaque); }
+.form-aceite { display: flex; gap: .6rem; align-items: flex-start; font-size: .92rem; }
+.form-aceite input { margin-top: .25rem; width: 1.1rem; height: 1.1rem; accent-color: var(--destaque); }
+.form-erro { margin: 0; color: #a33a2a; font-weight: 600; }
+.form-erro:empty { display: none; }
+
+/* Grupos da Casa */
+.grupos-grade { display: grid; gap: 1.5rem; grid-template-columns: 1.3fr 1fr; align-items: start; }
+@media (max-width: 860px) { .grupos-grade { grid-template-columns: 1fr; } }
+.mapa-grupos { height: 30rem; border-radius: var(--raio); border: 1px solid var(--borda); background: var(--salvia); z-index: 0; }
+@media (max-width: 860px) { .mapa-grupos { height: 20rem; } }
+.lista-grupos { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .8rem; }
+.grupo-bairro { background: #fff; border: 1px solid var(--borda); border-radius: var(--raio); padding: 1.1rem 1.3rem; }
+.grupo-bairro h3 { margin-bottom: .4rem; color: var(--destaque-escuro); }
+.grupo-linha { display: flex; flex-wrap: wrap; gap: .2rem .8rem; align-items: center; margin: 0 0 .5rem; }
+.grupo-linha strong { font-weight: 600; }
+.grupo-linha span:not(.selo-site) { color: var(--texto-suave); }

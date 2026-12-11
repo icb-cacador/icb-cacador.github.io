@@ -350,7 +350,7 @@ begin
     ('grupo_da_casa', 'João e Gisele',       v_rede, 'jovens',   true),
     ('grupo_da_casa', 'Edina e Josi',        v_rede, 'mulheres', true);
   -- Mateus é o supervisor da rede (se já tiver feito login)
-  select id into v_mateus from public.pessoas where lower(email) = 'mateusmiottob@gmail.com';
+  select id into v_mateus from public.pessoas where lower(email) = 'adm.inicial@icbcacador.com.br';
   if v_mateus is not null then
     insert into public.funcoes (pessoa_id, grupo_id, funcao) values (v_mateus, v_rede, 'supervisor');
   end if;

@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.26.0] — não publicado — Fase 5, Etapa 2: agenda e Grupos da Casa no site
+
+- **Agenda no site** (icbcacador.com.br/agenda): cultos da semana e os próximos eventos marcados com **"Mostrar no site"** (nova opção no formulário do evento, só para eventos da igreja toda). Os três próximos também aparecem na página inicial.
+- **Inscrição pelo site** em eventos gratuitos e sem perguntas: nome completo, celular, e-mail (todos obrigatórios), quantas pessoas vão e aceite da Política de Privacidade. Proteção contra robôs, uma inscrição por celular em cada evento, conta nas vagas e avisa quem cuida do evento. Evento pago ou com perguntas: "Inscrever-se pelo app".
+- Na lista de inscritos do app, quem veio do site aparece **"pelo site"**, com celular e e-mail (também na planilha). Os dados são apagados 90 dias depois do evento.
+- **Grupos da Casa no site** (icbcacador.com.br/grupos-da-casa): mapa de Caçador com um círculo por bairro (nunca o endereço), lista com perfil, dia e horário, sem nome de líder. "Quero participar" pede nome, celular e bairro e cai no Raízes como "Quer um GC".
+- **Sair da conta** também em Configurações (continua no fim da tela Mais).
+- O e-mail pessoal do primeiro ADM saiu do código (trocado por um endereço de exemplo) e a configuração `adm_inicial_email` foi apagada do banco: o ADM continua ADM pelo papel.
+- Corrigido: uma inscrição sem responsável cadastrado não podia ser cancelada por qualquer pessoa (só quem gere o evento).
+
 ## [0.25.1] — publicado em 2026-12-11 — Ajustes no site público
 
 - **Capa no computador**: em telas largas o texto ficava espremido numa coluna estreita; agora ocupa a largura normal, e a foto mostra o abraço.

@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 
 const raiz = resolve(import.meta.dirname, 'site');
-const paginas = ['index', 'quem-somos/index', 'contribua/index', 'contato/index', '404'];
+const paginas = ['index', 'quem-somos/index', 'contribua/index', 'contato/index', 'agenda/index', 'grupos-da-casa/index', '404'];
 
 const partes = (): Plugin => ({
   name: 'site-partes',

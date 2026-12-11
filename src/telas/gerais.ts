@@ -501,6 +501,10 @@ export function telaConfiguracoes(alvo: HTMLElement) {
     ),
     estado.pessoa ? controlePush() : h('section', { class: 'cartao' }, h('h2', null, 'Notificações'), h('p', null, 'Entre no app para ativar as notificações.')),
     diagnosticoAbertura(),
+    estado.pessoa && h('section', { class: 'cartao' },
+      h('h2', null, 'Conta'),
+      h('p', { class: 'pequeno' }, `Você entrou como ${estado.pessoa.nome}.`),
+      h('button', { class: 'botao botao-secundario botao-bloco', type: 'button', onclick: () => sair() }, icone('sair', 20), 'Sair da conta')),
   );
 }
 

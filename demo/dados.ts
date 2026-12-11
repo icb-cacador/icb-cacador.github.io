@@ -32,7 +32,7 @@ const PESSOAS: [nome: string, sexo: 'masculino' | 'feminino', papel: string, gc:
 const BAIRROS = ['Centro', 'Berger', 'Martello', 'Gioppo', 'Kurtz', 'Bom Jesus', 'DER', 'Sorgatto', 'Paraíso', 'Reunidas'];
 
 export async function semearDemo(db: PGlite) {
-  const adm = await criarUsuario(db, 'mateusmiottob@gmail.com', 'Mateus Miotto Borges');
+  const adm = await criarUsuario(db, 'adm.inicial@icbcacador.com.br', 'Mateus Miotto Borges');
   const ids: Record<string, string> = {};
   for (const [nome] of PESSOAS) {
     const email = nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '.') + '@exemplo.com';
@@ -338,6 +338,12 @@ Teremos café da manhã para todos.`, null, 'Helena Prado', `now() - interval '5
              perguntas = '[{"id":"camiseta","texto":"Tamanho da camiseta de cada um","obrigatoria":true},{"id":"alimentacao","texto":"Alguma restrição alimentar?"}]'
            where titulo = 'Retiro de casais'`);
   await q(`update eventos set inscricoes = true, vagas = 15 where titulo = 'Treinamento de professores do Kids'`);
+  // Site público: bazar e cantata com inscrição gratuita pelo site; retiro (pago) manda para o app
+  await q(`update eventos set no_site = true where titulo in ('Bazar beneficente', 'Cantata de Natal', 'Retiro de casais')`);
+  await q(`update eventos set inscricoes = true, vagas = 120,
+             descricao = 'Uma noite de músicas de Natal com o coral e a banda da igreja, ao ar livre. Traga a família e uma cadeira de praia!'
+           where titulo = 'Cantata de Natal'`);
+  await q(`update eventos set descricao = 'Roupas, brinquedos e comidinhas. Toda a renda vai para a Mesa da Fartura.' where titulo = 'Bazar beneficente'`);
   const evId = async (t: string) => (await q(`select id from eventos where titulo = $1`, [t])).rows[0].id as string;
   const retiroId = await evId('Retiro de casais');
   const inscricoesDemo: [string, string[], string[], string, string, string | null][] = [

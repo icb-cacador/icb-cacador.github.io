@@ -23,7 +23,7 @@ interface Info {
            respostas: Record<string, string>; pessoas: PessoaInscrita[] } | null;
 }
 interface Inscrito {
-  id: string; responsavel: string; responsavel_id: string; celular: string | null; valor_total: number;
+  id: string; responsavel: string; responsavel_id: string | null; celular: string | null; email: string | null; origem: 'app' | 'site'; valor_total: number;
   pagamento: 'gratis' | 'pendente' | 'pago'; pago_em: string | null; pago_por: string | null; comprovante: string | null;
   obs_pagamento: string; respostas: Record<string, string>; criado_em: string; pessoas: PessoaInscrita[];
 }
@@ -329,8 +329,12 @@ export async function telaInscritos(alvo: HTMLElement, params: Record<string, st
   const desenhar = () => trocar(ul, lista.filter((x) => filtro === 'todos' || x.pagamento === filtro).map((x) => {
     const [rotulo, classe] = STATUS[x.pagamento];
     return h('li', { class: 'cartao inscrito' },
-      h('div', { class: 'linha' }, h('strong', null, x.responsavel), h('span', { class: `selo ${classe}` }, rotulo)),
-      h('p', { class: 'pequeno' }, pessoasTexto(x.pessoas)),
+      h('div', { class: 'linha' }, h('strong', null, x.responsavel),
+        h('span', null, x.origem === 'site' && h('span', { class: 'selo' }, 'pelo site'), ' ', h('span', { class: `selo ${classe}` }, rotulo))),
+      h('p', { class: 'pequeno' }, x.origem === 'site'
+        ? (x.pessoas.length > 1 ? `${x.pessoas.length} pessoas (${x.responsavel} e ${x.pessoas.length - 1} acompanhante${x.pessoas.length > 2 ? 's' : ''})` : '1 pessoa')
+        : pessoasTexto(x.pessoas)),
+      x.origem === 'site' && h('p', { class: 'pequeno' }, [x.celular, x.email].filter(Boolean).join(' · ')),
       pago && h('p', null, reais(Number(x.valor_total)), x.pago_em && h('small', { class: 'pequeno' },
         ` · confirmado por ${x.pago_por ?? 'alguém'} em ${new Date(x.pago_em).toLocaleDateString('pt-BR')}`)),
       x.obs_pagamento && h('p', { class: 'pequeno' }, x.obs_pagamento),
@@ -356,9 +360,9 @@ export async function telaInscritos(alvo: HTMLElement, params: Record<string, st
 
   const saude = h('div');
   const exportar = () => {
-    const linhas = [['Responsável', 'Celular', 'Participante', 'Criança', 'Valor', 'Pagamento', ...info.perguntas.map((q) => q.texto)]];
+    const linhas = [['Responsável', 'Celular', 'E-mail', 'Participante', 'Criança', 'Valor', 'Pagamento', ...info.perguntas.map((q) => q.texto)]];
     for (const x of lista) for (const p of x.pessoas) {
-      linhas.push([x.responsavel, x.celular ?? '', p.nome, p.crianca ? 'sim' : 'não', dinheiro(Number(p.valor)), STATUS[x.pagamento][0],
+      linhas.push([x.responsavel, x.celular ?? '', x.email ?? '', p.nome, p.crianca ? 'sim' : 'não', dinheiro(Number(p.valor)), STATUS[x.pagamento][0],
         ...info.perguntas.map((q) => x.respostas?.[q.id] ?? '')]);
     }
     const csv = '﻿' + linhas.map((l) => l.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\r\n');

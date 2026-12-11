@@ -20,7 +20,7 @@ const nome = async (quem: string) => (await sistema(`select nome from pessoas wh
 
 beforeAll(async () => {
   db = await criarBanco();
-  u.adm = await criarUsuario(db, 'mateusmiottob@gmail.com', 'Mateus Miotto');
+  u.adm = await criarUsuario(db, 'adm.inicial@icbcacador.com.br', 'Mateus Miotto');
   u.ana = await criarUsuario(db, 'ana@exemplo.com', 'ANA SOUZA');
   u.bruno = await criarUsuario(db, 'bruno@exemplo.com', 'Bruno');
   for (const k of Object.keys(u)) {
