@@ -5,8 +5,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { type ChavesVapid, enviarPush, gerarChavesVapid } from './webpush.ts';
 
-const CONTATO = 'https://icb-cacador.github.io';
-const ICONE = 'https://icb-cacador.github.io/icons/icon-192.png';
+const CONTATO = 'https://app.icbcacador.com.br';
+const ICONE = 'https://app.icbcacador.com.br/icons/icon-192.png';
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',

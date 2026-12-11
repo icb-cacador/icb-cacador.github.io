@@ -94,18 +94,23 @@ Os testes de permissão rodam as migrações num Postgres embutido (PGlite) com 
 2. Em **URIs de redirecionamento autorizados**, coloque: `https://SEU-PROJETO.supabase.co/auth/v1/callback`.
 3. No Supabase: *Authentication → Sign In / Providers → Google* → ative e cole o *Client ID* e o *Client Secret*.
 4. No Supabase: *Authentication → URL Configuration*:
-   - **Site URL:** `https://icb-cacador.github.io/`
+   - **Site URL:** `https://app.icbcacador.com.br/`
    - **Redirect URLs:** a mesma URL e `http://localhost:5173/` (para desenvolvimento).
 5. **Modo de teste → produção.** Enquanto o app não está publicado, deixe a tela de permissão em **Teste** e
    cadastre em *Público → Usuários de teste* os e-mails de quem vai testar (até 100). Depois do primeiro deploy,
    preencha em *Branding*:
-   - Página inicial: `https://icb-cacador.github.io/`
-   - Política de privacidade: `https://icb-cacador.github.io/privacidade.html`
-   - Termos de serviço: `https://icb-cacador.github.io/termos.html`
-   - Domínios autorizados: `icb-cacador.github.io` e `jhbcpclyiydxjjarcuzq.supabase.co`
+   - Página inicial: `https://app.icbcacador.com.br/`
+   - Política de privacidade: `https://app.icbcacador.com.br/privacidade.html`
+   - Termos de serviço: `https://app.icbcacador.com.br/termos.html`
+   - Domínios autorizados: `icbcacador.com.br` e `jhbcpclyiydxjjarcuzq.supabase.co`
 
    e clique em **Publicar app**. Como o app só pede nome, e-mail e foto, não exige verificação do Google
    (se enviar um logo, o Google pede verificação de marca, que leva alguns dias).
+
+### Domínio
+- O app fica em **app.icbcacador.com.br** (domínio próprio do repositório `icb-cacador.github.io`, definido em *Settings → Pages → Custom domain*; o endereço antigo `icb-cacador.github.io` redireciona sozinho).
+- O endereço principal **icbcacador.com.br** é o repositório `icb-cacador/site` (por enquanto leva para o app; depois vira o site público).
+- DNS no Registro.br: `app` e `www` como CNAME para `icb-cacador.github.io`; a raiz com os 4 registros A do GitHub Pages (185.199.108–111.153). Domínio verificado na organização do GitHub.
 
 As páginas `public/privacidade.html` e `public/termos.html` são estáticas (abrem sem login e sem JavaScript).
 Revise os textos com a liderança antes de divulgar o app.

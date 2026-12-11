@@ -1,5 +1,5 @@
 // Botão oficial "Fazer login com o Google" (Google Identity Services).
-// Vantagem: a janela do Google mostra o endereço do app (icb-cacador.github.io),
+// Vantagem: a janela do Google mostra o endereço do app (app.icbcacador.com.br),
 // e não o endereço técnico do banco (….supabase.co). O Google entrega um "ID token"
 // que o Supabase confere com signInWithIdToken.
 //

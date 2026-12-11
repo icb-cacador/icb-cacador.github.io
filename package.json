@@ -1,6 +1,6 @@
 {
   "name": "icb-cacador",
-  "version": "0.24.0",
+  "version": "0.24.1",
   "private": true,
   "description": "ICB Caçador — Uma família para fazer parte. App de membresia e gestão (PWA).",
   "type": "module",

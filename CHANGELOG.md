@@ -1,6 +1,10 @@
 # Changelog
 
-## [0.24.0] — não publicado — Fase 3, Etapa 4: aulas do Kids
+## [0.24.1] — não publicado — Endereço próprio
+
+- O app passa a abrir em **app.icbcacador.com.br**. O endereço antigo (icb-cacador.github.io) leva sozinho para o novo.
+- **icbcacador.com.br** (e www) leva para o app até o site público ficar pronto.
+- Quem já usa o app precisa **entrar de novo**, **reinstalar** o app no celular e **reativar as notificações**, porque o navegador trata o endereço novo como outro site. — publicado em 2026-12-10 — Fase 3, Etapa 4: aulas do Kids
 
 - **Aulas do Kids** (Kids → Aula da semana → Cadastrar e ver as aulas): a liderança cadastra a aula de cada domingo com título, texto bíblico (vira link para a Bíblia), objetivo, roteiro e atividades, pergunta para conversar em casa, até 5 links e um PDF de até 10 MB.
 - A equipe vê a **aula da semana** na tela do Kids e na sala do dia, e o **histórico** das aulas anteriores para não repetir tema. Quem está escalado recebe na véspera, às 18h, "Aula do Kids amanhã".
