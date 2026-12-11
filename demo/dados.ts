@@ -740,4 +740,16 @@ A alegria é nossa força` })]);
   await q(`select set_config('icb.sistema', '1', false)`);
   await q(`update pessoas set exclusao_solicitada_em = now() - interval '2 days' where id = $1`, [ids['Otávio Ramos']]);
   await q(`select set_config('icb.sistema', '', false)`);
+
+  // Painéis: espalha os cadastros e as entradas como membro pelos últimos 12 meses
+  // (no demo todo mundo nasceu agora). O gatilho não deixa mudar membro_desde à mão.
+  await q(`alter table pessoas disable trigger pessoas_membro_desde`);
+  await q(`select set_config('icb.sistema', '1', false)`);
+  await q(`with x as (select id, row_number() over (order by nome) n from pessoas where not crianca)
+    update pessoas p set criado_em = now() - make_interval(days => (x.n * 37 % 360)::int),
+      membro_desde = case when p.papel <> 'visitante' then (now() - make_interval(days => (x.n * 37 % 360)::int))::date + (x.n % 50)::int end
+    from x where x.id = p.id`);
+  await q(`update pessoas set membro_desde = hoje_local() where membro_desde > hoje_local()`);
+  await q(`select set_config('icb.sistema', '', false)`);
+  await q(`alter table pessoas enable trigger pessoas_membro_desde`);
 }

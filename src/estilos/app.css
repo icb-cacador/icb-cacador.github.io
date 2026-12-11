@@ -1725,3 +1725,45 @@ body.palco-aberto { overflow: hidden; }
 .site-projetos { display: grid; gap: .8rem; margin: .4rem 0; }
 .site-projeto { display: grid; gap: .4rem; padding: .8rem; border: 1px solid var(--borda); border-radius: 12px; }
 .site-projeto .botao-link { justify-self: start; }
+
+/* ---------------------------------------------------------------------
+   Fase 5 — Painéis
+   --------------------------------------------------------------------- */
+.metas { display: grid; gap: 1rem; }
+@media (min-width: 48rem) { .metas { grid-template-columns: repeat(3, 1fr); } }
+.meta { display: flex; flex-direction: column; gap: 0.35rem; }
+.meta-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+.meta-topo b { font-family: var(--fonte-titulo); font-size: 1.5rem; }
+.barra { height: 0.7rem; border-radius: 99px; background: var(--salvia); overflow: hidden; }
+.barra > span { display: block; height: 100%; border-radius: 99px; background: var(--destaque); min-width: 2px; }
+.barras { list-style: none; padding: 0; margin: 0.5rem 0; display: flex; flex-direction: column; gap: 0.45rem; }
+.barras li { display: grid; grid-template-columns: minmax(6.5rem, 38%) 1fr auto; align-items: center; gap: 0.6rem; font-size: 0.92rem; }
+.barras-rotulo { line-height: 1.25; overflow-wrap: anywhere; }
+.barras-trilho { height: 0.6rem; border-radius: 99px; background: var(--salvia); overflow: hidden; }
+.barras-trilho > span { display: block; height: 100%; border-radius: 99px; background: var(--destaque); }
+.barras-numero { font-variant-numeric: tabular-nums; color: var(--texto-suave); min-width: 2.5rem; text-align: right; }
+.cartao h3 { font-size: 1rem; margin: 1rem 0 0.2rem; }
+.colunas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.3rem; align-items: end; margin: 0.75rem 0 0.25rem; }
+.coluna { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; min-width: 0; }
+.coluna small { font-size: 0.72rem; color: var(--texto-suave); white-space: nowrap; }
+.coluna-barras { height: 8rem; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 2px; border-bottom: 1px solid var(--borda); }
+.coluna-barras > span { width: 42%; max-width: 1.1rem; border-radius: 4px 4px 0 0; min-height: 0; }
+.coluna-empilhada { flex-direction: column; justify-content: flex-end; align-items: center; gap: 0; }
+.coluna-empilhada > span { width: 60%; max-width: 1.8rem; border-radius: 0; }
+.coluna-empilhada > span:first-child { border-radius: 4px 4px 0 0; }
+.coluna-cadastros { background: color-mix(in srgb, var(--destaque) 38%, transparent); }
+.coluna-membros { background: var(--destaque); }
+.coluna-visitantes { background: #d9a441; }
+.coluna-pendente small:first-of-type { color: var(--erro); }
+.legenda { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 3px; margin: 0 0.3rem 0 0.6rem; vertical-align: -1px; }
+.legenda:first-child { margin-left: 0; }
+.legenda-cadastros { background: color-mix(in srgb, var(--destaque) 38%, transparent); }
+.legenda-membros { background: var(--destaque); }
+.legenda-visitantes { background: #d9a441; }
+.mapa-painel { height: 20rem; border-radius: var(--raio); overflow: hidden; border: 1px solid var(--borda); margin: 0.5rem 0; z-index: 0; }
+@media (min-width: 48rem) { .mapa-painel { height: 26rem; } }
+.numeros:has(> div:nth-child(5)) { grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 40rem) { .numeros:has(> div:nth-child(5)) { grid-template-columns: repeat(3, 1fr); } }
+.metas + .pequeno { margin-top: 1.25rem; padding-top: 0.75rem; border-top: 1px solid var(--borda); }
+.lista-pequena { margin: 0.25rem 0 0.5rem; padding-left: 1.1rem; }
+.coluna small { max-width: 100%; overflow: hidden; text-overflow: clip; }

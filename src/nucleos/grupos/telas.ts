@@ -246,6 +246,10 @@ async function desenharGrupo(alvo: HTMLElement, id: string, recarregar: () => un
           ? `Semana de ${rotuloSemana(situacao.semana)}: ${SITUACAO[situacao.situacao][0].toLowerCase()}`
           : 'Presença, visitantes e tema em menos de 1 minuto')),
       icone('seta', 16)),
+    ehGC && h('a', { class: 'atalho', href: `#/gc/${g.id}/painel` },
+      h('span', { class: 'atalho-icone' }, icone('grafico', 20)),
+      h('span', { class: 'atalho-texto' }, h('strong', null, 'Painel do grupo'), h('small', null, 'Presença, quem está faltando e multiplicação')),
+      icone('seta', 16)),
     ehGC && h('a', { class: 'atalho', href: `#/gc/${g.id}/relatorios` },
       h('span', { class: 'atalho-icone' }, icone('agenda', 20)),
       h('span', { class: 'atalho-texto' }, h('strong', null, 'Relatórios anteriores'), h('small', null, 'Presença ao longo das semanas')),

@@ -56,6 +56,7 @@ const ICONES: Record<string, string> = {
   instalar: 'M12 3v12M7 10l5 5 5-5M5 21h14',
   lapis: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
   seta: 'M9 5l7 7-7 7',
+  grafico: 'M3 21h18M6 21V11M11 21V5M16 21v-7M21 21V9',
   livro: 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14',
   relogio: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2',
   casa: 'M3 11l9-7 9 7M5 10v10h14V10M10 20v-5h4v5',

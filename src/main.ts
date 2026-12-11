@@ -37,6 +37,7 @@ import { telaPerfil, telaPerfilSecao } from './nucleos/pessoas/perfil';
 import { telaFamilia, telaFilho } from './nucleos/pessoas/familia';
 import { telaDiretorio, telaGestaoCadastro } from './nucleos/pessoas/diretorio';
 import { telaBoasVindas } from './nucleos/pessoas/boas-vindas';
+import { telaPainel, telaPainelGC } from './nucleos/painel/painel';
 import {
   telaGrupo, telaMeuGC, telaMinisterios, telaMultiplicar, telaRede, telaSemGC, telaTodosGCs,
 } from './nucleos/grupos/telas';
@@ -68,6 +69,7 @@ const rotas: Rota[] = [
   { caminho: '/gc/rede', titulo: 'Minha rede', aba: 'gc', voltar: '/gc', render: telaRede },
   { caminho: '/gc/sem-gc', titulo: 'Pessoas sem Grupo da Casa', aba: 'gc', voltar: '/gc/rede', render: telaSemGC },
   { caminho: '/gc/:id', titulo: 'Grupo da Casa', aba: 'gc', voltar: '/gc', render: telaGrupo },
+  { caminho: '/gc/:id/painel', titulo: 'Painel do grupo', aba: 'gc', voltar: '/gc/:id', render: telaPainelGC },
   { caminho: '/gc/:id/relatorio', titulo: 'Relatório semanal', aba: 'gc', voltar: '/gc/:id', render: telaRelatorio },
   { caminho: '/gc/:id/relatorio/:semana', titulo: 'Relatório semanal', aba: 'gc', voltar: '/gc/:id/relatorios', render: telaRelatorio },
   { caminho: '/gc/:id/relatorios', titulo: 'Relatórios do GC', aba: 'gc', voltar: '/gc/:id', render: telaHistoricoRelatorios },
@@ -145,6 +147,7 @@ const rotas: Rota[] = [
   { caminho: '/trilho/pessoa/:id', titulo: 'Trilho', aba: 'crescer', voltar: '/trilho/aprovacoes', render: telaTrilho },
   { caminho: '/discipulado', titulo: 'Discipulado', aba: 'crescer', voltar: '/crescer', render: telaDiscipulado },
   { caminho: '/discipulado/arvore', titulo: 'Árvore do discipulado', aba: 'crescer', voltar: '/discipulado', render: telaArvoreDiscipulado },
+  { caminho: '/painel', titulo: 'Painel pastoral', aba: 'mais', voltar: '/mais', permissao: ['painel', 'ver'], render: telaPainel },
   { caminho: '/discipulado/cuidado', titulo: 'Cuidado pastoral', aba: 'crescer', voltar: '/discipulado', permissao: ['discipulado', 'gerir'], render: telaCuidadoDiscipulado },
   { caminho: '/discipulado/guia', titulo: 'Guia de encontros', aba: 'crescer', voltar: '/discipulado', permissao: ['discipulado', 'gerir'], render: telaGuiaDiscipulado },
   { caminho: '/discipulado/:id', titulo: 'Discipulado', aba: 'crescer', voltar: '/discipulado', render: telaDiscipuladoDetalhe },
@@ -256,6 +259,7 @@ async function desenhar() {
     h('a', { class: classe, href, 'aria-current': atual ? 'page' : undefined }, icone(nomeIcone, 24), h('span', null, rotulo));
   const supervisiona = estado.minhasFuncoes.includes('supervisor') || pode('grupos', 'gerir');
   const gestao = [
+    pode('painel', 'ver') && linkNav('#/painel', 'grafico', 'Painel pastoral', caminho === '/painel', 'aba so-lateral'),
     estado.atendeRaizes && linkNav('#/raizes', 'coracao', 'Raízes · visitantes', caminho === '/raizes', 'aba so-lateral'),
     pode('materiais', 'editar') && linkNav('#/gestao/material', 'livro', 'Material da semana', caminho === '/gestao/material', 'aba so-lateral'),
     !pode('materiais', 'editar') && estado.veEstudoGC && linkNav('#/estudos', 'livro', 'Estudos dos GCs', caminho === '/estudos', 'aba so-lateral'),

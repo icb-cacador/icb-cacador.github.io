@@ -415,6 +415,7 @@ function itemMenu(href: string, nomeIcone: string, titulo: string, descricao?: s
 export function telaMais(alvo: HTMLElement) {
   const eu = estado.pessoa!;
   const gestao = [
+    pode('painel', 'ver') ? itemMenu('#/painel', 'grafico', 'Painel pastoral', 'Metas, cuidado, crescimento, mapa e propósitos') : null,
     pode('pessoas', 'alterar_papel') || pode('pessoas', 'ver_todas')
       ? itemMenu('#/gestao/pessoas', 'pessoas', 'Pessoas e papéis', 'Quem é Visitante, Membro, Líder, Pastor ou ADM')
       : null,

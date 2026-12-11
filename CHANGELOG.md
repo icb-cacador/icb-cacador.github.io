@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.27.0] — não publicado — Fase 5, Etapa 3: painéis
+
+- **Painel pastoral** (Mais → Painel pastoral; só pastores e ADM):
+  - **Metas do ano** com barra de progresso: Grupos da Casa (50), líderes em treinamento (42, quem tem a função "líder em treinamento" num GC) e membros ativos (500). O ADM muda as metas pelo próprio painel.
+  - **Membro ativo** = papel membro ou acima e participação nos últimos 60 dias: presença no GC, escala, aula ou curso, evento, encontro de discipulado, devocional ou plano de leitura, entrada de criança no Kids.
+  - **Cuidado:** % dos membros em um GC e com discipulador, média de pessoas nos últimos cultos.
+  - **Visitantes:** quantos em cada passo do Raízes e quantos viraram membros em 12 meses.
+  - **Crescimento:** novos cadastros e novos membros mês a mês (12 meses) e decisões nos cultos.
+  - **Mapa da igreja:** um círculo por bairro com quantos membros moram ali (mais escuro onde há mais gente sem GC) e os bairros com GC. Só totais, nunca endereço.
+  - **Perfil dos membros:** idade, sexo e etapa do Trilho.
+  - **Equilíbrio dos 5 propósitos:** eventos e turmas de cursos por propósito (3 ou 12 meses), cultos à parte.
+  - **Lançamento do app:** quem entrou, cadastro completo, notificações ligadas, relatórios de GC da semana e leituras.
+- **Painel do grupo** (na página do Grupo da Casa, para a liderança, a supervisão e os pastores): presença e visitantes semana a semana, relatórios pendentes, quem faltou 3 encontros seguidos, quem está sem discipulador e a multiplicação.
+- Cada pessoa passa a ter a data em que virou membro (calculada pelo histórico para quem já era membro).
+
 ## [0.26.0] — não publicado — Fase 5, Etapa 2: agenda e Grupos da Casa no site
 
 - **Agenda no site** (icbcacador.com.br/agenda): cultos da semana e os próximos eventos marcados com **"Mostrar no site"** (nova opção no formulário do evento, só para eventos da igreja toda). Os três próximos também aparecem na página inicial.
