@@ -64,7 +64,7 @@ icb-cacador/
 ├── vite.site.config.ts      # site público: raiz site/, páginas em `paginas`, plugin site-partes, saída dist-site/, porta 5175
 ├── package.json             # v0.27.0; scripts dev, demo, build, test, icones, site, build:site
 ├── CHANGELOG.md             # histórico por fase/etapa (0.1.0 → 0.27.0)
-├── README.md                # setup Supabase/Google/GitHub, demo, site (parado na "Fase 2"; árvore sem kids/louvor/painel)
+├── README.md                # setup Supabase/Google/GitHub, domínios, demo, site, backup
 ├── src/
 │   ├── main.ts              # roteador (lista de rotas), casca, abas/lateral, telaCrescer, SW
 │   ├── config/app.json      # nome, slogan, cores (identidade única)
@@ -311,7 +311,7 @@ sequenceDiagram
 8. **`fila_trilho()` roda `avaliar_trilho` para todas as pessoas** a cada abertura, para o tempo de GC contar.
 9. **`estado.pessoa` é mutado direto** por `salvarEu`. Para refletir no menu ou no avatar, use `recarregarPessoa()`.
 10. **Push depende de `pg_cron` + `pg_net`** em produção. A função `push` tem `verify_jwt=false`: o POST é protegido só pelo `x-segredo`.
-11. **README atrasado:** diz "Fase 2", a árvore não tem kids, louvor, painel nem `site/`, e ainda descreve o primeiro ADM por `adm_inicial_email`. Este mapa e o CHANGELOG são as referências atuais.
+11. **README** cobre instalação, domínios, comandos e backup; a versão e o histórico estão no CHANGELOG. Ao mudar comandos ou domínios, atualize os dois e este mapa.
 12. **E-mail do ADM inicial:** os arquivos usam o exemplo `adm.inicial@icbcacador.com.br`; a migração `20261231110000_adm_inicial_sem_email` apagou a configuração em produção (o ADM é ADM pelo papel). O e-mail antigo continua no histórico do git. O único e-mail real nos arquivos é o institucional (Pix, site, privacidade), público de propósito. `tests/permissoes.test.ts` garante que `adm_inicial_email` não vaza para o anônimo.
 13. **`pessoas.membro_desde` só muda pelo gatilho** `pessoas_membro_desde` (quando o papel sai de visitante). O `demo/dados.ts` desliga o gatilho para espalhar as datas por 12 meses e religa no fim.
 14. **Demo não envia nada:** no fim de `demo/dados.ts` um `update notificacoes set status = 'enviada' … origem in (…)` lista as origens. Origem nova precisa entrar nessa lista.

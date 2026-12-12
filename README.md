@@ -1,13 +1,16 @@
 # ICB Caçador — *Uma família para fazer parte*
 
-App (PWA) de membresia e gestão da ICB Caçador. Instalável no celular, funciona offline para leitura.
+App (PWA) de membresia e gestão da ICB Caçador, instalável no celular e com leitura offline, e o site público da igreja.
+
+- **App:** <https://app.icbcacador.com.br>
+- **Site público:** <https://icbcacador.com.br>
 
 - **Front-end:** Vite + TypeScript, sem framework (telas montadas com o utilitário `h()` em `src/nucleos/base/dom.ts`).
 - **Backend:** Supabase (Postgres + Auth Google + RLS). As regras de negócio e de permissão ficam no banco, em funções (RPCs) `security definer`.
 - **Notificações:** Web Push pela Edge Function `supabase/functions/push`, chamada a cada minuto pelo `pg_cron`.
-- **Hospedagem:** GitHub Pages, publicado automaticamente pelo GitHub Actions.
+- **Hospedagem:** GitHub Pages. O app é publicado pelo GitHub Actions deste repositório; o site público, pelo repositório `icb-cacador/site` (veja *Domínio*).
 
-> Estado atual: **Fase 2** concluída até a Etapa 5, Devocional (veja o [CHANGELOG](CHANGELOG.md)).
+> Estado atual: **v0.27.0**, Fase 5 (site público, agenda e Grupos da Casa no site, painéis pastorais). Lançamento para a igreja em 10/01/2027. Histórico no [CHANGELOG](CHANGELOG.md).
 > Mapa detalhado do código, com convenções e "onde mexer": [docs/CODEBASE_MAP.md](docs/CODEBASE_MAP.md).
 
 ---
@@ -31,11 +34,17 @@ src/
     raizes/                ← cartão do visitante e acompanhamento do Raízes
     discipulado/           ← discipulado, árvore, cuidado pastoral
     trilho/                ← Trilho de crescimento e aprovações
-    cursos/                ← cursos, turmas, aulas, certificados
+    cursos/                ← cursos, turmas, aulas, certificados, questionários
+    louvor/                ← repertório, cifras e ensaios do louvor
+    kids/                  ← Kids: turmas, check-in e aulas
+    painel/                ← painel pastoral (metas, cuidado, crescimento, mapa) e painel do GC
+    site/                  ← cartão do ADM que edita os textos do site público
     devocional/            ← devocional, plano de leitura, anotações
     biblia/                ← referências bíblicas e planos de leitura
     auditoria/             ← registro de quem alterou/viu o quê
   telas/gerais.ts          ← login, Início, Mais, Configurações, Instalar
+site/                      ← site público: páginas, site.ts, site.css e partes/ (cabeçalho e rodapé)
+vite.site.config.ts        ← build do site público (gera dist-site/)
 supabase/migrations/       ← banco versionado (RLS ligada em todas as tabelas)
 supabase/functions/push/   ← envio das notificações (Web Push)
 tests/                     ← testes do banco (Postgres embutido) e de unidade
@@ -50,7 +59,7 @@ scripts/gerar-icones.mjs   ← gera ícones, favicon e splash a partir de assets
 - Funções por escopo na tabela `funcoes` (líder do GC X, tesoureiro, discipulador…), com início e fim.
 - As regras ficam na tabela **`permissoes`** (editável pelo ADM): cada `recurso.acao` lista os papéis e as funções que podem executá-la. As políticas RLS usam `tem_permissao(recurso, acao)`.
 - Ninguém muda o próprio papel; sempre existe pelo menos um ADM; toda alteração fica na `auditoria`.
-- O e-mail do **primeiro ADM** está em `configuracoes.adm_inicial_email`. Ao entrar pela primeira vez com essa conta Google, a pessoa vira ADM automaticamente. Todos os outros começam como Visitante.
+- **Primeiro ADM (instalação nova):** coloque o e-mail em `configuracoes.adm_inicial_email` antes do primeiro login (a migração traz o exemplo `adm.inicial@icbcacador.com.br`). Ao entrar pela primeira vez com essa conta Google, a pessoa vira ADM. Todos os outros começam como Visitante. Em produção essa configuração já foi apagada: o ADM continua ADM pelo papel.
 
 ---
 
@@ -74,6 +83,8 @@ Para testar o app inteiro **sem internet e sem Supabase**, use `npm run demo`. E
 | `npm run demo` | App completo com banco local e dados fictícios |
 | `npm test` | Testes do banco (regras e permissões) e de unidade |
 | `npm run build` | Verifica os tipos e gera `dist/` |
+| `npm run build:site` | Verifica os tipos e gera o site público em `dist-site/` |
+| `npx vite --config vite.site.config.ts --mode demo` | Prévia do site público com os dados da demonstração (porta 5175) |
 | `npm run icones` | Regera ícones/splash a partir do logo e das cores do `app.json` |
 
 Os testes de permissão rodam as migrações num Postgres embutido (PGlite) com um `auth` simulado igual ao do Supabase — não precisa de Docker nem internet.
@@ -110,7 +121,8 @@ Os testes de permissão rodam as migrações num Postgres embutido (PGlite) com 
 ### Domínio
 - O app fica em **app.icbcacador.com.br** (domínio próprio do repositório `icb-cacador.github.io`, definido em *Settings → Pages → Custom domain*; o endereço antigo `icb-cacador.github.io` redireciona sozinho).
 - O endereço principal **icbcacador.com.br** é o site público. O código fica aqui, em `site/` (páginas HTML, `site.ts`, `site.css`, cabeçalho e rodapé em `site/partes/`); o repositório `icb-cacador/site` só publica (workflow *Publicar o site*: todo dia às 6h ou quando pedido em Actions).
-  - `npm run site`: prévia local com os dados da demonstração (porta 5175). `npm run build:site`: gera `dist-site/`.
+  - Prévia local com dados fictícios: `npx vite --config vite.site.config.ts --mode demo` (porta 5175). **Atenção:** `npm run site`, sem `--mode demo`, lê o `.env.local` e mostra os dados reais. `npm run build:site` gera `dist-site/`.
+  - Mudou algo em `site/`? Depois do push do app, rode o workflow do site: `gh workflow run publicar.yml -R icb-cacador/site`.
   - Os textos e contatos vêm da configuração `site` (editada no app pelo ADM) pela função `site_publico()`; mudar textos não exige publicar.
 - DNS no Registro.br: `app` e `www` como CNAME para `icb-cacador.github.io`; a raiz com os 4 registros A do GitHub Pages (185.199.108–111.153). Domínio verificado na organização do GitHub.
 
@@ -174,4 +186,4 @@ pg_restore --clean --if-exists --no-owner -d "postgresql://...(URL do banco)..."
 
 - RLS ligada em todas as tabelas, testada papel por papel (`tests/*.test.ts`). As tabelas mais novas não têm acesso direto: tudo passa por funções que conferem quem pode o quê.
 - Segredos só em *secrets* do GitHub/Supabase; no front-end vai apenas a *anon key*, que é pública por natureza.
-- **Atenção:** o repositório público mostra o e-mail do primeiro ADM na migração `20261207145439_dados_iniciais.sql`. Se preferir, troque por outro e-mail antes do primeiro deploy, ou ajuste depois em `configuracoes`.
+- Os arquivos usam apenas o e-mail de exemplo do primeiro ADM. O único e-mail real no código é o institucional da igreja, público de propósito (Pix, site e Política de Privacidade). Um e-mail pessoal antigo continua no histórico do git.
