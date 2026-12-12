@@ -183,6 +183,57 @@ describe('Ministração do culto', () => {
   });
 });
 
+describe('Culto ao vivo', () => {
+  const avisos = () => sistema(`select origem, status, titulo, corpo,
+      to_char(agendada_para at time zone 'America/Sao_Paulo', 'HH24:MI') h
+    from notificacoes where origem in ('culto_live_30', 'culto_live') order by agendada_para, criado_em`);
+  it('sem link: horário padrão 09:30 e nenhum aviso de live', async () => {
+    await como('pastor', `insert into ministracoes (data_culto, titulo) values ($1::date + 21, 'Ao vivo')`, [domingo]);
+    const [m] = await sistema(`select to_char(live_inicio at time zone 'America/Sao_Paulo', 'HH24:MI') h,
+      live_inicio::date = $1::date + 21 mesmo_dia from ministracoes where titulo = 'Ao vivo'`, [domingo]);
+    expect(m).toEqual({ h: '09:30', mesmo_dia: true });
+    expect(await avisos()).toHaveLength(0);
+  });
+  it('com link: aviso 30 min antes e "estamos ao vivo" na hora, para todos, abrindo a mensagem', async () => {
+    await como('pastor', `update ministracoes set live_url = 'https://www.youtube.com/live/abcdefghijk' where titulo = 'Ao vivo'`);
+    const a = await avisos();
+    expect(a.map((x) => [x.origem, x.status, x.h])).toEqual([['culto_live_30', 'agendada', '09:00'], ['culto_live', 'agendada', '09:30']]);
+    expect(a[0].titulo).toBe('Daqui a 30 minutos estaremos ao vivo');
+    expect(a[1].titulo).toBe('Estamos ao vivo!');
+    const [n] = await sistema(`select publico, url, categoria_notificacao(origem) c from notificacoes where origem = 'culto_live'`);
+    expect(n).toEqual({ publico: 'todos', url: '#/culto', c: 'culto' });
+  });
+  it('mudar o horário reagenda sem duplicar; tirar o link cancela', async () => {
+    await como('pastor', `update ministracoes set live_inicio = (data_culto + time '10:00') at time zone 'America/Sao_Paulo' where titulo = 'Ao vivo'`);
+    expect((await avisos()).map((x) => [x.status, x.h])).toEqual([['agendada', '09:30'], ['agendada', '10:00']]);
+    expect((await avisos())[0].corpo).toMatch(/começa às 10:00/);
+    await como('pastor', `update ministracoes set live_url = null where titulo = 'Ao vivo'`);
+    expect((await avisos()).map((x) => x.status)).toEqual(['cancelada', 'cancelada']);
+  });
+  it('trocar o domingo leva o horário junto; apagar cancela', async () => {
+    await como('pastor', `update ministracoes set live_url = 'https://youtu.be/abcdefghijk', data_culto = data_culto + 7 where titulo = 'Ao vivo'`);
+    const [m] = await sistema(`select to_char(live_inicio at time zone 'America/Sao_Paulo', 'HH24:MI') h,
+      live_inicio::date = $1::date + 28 mesmo_dia from ministracoes where titulo = 'Ao vivo'`, [domingo]);
+    expect(m).toEqual({ h: '09:30', mesmo_dia: true });
+    expect((await avisos()).filter((x) => x.status === 'agendada')).toHaveLength(2);
+    await como('pastor', `delete from ministracoes where titulo = 'Ao vivo'`);
+    expect((await avisos()).filter((x) => x.status === 'agendada')).toHaveLength(0);
+  });
+  it('horário que já passou não gera aviso; link precisa ser do YouTube', async () => {
+    await como('pastor', `insert into ministracoes (data_culto, titulo, live_url, live_inicio) values ($1::date + 35, 'Passado',
+      'https://www.youtube.com/watch?v=abcdefghijk', now() - interval '1 minute')`, [domingo]);
+    expect((await avisos()).filter((x) => x.status === 'agendada')).toHaveLength(0);
+    await expect(como('pastor', `update ministracoes set live_url = 'https://vimeo.com/1' where titulo = 'Passado'`)).rejects.toThrow(/check/);
+    await como('pastor', `delete from ministracoes where titulo = 'Passado'`);
+  });
+  it('a gestão mostra o link e quantos avisos estão agendados', async () => {
+    await como('pastor', `insert into ministracoes (data_culto, titulo, live_url) values ($1::date + 42, 'Gestão', 'https://youtu.be/abcdefghijk')`, [domingo]);
+    const r = (await como('pastor', 'select titulo, live_url, live_avisos from ministracoes_gestao()')).rows;
+    expect(r.find((x) => x.titulo === 'Gestão')).toMatchObject({ live_url: 'https://youtu.be/abcdefghijk', live_avisos: 2 });
+    await como('pastor', `delete from ministracoes where titulo = 'Gestão'`);
+  });
+});
+
 describe('Envio (sistema)', () => {
   it('reserva só o que venceu, uma vez; conclui e remove aparelhos inválidos', async () => {
     const r1 = await servico(`select id, titulo from push_reservar(50)`);

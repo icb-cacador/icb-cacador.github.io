@@ -9,9 +9,89 @@ export interface Ministracao {
   id: string; data_culto: string; titulo: string; texto_base: string | null; serie: string | null;
   capa_url: string | null; esboco_url: string | null; publicar_em: string;
   push_status?: 'agendada' | 'enviando' | 'enviada' | 'cancelada' | null; push_enviados?: number | null;
+  live_url: string | null; live_inicio: string; live_avisos?: number;
 }
 
-const CAMPOS = 'id, data_culto, titulo, texto_base, serie, capa_url, esboco_url, publicar_em';
+const CAMPOS = 'id, data_culto, titulo, texto_base, serie, capa_url, esboco_url, publicar_em, live_url, live_inicio';
+
+// ---------------------------------------------------------------------
+// Transmissão ao vivo (YouTube)
+// ---------------------------------------------------------------------
+/** Código do vídeo a partir de qualquer link do YouTube (watch, youtu.be, live, embed, shorts). */
+export function idYoutube(url: string | null): string | null {
+  if (!url) return null;
+  return url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|live\/|embed\/|shorts\/))([\w-]{11})(?![\w-])/)?.[1] ?? null;
+}
+const idDrive = (url: string | null) =>
+  url?.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]{20,})/)?.[1] ?? null;
+
+export type EstadoLive = 'antes' | 'em_breve' | 'ao_vivo' | 'gravado';
+const MIN = 60_000;
+/** antes: até 30 min antes · em_breve: 30 min antes · ao_vivo: do início até 3 h depois · gravado: depois. */
+export function estadoLive(m: Pick<Ministracao, 'live_url' | 'live_inicio'>, agora = Date.now()): EstadoLive | null {
+  if (!idYoutube(m.live_url) || !m.live_inicio) return null;
+  const t = new Date(m.live_inicio).getTime();
+  if (agora < t - 30 * MIN) return 'antes';
+  if (agora < t) return 'em_breve';
+  if (agora < t + 180 * MIN) return 'ao_vivo';
+  return 'gravado';
+}
+const horaLive = (m: Ministracao) =>
+  new Date(m.live_inicio).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+
+function seloLive(m: Ministracao, estado: EstadoLive) {
+  if (estado === 'ao_vivo') return h('span', { class: 'selo-ao-vivo' }, 'Ao vivo');
+  if (estado === 'em_breve') return h('span', { class: 'selo-ao-vivo selo-em-breve' }, `Ao vivo às ${horaLive(m)}`);
+  return null;
+}
+
+function playerYoutube(id: string) {
+  return h('div', { class: 'culto-video' },
+    h('iframe', {
+      src: `https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0&modestbranding=1`,
+      title: 'Transmissão do culto no YouTube', loading: 'lazy', referrerpolicy: 'strict-origin-when-cross-origin',
+      allow: 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share',
+      allowfullscreen: true,
+    }));
+}
+
+const CHAVE_DIVIDIDO = 'culto.dividido';
+/** Vídeo embutido e, se a pessoa quiser, a tela dividida com o esboço e as anotações. */
+function blocoAoVivo(m: Ministracao, pagina: HTMLElement, anotacao: () => HTMLElement): HTMLElement {
+  const id = idYoutube(m.live_url)!;
+  const drive = idDrive(m.esboco_url);
+  const material = h('div', { class: 'culto-material' });
+  const abas = h('div', { class: 'culto-abas', role: 'tablist' });
+  const mostrar = (qual: 'esboco' | 'anotacoes') => {
+    abas.querySelectorAll('button').forEach((b) => b.classList.toggle('ativo', b.dataset.aba === qual));
+    if (qual === 'anotacoes') return trocar(material, anotacao());
+    trocar(material, drive
+      ? h('iframe', { class: 'culto-esboco', src: `https://drive.google.com/file/d/${drive}/preview`, title: 'Esboço da mensagem', loading: 'lazy' })
+      : m.esboco_url
+        ? h('div', { class: 'cartao' }, h('p', null, 'Este esboço abre fora do app.'), botaoEsboco(m))
+        : h('p', { class: 'ajuda' }, 'O esboço desta mensagem ainda não foi anexado. Use as anotações enquanto assiste.'));
+  };
+  abas.append(
+    h('button', { type: 'button', 'data-aba': 'esboco', onclick: () => mostrar('esboco') }, icone('livro', 18), 'Esboço'),
+    h('button', { type: 'button', 'data-aba': 'anotacoes', onclick: () => mostrar('anotacoes') }, 'Minhas anotações'));
+  const lado = h('div', { class: 'culto-lado' }, abas, material);
+  const botaoDividir = h('button', { class: 'botao botao-secundario culto-dividir', type: 'button' });
+  const aplicar = (dividido: boolean) => {
+    pagina.classList.toggle('dividido', dividido);
+    botaoDividir.textContent = dividido ? 'Só o vídeo' : 'Ver o esboço junto';
+    if (dividido && !material.firstChild) mostrar('esboco');
+    if (!dividido) pagina.querySelector('.culto-anotacao-lugar')?.replaceChildren(anotacao());
+    try { localStorage.setItem(CHAVE_DIVIDIDO, dividido ? '1' : ''); } catch { /* modo privado */ }
+  };
+  botaoDividir.addEventListener('click', () => aplicar(!pagina.classList.contains('dividido')));
+  queueMicrotask(() => aplicar(localStorage.getItem(CHAVE_DIVIDIDO) === '1'));
+  return h('div', { class: 'culto-ao-vivo' },
+    playerYoutube(id),
+    lado,
+    h('div', { class: 'linha linha-botoes culto-acoes' },
+      botaoDividir,
+      h('a', { class: 'botao-link', href: `https://www.youtube.com/watch?v=${id}`, target: '_blank', rel: 'noopener' }, 'Abrir no YouTube')));
+}
 
 const hojeISO = () => {
   const d = new Date();
@@ -58,13 +138,16 @@ export async function cartaoCultoInicio(): Promise<HTMLElement | null> {
   if (!m) return null;
   const ehHoje = m.data_culto === hojeISO();
   const passou = m.data_culto < hojeISO();
-  return h('a', { class: 'cartao cartao-vidro cartao-culto cartao-mensagem', href: '#/culto' },
+  const live = estadoLive(m);
+  const agora = live === 'ao_vivo' || live === 'em_breve';
+  return h('a', { class: `cartao cartao-vidro cartao-culto cartao-mensagem${agora ? ' cartao-ao-vivo' : ''}`, href: '#/culto' },
     capa(m),
     h('div', { class: 'cartao-mensagem-texto' },
-      h('p', { class: 'rotulo' }, passou ? 'Última mensagem' : `${tipoCulto(m.data_culto)} · ${ehHoje ? 'hoje' : 'domingo'}, 09:30h`),
+      agora ? seloLive(m, live)
+        : h('p', { class: 'rotulo' }, passou ? 'Última mensagem' : `${tipoCulto(m.data_culto)} · ${ehHoje ? 'hoje' : 'domingo'}, ${horaLive(m)}h`),
       h('strong', { class: 'culto-titulo' }, m.titulo),
       m.texto_base && h('span', { class: 'pequeno' }, m.texto_base),
-      h('span', { class: 'link-seta' }, m.esboco_url ? 'Ver o esboço →' : 'Ver a mensagem →')),
+      h('span', { class: 'link-seta' }, agora ? 'Assistir no app →' : m.esboco_url ? 'Ver o esboço →' : 'Ver a mensagem →')),
   );
 }
 
@@ -81,23 +164,45 @@ export async function telaCulto(alvo: HTMLElement) {
       h('p', null, 'O esboço da mensagem de domingo aparece aqui no sábado à tarde. Ative as notificações para saber quando chegar.')));
   }
   const [atual, ...anteriores] = lista;
-  const anotacao = h('div');
-  void caixaAnotacaoMinistracao(atual.id).then((a) => anotacao.replaceWith(a));
-  trocar(alvo,
+  // A caixa de anotações é uma só: fica embaixo da mensagem ou, na tela dividida, ao lado do vídeo
+  let caixa: HTMLElement = h('div', { class: 'carregando' }, 'Carregando…');
+  const lugarAnotacao = h('div', { class: 'culto-anotacao-lugar' }, caixa);
+  void caixaAnotacaoMinistracao(atual.id).then((a) => { caixa.replaceWith(a); caixa = a; });
+  const live = estadoLive(atual);
+  const comVideo = live !== null && live !== 'antes';
+  const pagina = h('div', { class: 'culto-pagina' });
+  const selo = h('span', null, live && seloLive(atual, live));
+  trocar(pagina,
+    comVideo && blocoAoVivo(atual, pagina, () => caixa),
     h('article', { class: 'cartao mensagem-atual' },
-      capa(atual, 'culto-capa culto-capa-grande'),
+      !comVideo && capa(atual, 'culto-capa culto-capa-grande'),
+      selo,
       h('p', { class: 'rotulo' }, `${tipoCulto(atual.data_culto)} · ${dataBR(atual.data_culto)}`),
       h('h2', { class: 'frase-grande' }, atual.titulo),
       (atual.texto_base || atual.serie) && h('p', { class: 'pequeno' }, atual.serie && `${atual.serie}${atual.texto_base ? ' · ' : ''}`,
         ...(atual.texto_base ? textoComReferencias(atual.texto_base) : [])),
+      live === 'antes' && h('p', { class: 'ajuda' }, `Transmissão ao vivo no YouTube: domingo, ${dataBR(atual.data_culto)}, às ${horaLive(atual)}. Você recebe um aviso 30 minutos antes.`),
       botaoEsboco(atual) || h('p', { class: 'ajuda' }, 'O esboço desta mensagem ainda não foi anexado.'),
     ),
-    anotacao,
+    lugarAnotacao,
     anteriores.length > 0 && h('h2', { class: 'titulo-secao' }, 'Mensagens anteriores'),
     anteriores.length > 0 && h('ul', { class: 'lista-simples cartao' }, anteriores.map((m) => h('li', null,
       h('span', null, h('strong', null, m.titulo), h('small', { class: 'pequeno' }, [dataBR(m.data_culto), m.texto_base].filter(Boolean).join(' · '))),
+      idYoutube(m.live_url) && h('a', { href: `https://www.youtube.com/watch?v=${idYoutube(m.live_url)}`, target: '_blank', rel: 'noopener', class: 'botao-link' }, 'Vídeo'),
       m.esboco_url && h('a', { href: m.esboco_url, target: '_blank', rel: 'noopener', class: 'botao-link' }, 'Esboço')))),
   );
+  trocar(alvo, pagina);
+  // O selo muda sozinho (em breve → ao vivo) enquanto a página está aberta; chegando a hora, a página monta o vídeo
+  if (live === 'antes' || live === 'em_breve' || live === 'ao_vivo') {
+    const relogio = setInterval(() => {
+      if (!pagina.isConnected) return clearInterval(relogio);
+      const novo = estadoLive(atual);
+      if (novo === live) return;
+      clearInterval(relogio);
+      if ((live === 'antes') !== (novo === 'antes')) return void telaCulto(alvo);
+      trocar(selo, novo && seloLive(atual, novo));
+    }, 30_000);
+  }
 }
 
 // ---------------------------------------------------------------------
@@ -134,6 +239,8 @@ export async function telaGestaoMinistracoes(alvo: HTMLElement) {
   const capaUrl = h('input', { type: 'url', pattern: 'https://.*', placeholder: 'Link da capa 16:9 no Drive' });
   const esboco = h('input', { type: 'url', pattern: 'https://.*', placeholder: 'Link do esboço (PDF) no Drive' });
   const publicar = h('input', { type: 'datetime-local', required: true });
+  const liveUrl = h('input', { type: 'url', pattern: 'https://.*', placeholder: 'Link da transmissão no YouTube' });
+  const liveInicio = h('input', { type: 'datetime-local' });
   const previa = h('div', { class: 'previa-capa' });
   const botao = h('button', { class: 'botao botao-primario', type: 'submit' }, 'Agendar');
   const atualizarPrevia = () => {
@@ -149,6 +256,8 @@ export async function telaGestaoMinistracoes(alvo: HTMLElement) {
     capaUrl.value = editando?.capa_url ?? '';
     esboco.value = editando?.esboco_url ?? '';
     publicar.value = editando ? paraCampoDataHora(editando.publicar_em) : padraoPublicar(dataCulto.value);
+    liveUrl.value = editando?.live_url ?? '';
+    liveInicio.value = editando ? paraCampoDataHora(editando.live_inicio) : `${dataCulto.value}T09:30`;
     botao.textContent = editando ? 'Salvar alterações' : 'Agendar';
     atualizarPrevia();
   };
@@ -159,7 +268,10 @@ export async function telaGestaoMinistracoes(alvo: HTMLElement) {
   const salvar = async (e: Event) => {
     e.preventDefault();
     const quandoPublicar = new Date(publicar.value);
+    const link = liveUrl.value.trim() || null;
+    if (link && !idYoutube(link)) return avisar('Não reconheci o link do YouTube. Copie o endereço do vídeo ou da live (ex.: youtube.com/live/… ou youtu.be/…).', 'erro');
     const dados = {
+      live_url: link, live_inicio: liveInicio.value ? new Date(liveInicio.value).toISOString() : null,
       data_culto: dataCulto.value, titulo: titulo.value.trim(), texto_base: texto.value.trim() || null, serie: serie.value.trim() || null,
       capa_url: capaUrl.value.trim() || null, esboco_url: esboco.value.trim() || null, publicar_em: quandoPublicar.toISOString(),
     };
@@ -181,6 +293,11 @@ export async function telaGestaoMinistracoes(alvo: HTMLElement) {
       previa,
       h('label', { class: 'campo' }, 'Esboço da membresia (PDF)', esboco),
       h('label', { class: 'campo' }, 'Publicar e notificar em', publicar),
+      h('h3', null, 'Ao vivo no YouTube'),
+      h('p', { class: 'ajuda' }, 'Com o link, o app mostra o vídeo na página da mensagem e avisa todos 30 minutos antes e na hora: "Estamos ao vivo!". Sem link, não sai aviso.'),
+      h('div', { class: 'grade-2' },
+        h('label', { class: 'campo' }, 'Link da live', liveUrl),
+        h('label', { class: 'campo' }, 'Início da transmissão', liveInicio)),
       h('div', { class: 'linha linha-botoes' },
         botao,
         h('button', { class: 'botao-link perigo', type: 'button', onclick: async () => {
@@ -194,7 +311,8 @@ export async function telaGestaoMinistracoes(alvo: HTMLElement) {
     lista.length > 0 && h('h2', { class: 'titulo-secao' }, 'Publicadas e agendadas'),
     lista.length > 0 && h('ul', { class: 'lista-simples cartao' }, lista.map((m) => h('li', null,
       h('span', null, h('strong', null, m.titulo),
-        h('small', { class: 'pequeno' }, `${dataBR(m.data_culto)} · ${situacaoPush(m)}`)),
+        h('small', { class: 'pequeno' }, [dataBR(m.data_culto), situacaoPush(m),
+          m.live_url && (m.live_avisos ? `ao vivo às ${horaLive(m)} (avisos ok)` : `ao vivo às ${horaLive(m)}`)].filter(Boolean).join(' · '))),
       h('button', { class: 'botao-link', type: 'button', onclick: () => {
         if (!domingos.includes(m.data_culto)) dataCulto.append(h('option', { value: m.data_culto }, `${dataBR(m.data_culto)} · ${tipoCulto(m.data_culto)}`));
         dataCulto.value = m.data_culto;

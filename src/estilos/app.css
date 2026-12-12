@@ -1767,3 +1767,40 @@ body.palco-aberto { overflow: hidden; }
 .metas + .pequeno { margin-top: 1.25rem; padding-top: 0.75rem; border-top: 1px solid var(--borda); }
 .lista-pequena { margin: 0.25rem 0 0.5rem; padding-left: 1.1rem; }
 .coluna small { max-width: 100%; overflow: hidden; text-overflow: clip; }
+
+/* ---------- Culto ao vivo (YouTube) e tela dividida com o esboço ---------- */
+.culto-ao-vivo { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1rem; }
+.culto-video { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
+.culto-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.culto-lado { display: none; flex-direction: column; gap: 0.5rem; min-height: 0; }
+.culto-abas { display: flex; gap: 0.4rem; }
+.culto-abas button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; padding: 0.55rem 0.7rem;
+  border: 1px solid var(--borda, rgba(0,0,0,.15)); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.culto-abas button.ativo { background: var(--destaque); border-color: var(--destaque); color: #fff; }
+.culto-material { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.culto-material .anotacao-culto { margin: 0; flex: 1; display: flex; flex-direction: column; }
+.culto-material .anotacao-culto textarea { flex: 1; min-height: 12rem; }
+.culto-esboco { width: 100%; height: 65dvh; border: 0; border-radius: 12px; background: #fff; }
+.culto-acoes { align-items: center; }
+.selo-ao-vivo { display: inline-flex; align-items: center; gap: 0.4rem; align-self: flex-start; padding: 0.2rem 0.65rem; border-radius: 999px;
+  background: #C62828; color: #fff; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.selo-ao-vivo::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; animation: pulso-ao-vivo 1.4s ease-in-out infinite; }
+.selo-em-breve { background: var(--destaque); }
+.selo-em-breve::before { animation: none; }
+@keyframes pulso-ao-vivo { 50% { opacity: 0.25; } }
+.cartao-ao-vivo { outline: 2px solid #C62828; outline-offset: -2px; }
+
+/* Dividido: o vídeo fica preso no alto e o esboço/anotações embaixo (celular em pé) */
+.culto-pagina.dividido > :not(.culto-ao-vivo) { display: none; }
+.culto-pagina.dividido .culto-lado { display: flex; }
+.culto-pagina.dividido .culto-video { position: sticky; top: 0; z-index: 2; }
+.culto-pagina.dividido .culto-acoes { order: -1; }
+
+/* Celular deitado ou tela larga: lado a lado */
+@media (min-width: 900px), (orientation: landscape) and (min-width: 600px) {
+  .culto-pagina.dividido .culto-ao-vivo { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto 1fr; gap: 0.75rem; }
+  .culto-pagina.dividido .culto-acoes { grid-column: 1; grid-row: 1; order: 0; align-self: end; }
+  .culto-pagina.dividido .culto-video { grid-column: 1; grid-row: 2; align-self: start; position: relative; width: min(100%, calc((100dvh - 13.5rem) * 16 / 9)); }
+  .culto-pagina.dividido .culto-lado { grid-column: 2; grid-row: 1 / span 2; height: calc(100dvh - 10.5rem); }
+  .culto-pagina.dividido .culto-esboco { height: 100%; flex: 1; }
+}

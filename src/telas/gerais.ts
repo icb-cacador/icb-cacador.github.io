@@ -342,7 +342,7 @@ async function preferenciasNotificacao(): Promise<HTMLElement> {
   };
   const categorias: [string, string, string][] = [
     ['avisos', 'Avisos', 'Da igreja e dos grupos de que você participa'],
-    ['culto', 'Mensagem de domingo', 'Quando sai o esboço da mensagem'],
+    ['culto', 'Mensagem de domingo', 'Quando sai o esboço e quando o culto entra ao vivo'],
     ['devocional', 'Devocional', 'O devocional do dia, às 6h da manhã'],
     ...(estado.veEstudoGC ? [['estudo_gc', 'Estudo dos Grupos da Casa', 'Para a liderança dos GCs'] as [string, string, string]] : []),
     ['aniversarios', 'Aniversários', 'No dia do aniversário de quem é do seu GC ou que você lidera'],

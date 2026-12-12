@@ -1,6 +1,14 @@
 # Changelog
 
-## [0.27.0] — não publicado — Fase 5, Etapa 3: painéis
+## [0.28.0] — não publicado — Culto ao vivo no YouTube
+
+- **Mensagem de domingo com a live:** em Mais → Mensagem de domingo, pastores e ADM colam o **link da transmissão no YouTube** e conferem o **início** (padrão: domingo, 09:30).
+- **Avisos:** com o link cadastrado, todos recebem "Daqui a 30 minutos estaremos ao vivo" e, na hora, "Estamos ao vivo!". Sem link, nenhum aviso sai. Mudar o horário reagenda; tirar o link ou apagar a mensagem cancela. Os avisos fazem parte de "Mensagem de domingo" nas preferências de notificação.
+- **Vídeo no app:** a partir de 30 minutos antes, a página da mensagem abre com o vídeo embutido e o selo "Ao vivo"; depois do culto, o vídeo fica como gravação. O cartão do Início mostra "Ao vivo" e "Assistir no app".
+- **Tela dividida:** o botão "Ver o esboço junto" mostra o vídeo e, ao lado, o esboço (PDF do Drive aberto dentro do app) ou as anotações pessoais. No celular em pé o vídeo fica em cima; deitado ou no computador, lado a lado. O app lembra a escolha.
+- As mensagens anteriores ganham o atalho "Vídeo".
+
+## [0.27.0] — 11/12/2026 — Fase 5, Etapa 3: painéis
 
 - **Painel pastoral** (Mais → Painel pastoral; só pastores e ADM):
   - **Metas do ano** com barra de progresso: Grupos da Casa (50), líderes em treinamento (42, quem tem a função "líder em treinamento" num GC) e membros ativos (500). O ADM muda as metas pelo próprio painel.
