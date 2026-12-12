@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.28.0] — não publicado — Culto ao vivo no YouTube
+## [0.28.0] — 12/12/2026 — Culto ao vivo no YouTube
 
 - **Mensagem de domingo com a live:** em Mais → Mensagem de domingo, pastores e ADM colam o **link da transmissão no YouTube** e conferem o **início** (padrão: domingo, 09:30).
 - **Avisos:** com o link cadastrado, todos recebem "Daqui a 30 minutos estaremos ao vivo" e, na hora, "Estamos ao vivo!". Sem link, nenhum aviso sai. Mudar o horário reagenda; tirar o link ou apagar a mensagem cancela. Os avisos fazem parte de "Mensagem de domingo" nas preferências de notificação.
