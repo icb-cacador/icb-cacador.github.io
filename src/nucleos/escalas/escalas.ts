@@ -379,9 +379,23 @@ function secaoFuncoes(grupo: string, d: EscalaMes, atuacoes: string[], recarrega
 // =====================================================================
 // Escala e roteiro na página do culto
 // =====================================================================
-interface EscalaCulto { grupo: string; funcao: string; funcao_id: string; pessoas: { nome: string; status: Status; eu: boolean }[] }
+interface EscalaCulto {
+  grupo: string; grupo_id: string; gere: boolean; funcao: string; funcao_id: string;
+  pessoas: { nome: string; status: Status; eu: boolean }[];
+}
 
-export async function secaoEscalaCulto(evento: { id: string; tipo: string; cancelado: boolean }) {
+/** Atalhos "Escala do Louvor", "Escala do Kids"… para quem gere a escala desses ministérios, no mês do culto. */
+function atalhosEscala(escala: EscalaCulto[], inicio: string) {
+  const mes = diaLocal(inicio).slice(0, 7);
+  const meus = [...new Map(escala.filter((x) => x.gere).map((x) => [x.grupo_id, x.grupo])).entries()];
+  if (!meus.length) return null;
+  return h('div', { class: 'atalhos-escala' },
+    h('p', { class: 'rotulo' }, 'Ajustar a escala'),
+    h('div', { class: 'chips chips-quebra' }, meus.map(([id, nome]) =>
+      h('a', { class: 'chip', href: `#/escalas/${id}?mes=${mes}` }, icone('agenda', 16), ` ${nome}`))));
+}
+
+export async function secaoEscalaCulto(evento: { id: string; tipo: string; cancelado: boolean; inicio: string }) {
   if (evento.tipo !== 'culto' || evento.cancelado) return null;
   const escala = await rpc<EscalaCulto[] | null>('escala_do_culto', { p_evento: evento.id }).catch(() => null);
   if (!escala) return null;
@@ -394,6 +408,7 @@ export async function secaoEscalaCulto(evento: { id: string; tipo: string; cance
           h('strong', null, x.pessoas.map((p) => nomeCurto(p.nome) + (p.status === 'pendente' ? '*' : '')).join(', ')))))
       : h('p', { class: 'pequeno' }, 'A escala deste culto ainda não foi publicada.'),
     preenchidas.some((x) => x.pessoas.some((p) => p.status === 'pendente')) && h('p', { class: 'pequeno' }, '* ainda não confirmou'),
+    atalhosEscala(escala, evento.inicio),
     h('a', { class: 'botao botao-secundario', href: `#/agenda/${evento.id}/roteiro` }, icone('ficha', 18), 'Roteiro do culto'));
 }
 
@@ -404,10 +419,14 @@ interface MusicaRoteiro { musica_id: string; titulo: string; artista: string; to
 interface ItemRoteiro {
   id?: string; titulo: string; duracao_min: number | null; observacao: string; funcao_id: string | null; funcao?: string | null;
   responsavel_texto: string; responsaveis?: string[]; musicas: MusicaRoteiro[]; louvor?: boolean;
+  /** a pessoa mexeu na caixa "momento do louvor": o nome deixa de decidir */
+  louvorManual?: boolean;
 }
+const ehLouvor = (it: ItemRoteiro) => it.louvor ?? /louvor/i.test(it.titulo);
 interface Roteiro {
   posso_editar: boolean; escala: EscalaCulto[]; itens: ItemRoteiro[];
   funcoes: { id: string; nome: string; grupo: string }[] | null;
+  modelos: { id: string; nome: string; itens: ItemRoteiro[] }[] | null;
   anterior: { evento_id: string; titulo: string; inicio: string } | null;
   ve_repertorio?: boolean; repertorio?: { existe: boolean; publicado: boolean };
 }
@@ -465,7 +484,8 @@ function desenharRoteiro(alvo: HTMLElement, ev: { id: string; titulo: string; in
           h('span', null, x.funcao, h('small', null, x.grupo)),
           h('strong', null, x.pessoas.map((p) => p.nome + (p.status === 'pendente' ? '*' : '')).join(', ')))))
       : h('p', { class: 'pequeno' }, 'A escala ainda não foi publicada.'),
-    escala.some((x) => x.pessoas.some((p) => p.status === 'pendente')) && h('p', { class: 'pequeno' }, '* ainda não confirmou'));
+    escala.some((x) => x.pessoas.some((p) => p.status === 'pendente')) && h('p', { class: 'pequeno' }, '* ainda não confirmou'),
+    atalhosEscala(r.escala, ev.inicio));
 
   trocar(alvo, cabeca,
     h('section', { class: 'cartao' },
@@ -478,7 +498,43 @@ function desenharRoteiro(alvo: HTMLElement, ev: { id: string; titulo: string; in
 
 function editarRoteiro(alvo: HTMLElement, ev: { id: string; titulo: string; inicio: string; fim: string }, r: Roteiro, recarregar: () => unknown) {
   const funcoes = r.funcoes ?? [];
-  let itens: ItemRoteiro[] = r.itens.map((i) => ({ ...i, musicas: [...i.musicas] }));
+  let itens: ItemRoteiro[] = r.itens.map((i) => ({ ...i, musicas: [...i.musicas], louvorManual: true }));
+  let modelos = r.modelos ?? [];
+  const deModelo = (lista: ItemRoteiro[]) => lista.map((i) => ({ titulo: i.titulo, duracao_min: i.duracao_min,
+    funcao_id: funcoes.some((f) => f.id === i.funcao_id) ? i.funcao_id : null, responsavel_texto: i.responsavel_texto ?? '',
+    observacao: i.observacao ?? '', louvor: i.louvor, louvorManual: true, musicas: [] as MusicaRoteiro[] }));
+  const aplicar = (lista: ItemRoteiro[], nome: string) => {
+    if (itens.length && !confirm(`Trocar os momentos atuais pelo modelo "${nome}"?`)) return;
+    itens = deModelo(lista);
+    desenhar();
+  };
+  const barraModelos = h('section', { class: 'cartao roteiro-modelos' });
+  const desenharModelos = () => trocar(barraModelos,
+    h('div', { class: 'linha' },
+      h('h3', null, 'Modelos'),
+      h('button', { class: 'botao-link', type: 'button', onclick: executar(async () => {
+        if (!itens.length) throw new Error('Monte pelo menos um momento antes de salvar o modelo.');
+        if (itens.some((i) => !i.titulo.trim())) throw new Error('Dê um nome a cada momento do roteiro.');
+        const nome = prompt('Nome do modelo (ex.: Culto de Celebração, Santa Ceia):', ev.titulo)?.trim();
+        if (!nome) return;
+        if (modelos.some((m) => m.nome.toLowerCase() === nome.toLowerCase()) && !confirm(`Já existe o modelo "${nome}". Substituir?`)) return;
+        await rpc('salvar_roteiro_modelo', { p_nome: nome, p_itens: itens.map((i) => ({ titulo: i.titulo.trim(), duracao_min: i.duracao_min,
+          funcao_id: i.funcao_id, responsavel_texto: i.funcao_id ? '' : i.responsavel_texto.trim(), observacao: i.observacao.trim(), louvor: ehLouvor(i) })) });
+        modelos = (await rpc<Roteiro>('roteiro', { p_evento: ev.id })).modelos ?? modelos;
+        avisar(`Modelo "${nome}" salvo.`);
+        desenharModelos();
+      }, null, () => null) }, '+ Salvar como modelo')),
+    modelos.length
+      ? h('ul', { class: 'lista-modelos' }, modelos.map((m) => h('li', null,
+          h('button', { class: 'botao-link', type: 'button', onclick: () => aplicar(m.itens, m.nome) },
+            m.nome, h('small', null, ` · ${m.itens.length} ${m.itens.length === 1 ? 'momento' : 'momentos'}`)),
+          h('button', { class: 'botao-icone', type: 'button', 'aria-label': `Apagar o modelo ${m.nome}`, onclick: executar(async () => {
+            if (!confirm(`Apagar o modelo "${m.nome}"? Os roteiros já montados não mudam.`)) return;
+            await rpc('apagar_roteiro_modelo', { p_id: m.id });
+            modelos = modelos.filter((x) => x.id !== m.id);
+            desenharModelos();
+          }, null, () => null) }, '×'))))
+      : h('p', { class: 'ajuda' }, 'Salve este roteiro como modelo para usar de novo em outros cultos.'));
   const lista = h('div', { class: 'roteiro-editor' });
   const porNome = (n: string | null) => (n ? funcoes.find((f) => f.nome === n)?.id ?? null : null);
 
@@ -487,14 +543,15 @@ function editarRoteiro(alvo: HTMLElement, ev: { id: string; titulo: string; inic
       !itens.length && h('div', { class: 'cartao roteiro-vazio' },
         h('p', null, 'Comece com um modelo e ajuste:'),
         h('div', { class: 'linha linha-esquerda' },
-          h('button', { class: 'botao botao-secundario', type: 'button', onclick: () => {
+          modelos.map((m) => h('button', { class: 'botao botao-secundario', type: 'button', onclick: () => aplicar(m.itens, m.nome) }, m.nome)),
+          !modelos.length && h('button', { class: 'botao botao-secundario', type: 'button', onclick: () => {
             itens = MODELO.map(([titulo, min, f]) => ({ titulo, duracao_min: min, funcao_id: porNome(f), responsavel_texto: '', observacao: '', musicas: [] }));
             desenhar();
-          } }, 'Usar o modelo'),
+          } }, 'Modelo básico'),
           r.anterior && h('button', { class: 'botao botao-secundario', type: 'button', onclick: executar(async () => {
             const ant = await rpc<Roteiro>('roteiro', { p_evento: r.anterior!.evento_id });
             itens = ant.itens.map((i) => ({ titulo: i.titulo, duracao_min: i.duracao_min, funcao_id: i.funcao_id,
-              responsavel_texto: i.responsavel_texto, observacao: i.observacao, musicas: [] }));
+              responsavel_texto: i.responsavel_texto, observacao: i.observacao, louvor: i.louvor, louvorManual: true, musicas: [] }));
             desenhar();
           }, null, () => null) }, `Copiar de ${diaCurto(diaLocal(r.anterior.inicio))}`))),
       itens.map((it, idx) => itemEditor(it, idx)),
@@ -513,8 +570,17 @@ function editarRoteiro(alvo: HTMLElement, ev: { id: string; titulo: string; inic
   };
 
   const itemEditor = (it: ItemRoteiro, idx: number) => {
+    const mostrado = ehLouvor(it);
+    const marcaLouvor = h('input', { type: 'checkbox', checked: mostrado, onchange: (e: Event) => {
+      it.louvor = (e.target as HTMLInputElement).checked; it.louvorManual = true; desenhar();
+    } }) as HTMLInputElement;
     const titulo = h('input', { type: 'text', class: 'item-titulo', maxlength: 120, value: it.titulo, placeholder: 'Ex.: Louvor',
-      oninput: (e: Event) => { it.titulo = (e.target as HTMLInputElement).value; } });
+      oninput: (e: Event) => {
+        it.titulo = (e.target as HTMLInputElement).value;
+        // enquanto a pessoa não mexe na caixa, "louvor" no nome marca o momento do louvor
+        if (!it.louvorManual) { it.louvor = undefined; marcaLouvor.checked = ehLouvor(it); }
+      },
+      onchange: () => { if (ehLouvor(it) !== mostrado) desenhar(); } });
     const duracao = h('input', { type: 'number', min: 1, max: 240, value: it.duracao_min ?? '', placeholder: 'min',
       oninput: (e: Event) => { const v = (e.target as HTMLInputElement).value; it.duracao_min = v ? Number(v) : null; } });
     const texto = h('input', { type: 'text', maxlength: 120, value: it.responsavel_texto, placeholder: 'Nome de quem conduz', hidden: !!it.funcao_id,
@@ -537,7 +603,8 @@ function editarRoteiro(alvo: HTMLElement, ev: { id: string; titulo: string; inic
       h('div', { class: 'grade-roteiro' }, h('label', { class: 'campo' }, 'O quê', titulo), h('label', { class: 'campo' }, 'Minutos', duracao)),
       h('label', { class: 'campo' }, 'Responsável', funcao, texto),
       obs,
-      it.louvor || /louvor/i.test(it.titulo)
+      h('label', { class: 'checkbox checkbox-pequeno' }, marcaLouvor, h('span', null, 'Momento do louvor (mostra o repertório e as cifras)')),
+      ehLouvor(it)
         ? h('p', { class: 'pequeno' }, icone('musica', 16), ' As músicas vêm do repertório do Louvor. ',
           h('a', { class: 'botao-link', href: `#/louvor/culto/${ev.id}` }, 'Abrir repertório'))
         : editorMusicas(it, desenhar));
@@ -549,14 +616,17 @@ function editarRoteiro(alvo: HTMLElement, ev: { id: string; titulo: string; inic
       titulo: i.titulo.trim(), duracao_min: i.duracao_min, funcao_id: i.funcao_id,
       responsavel_texto: i.funcao_id ? '' : i.responsavel_texto.trim(), observacao: i.observacao.trim(),
       // No momento do louvor as músicas são do repertório; só guarda as antigas do roteiro se ainda não há repertório
-      musicas: (i.louvor || /louvor/i.test(i.titulo)) && r.repertorio?.existe ? [] : i.musicas.map((m) => ({ musica_id: m.musica_id, tom: m.tom })),
+      louvor: ehLouvor(i),
+      musicas: ehLouvor(i) && r.repertorio?.existe ? [] : i.musicas.map((m) => ({ musica_id: m.musica_id, tom: m.tom })),
     })) });
   }, 'Roteiro salvo.', recarregar);
 
   desenhar();
+  desenharModelos();
   trocar(alvo,
     h('section', { class: 'cartao' }, h('h2', null, ev.titulo), h('p', { class: 'pequeno' }, quandoEvento(ev.inicio, ev.fim)),
       h('p', { class: 'ajuda' }, 'Ligue o momento a uma função da escala para o nome de quem está escalado aparecer sozinho.')),
+    barraModelos,
     lista,
     h('div', { class: 'barra-salvar' },
       h('button', { class: 'botao botao-primario', type: 'button', onclick: salvar }, 'Salvar roteiro'),

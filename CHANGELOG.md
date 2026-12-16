@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.29.0] — 16/12/2026 — Roteiro: modelos, momento do louvor e atalho para a escala
+
+- **Modelos de roteiro:** no editor do roteiro, "Salvar como modelo" guarda a sequência (o quê, minutos, responsável, observação e o momento do louvor) com um nome, como "Culto de Celebração" ou "Santa Ceia". Ao montar um roteiro novo, os modelos aparecem para escolher; também dá para aplicar um modelo num roteiro já montado. Salvar com o mesmo nome substitui; o × apaga. Só a liderança vê e mexe nos modelos.
+- **Momento do louvor:** cada momento do roteiro tem a caixa "Momento do louvor (mostra o repertório e as cifras)". Ela já vem marcada quando o nome tem "louvor". Antes, qualquer momento ligado a uma função do Louvor (ex.: "Oração de abertura" com o Ministro(a) de louvor) mostrava as músicas. Roteiros já salvos foram ajustados: num culto que tem um momento "Louvor", só ele mostra o repertório.
+- **Atalho para a escala:** na página do culto (Agenda) e no roteiro, quem lidera um ministério vê "Ajustar a escala" com um botão para a escala daquele ministério no mês do culto. Pastores veem todos os ministérios.
+
 ## [0.28.0] — 12/12/2026 — Culto ao vivo no YouTube
 
 - **Mensagem de domingo com a live:** em Mais → Mensagem de domingo, pastores e ADM colam o **link da transmissão no YouTube** e conferem o **início** (padrão: domingo, 09:30).

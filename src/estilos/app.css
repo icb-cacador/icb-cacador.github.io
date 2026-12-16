@@ -1804,3 +1804,12 @@ body.palco-aberto { overflow: hidden; }
   .culto-pagina.dividido .culto-lado { grid-column: 2; grid-row: 1 / span 2; height: calc(100dvh - 10.5rem); }
   .culto-pagina.dividido .culto-esboco { height: 100%; flex: 1; }
 }
+
+/* Roteiro: modelos salvos e atalho para a escala */
+.roteiro-modelos h3 { margin: 0; }
+.lista-modelos { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.25rem; }
+.lista-modelos li { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; border-top: 1px solid var(--borda); padding-top: 0.25rem; }
+.lista-modelos li:first-child { border-top: 0; }
+.lista-modelos small { opacity: 0.75; font-weight: 400; }
+.atalhos-escala { margin-top: 0.75rem; }
+.atalhos-escala .chip { display: inline-flex; align-items: center; gap: 0.3rem; text-decoration: none; }

@@ -169,6 +169,53 @@ describe('Escalas', () => {
     expect(r.escala.find((x: any) => x.funcao === 'Vocal').pessoas.length).toBeGreaterThan(0);
   });
 
+  it('roteiro: só o momento marcado como louvor é o louvor, mesmo ligado ao Ministro(a)', async () => {
+    const ev = (await sistema(`select s.evento_id from escalas s where s.pessoa_id = $1 and s.publicada and s.status <> 'recusou' order by s.data limit 1`, [p.gabi]))[0].evento_id;
+    await um('liderLouvor', 'select salvar_roteiro($1, $2)', [ev, JSON.stringify([
+      { titulo: 'Oração de abertura', funcao_id: f['Vocal'] },
+      { titulo: 'Louvor', funcao_id: f['Vocal'] },
+      { titulo: 'Adoração', louvor: true },
+      { titulo: 'Momento de louvor', louvor: false },
+    ])]);
+    const r = (await um('gabi', 'select roteiro($1) r', [ev])).r;
+    expect(r.itens.map((i: any) => i.louvor)).toEqual([false, true, true, false]);
+  });
+
+  it('modelos de roteiro: a liderança salva, sobrescreve pelo nome e apaga', async () => {
+    const ev = (await sistema(`select s.evento_id from escalas s where s.pessoa_id = $1 and s.publicada and s.status <> 'recusou' order by s.data limit 1`, [p.gabi]))[0].evento_id;
+    const itens = [
+      { titulo: 'Abertura', duracao_min: 5, responsavel_texto: 'Pr. Mateus', musicas: [{ musica_id: 'x' }] },
+      { titulo: 'Louvor', duracao_min: '25', funcao_id: f['Vocal'] },
+      { titulo: '  ' },
+    ];
+    await expect(como('gabi', 'select salvar_roteiro_modelo($1, $2)', ['Celebração', JSON.stringify(itens)])).rejects.toThrow(/liderança/);
+    await expect(como('liderLouvor', 'select salvar_roteiro_modelo($1, $2)', ['', JSON.stringify(itens)])).rejects.toThrow(/nome ao modelo/);
+    await expect(como('liderLouvor', 'select salvar_roteiro_modelo($1, $2)', ['Vazio', '[]'])).rejects.toThrow(/pelo menos um/);
+    const id = (await um('liderLouvor', 'select salvar_roteiro_modelo($1, $2) id', ['Celebração', JSON.stringify(itens)])).id;
+    const mesmo = (await um('pastor', 'select salvar_roteiro_modelo($1, $2) id', [' celebração ', JSON.stringify(itens.slice(0, 1))])).id;
+    expect(mesmo).toBe(id);
+    await um('pastor', 'select salvar_roteiro_modelo($1, $2)', ['Santa Ceia', JSON.stringify(itens)]);
+    const modelos = (await um('liderLouvor', 'select roteiro($1) r', [ev])).r.modelos;
+    expect(modelos.map((m: any) => m.nome)).toEqual(['celebração', 'Santa Ceia']);
+    expect(modelos[0].itens).toEqual([{ titulo: 'Abertura', duracao_min: 5, funcao_id: null, responsavel_texto: 'Pr. Mateus', observacao: '', louvor: false }]);
+    expect(modelos[1].itens[1]).toMatchObject({ titulo: 'Louvor', duracao_min: 25, funcao_id: f['Vocal'], louvor: true });
+    expect((await um('gabi', 'select roteiro($1) r', [ev])).r.modelos).toBeNull();
+    await expect(como('gabi', 'select apagar_roteiro_modelo($1)', [id])).rejects.toThrow(/liderança/);
+    await um('liderLouvor', 'select apagar_roteiro_modelo($1)', [id]);
+    expect((await um('liderLouvor', 'select roteiro($1) r', [ev])).r.modelos.map((m: any) => m.nome)).toEqual(['Santa Ceia']);
+    await expect(como('liderLouvor', 'select * from roteiro_modelos')).rejects.toThrow(/permission denied/);
+  });
+
+  it('escala do culto diz o ministério e quem pode ajustar a escala', async () => {
+    const ev = (await sistema(`select s.evento_id from escalas s where s.pessoa_id = $1 and s.publicada and s.status <> 'recusou' order by s.data limit 1`, [p.gabi]))[0].evento_id;
+    const esc = async (quem: string) => (await um(quem, 'select escala_do_culto($1) e', [ev])).e as any[];
+    const louvor = (await esc('liderLouvor')).find((x) => x.funcao === 'Vocal');
+    expect(louvor).toMatchObject({ grupo: 'Louvor', grupo_id: g['Louvor'], gere: true });
+    expect((await esc('liderLouvor')).filter((x) => x.grupo !== 'Louvor').every((x) => x.gere === false)).toBe(true);
+    expect((await esc('gabi')).every((x) => x.gere === false)).toBe(true);
+    expect((await esc('pastor')).every((x) => x.gere === true)).toBe(true);
+  });
+
   it('relatório do culto: preenche quem está escalado no Boas-vindas', async () => {
     const passado = async () => (await sistema(`insert into eventos (titulo, tipo, proposito, inicio, fim, avisar)
       values ('Culto', 'culto', 'adoracao', now() - interval '1 day', now() - interval '22 hours', false) returning id`))[0].id;
