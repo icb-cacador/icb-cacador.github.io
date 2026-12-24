@@ -1,7 +1,6 @@
 // Dados FICTÍCIOS para o modo de demonstração (nunca vão para produção).
 import type { PGlite } from '@electric-sql/pglite';
 import { comoSistema, criarUsuario } from '../tests/banco.ts';
-import { gerarPlano } from '../src/nucleos/biblia/biblia.ts';
 
 const PESSOAS: [nome: string, sexo: 'masculino' | 'feminino', papel: string, gc: string | null, nasc: string][] = [
   ['Helena Prado', 'feminino', 'pastor', null, '1979-04-12'],
@@ -671,9 +670,10 @@ A alegria é nossa força` })]);
   }
   await como('eu', 'select salvar_reflexao($1, $2)', [devIds[1], 'Tenho corrido demais. Quero começar o dia com Ele antes do celular.']);
   await como('Larissa Melo', 'select salvar_reflexao($1, $2)', [devIds[0], 'Deus começou algo em mim no Raízes e eu sei que vai terminar.']);
-  // Plano de leitura da igreja: Novo Testamento em 1 ano, começou há 20 dias
-  const diasPlano = gerarPlano('nt');
-  await como('eu', 'select salvar_plano_leitura($1)', [JSON.stringify({ nome: 'Novo Testamento em 1 ano', descricao: 'Um capítulo por dia, com dias livres para colocar em dia.',
+  // Plano de leitura da igreja: as leituras do plano 2027 (vêm da migração), como se tivesse começado há 17 dias
+  const diasPlano = (await q(`select d.leitura from plano_dias d join planos_leitura p on p.id = d.plano_id where p.ativo order by d.dia`)).rows.map((r) => (r as { leitura: string }).leitura);
+  const descPlano = (await q('select descricao from planos_leitura where ativo')).rows[0].descricao;
+  await como('eu', 'select salvar_plano_leitura($1)', [JSON.stringify({ nome: 'Plano de Leitura Bíblica 2027', descricao: descPlano,
     inicio: (await q(`select (hoje_local() - 17)::text d`)).rows[0].d, dias: diasPlano })]);
   const leitura = (d: number) => !diasPlano[d - 1].startsWith('Dia livre');
   for (let d = 1; d <= 17; d++) if (leitura(d) && d !== 10) await como('eu', 'select marcar_leitura($1)', [d]);

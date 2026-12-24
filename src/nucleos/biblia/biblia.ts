@@ -39,6 +39,9 @@ export const LIVROS: Livro[] = LIVROS_BASE.map(([usfm, nome, abrev, caps, outros
 }));
 const PORNOME = new Map<string, Livro>();
 for (const l of LIVROS) for (const n of l.nomes) PORNOME.set(chave(n), l);
+const JO = LIVROS.find((l) => l.usfm === 'JOB')!;
+/** O acento só decide em "Jó" (Jó) e "Jo" (João) */
+const acharLivro = (nome: string) => (/^jó$/i.test(nome.trim().normalize('NFC')) ? JO : PORNOME.get(chave(nome)));
 
 export interface Referencia { livro: Livro; cap: number; v1?: number; v2?: number; cap2?: number; texto: string }
 
@@ -54,7 +57,7 @@ const AMBIGUAS = new Set(['os', 'is', 'am', 'na', 'ag', 'et', 'ed', 'ml', 'ex', 
 
 function montar(m: RegExpExecArray): Referencia | null {
   const [texto, num, nome, cap, v1, v2, cap2] = m;
-  const livro = PORNOME.get(chave(`${num ? num.trim() + ' ' : ''}${nome}`)) ?? (num ? null : PORNOME.get(chave(nome)));
+  const livro = acharLivro(`${num ? num.trim() + ' ' : ''}${nome}`);
   if (!livro || (livro.nome.match(/^\d/) && !num)) return null;
   // Abreviações que também são palavras ("Os 5 propósitos", "Na 1ª semana"): só com versículo e maiúscula
   const curta = !num && nome.length <= 3;
@@ -75,6 +78,29 @@ export function acharReferencias(texto: string): { ref: Referencia; inicio: numb
   return achadas;
 }
 export const lerReferencia = (texto: string) => acharReferencias(texto)[0]?.ref ?? null;
+
+// "Gn 1-2", "Lc 5:27-39", "Jo 18:39-19:16" (passa de um capítulo para outro)
+const TRECHO = /^((?:[1-3]\s?)?\p{L}[\p{L} ]*?)\.?\s?(\d{1,3})(?:[:.](\d{1,3}))?(?:\s?[-–]\s?(\d{1,3})(?:[:.](\d{1,3}))?)?$/u;
+
+/**
+ * As leituras de um dia do plano, separadas por ";": "Gn 1-2; Sl 1; Lc 5:27-39". Aqui tudo é referência, então
+ * "Is 40", "Ed 1-2" e "At 1" valem (no texto corrido são ignoradas, por parecerem palavras).
+ */
+export function lerLeituras(leitura: string): { texto: string; nome: string; ref: Referencia | null }[] {
+  return leitura.split(';').map((t) => t.trim()).filter(Boolean).map((texto) => {
+    const m = TRECHO.exec(texto);
+    const livro = m && acharLivro(m[1]);
+    const cap = Number(m?.[2]);
+    if (!m || !livro || cap < 1 || cap > livro.caps) return { texto, nome: texto, ref: null };
+    const [, , , v, fim, vFim] = m;
+    const nome = `${livro.usfm === 'PSA' && (v || !fim) ? 'Salmo' : livro.nome} ${texto.slice(m[1].length).replace(/^\.?\s?/, '').replace('-', '–')}`;
+    const ref: Referencia = { livro, cap, texto };
+    // Entre capítulos ou de vários capítulos: o link abre o primeiro capítulo
+    if (v && !vFim) Object.assign(ref, { v1: Number(v), v2: fim ? Number(fim) : undefined });
+    else if (fim) ref.cap2 = Number(fim);
+    return { texto, nome, ref };
+  });
+}
 
 export type Versao = 'NVI' | 'NAA';
 export interface ConfigBiblia { url: string; versoes: Record<string, number>; padrao: Versao }

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.30.0] — 24/12/2026 — Plano de Leitura Bíblica 2027
+
+- **Plano da igreja cadastrado:** 365 dias a partir de 01/01/2027, três leituras por dia, a Bíblia inteira no ano. O ADM pode editar em Gestão → Plano de leitura.
+- **Página do plano:** cada leitura do dia aparece numa linha, com o nome do livro por extenso, e abre na Bíblia (NVI ou NAA). "O plano inteiro" fica dividido por mês, com quantos dias já foram lidos, e qualquer dia passado pode ser marcado.
+- **Antes de começar:** o Início mostra "Começa em 01/01/2027" e a página já traz as leituras do primeiro dia.
+- **Correções nos links da Bíblia:** "Jó" abria João; no plano, siglas como Is, Ed, At, Ct, Ml e Et não viravam link sem versículo; trechos entre capítulos ("Jo 18:39-19:16") agora são reconhecidos e abrem no primeiro capítulo.
+
 ## [0.29.0] — 16/12/2026 — Roteiro: modelos, momento do louvor e atalho para a escala
 
 - **Modelos de roteiro:** no editor do roteiro, "Salvar como modelo" guarda a sequência (o quê, minutos, responsável, observação e o momento do louvor) com um nome, como "Culto de Celebração" ou "Santa Ceia". Ao montar um roteiro novo, os modelos aparecem para escolher; também dá para aplicar um modelo num roteiro já montado. Salvar com o mesmo nome substitui; o × apaga. Só a liderança vê e mexe nos modelos.

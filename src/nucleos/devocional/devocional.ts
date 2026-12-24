@@ -4,8 +4,8 @@ import { pode } from '../base/sessao';
 import { supabase } from '../base/supabase';
 import { hojeLocal } from '../agenda/agenda';
 import { dataBR } from '../pessoas/dados';
-import { MODELOS_PLANO, gerarPlano, lerReferencia } from '../biblia/biblia';
-import { link, paragrafos, seletorVersao, textoComReferencias, versaoPreferida } from '../biblia/links';
+import { MODELOS_PLANO, gerarPlano, lerLeituras, lerReferencia } from '../biblia/biblia';
+import { link, paragrafos, seletorVersao, versaoPreferida } from '../biblia/links';
 
 interface Devocional {
   id: string; data: string; titulo: string; versiculo_ref: string | null; versiculo_texto: string | null; versao: 'NVI' | 'NAA';
@@ -35,7 +35,15 @@ const somarDias = (iso: string, n: number) => {
 };
 
 /** "Mt 4-5; Mc 1" → links para cada trecho */
-const leituraEmLinks = (leitura: string) => h('span', { class: 'leitura-links' }, ...textoComReferencias(leitura));
+const leituraEmLinks = (leitura: string) => h('span', { class: 'leitura-links' }, lerLeituras(leitura).flatMap((x, i) => [i ? ' · ' : '',
+  x.ref ? h('a', { class: 'ref-biblia', href: link(x.ref), target: '_blank', rel: 'noopener' }, x.texto) : x.texto]));
+/** As leituras do dia, uma por linha, com o nome do livro por extenso */
+const leituraEmLista = (leitura: string) => h('ul', { class: 'leitura-trechos' }, lerLeituras(leitura).map((x) => h('li', null,
+  x.ref ? h('a', { href: link(x.ref), target: '_blank', rel: 'noopener' }, icone('livro', 20), h('span', null, x.nome), icone('seta', 18)) : x.nome)));
+const nomeMes = (iso: string) => {
+  const t = new Date(`${iso}T12:00:00`).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
 
 /** Guarda o texto sozinho, um pouco depois que a pessoa para de digitar */
 function salvarSozinho(caixa: HTMLTextAreaElement, situacao: HTMLElement, salvar: (t: string) => Promise<unknown>) {
@@ -70,7 +78,8 @@ export async function cartaoDevocionalInicio(): Promise<HTMLElement | null> {
   ]);
   const dev = d?.devocional;
   const temLeitura = l && l.dia != null && l.leitura && !(l.livre && !l.atrasadas);
-  if (!dev && !temLeitura) return null;
+  const vaiComecar = l && l.dia == null;
+  if (!dev && !temLeitura && !vaiComecar) return null;
   const botaoLi = temLeitura && (l.livre
     ? h('a', { class: 'chip chip-li', href: '#/leitura' }, 'Colocar em dia')
     : h('button', {
@@ -96,6 +105,9 @@ export async function cartaoDevocionalInicio(): Promise<HTMLElement | null> {
       h('strong', { class: 'culto-titulo' }, dev.titulo),
       dev.versiculo_texto && h('span', { class: 'devocional-verso' }, `“${dev.versiculo_texto}”`, dev.versiculo_ref && h('small', null, ` ${dev.versiculo_ref}`)),
       h('span', { class: 'link-seta' }, d!.reflexao ? 'Ver a sua reflexão →' : 'Ler e refletir →')),
+    vaiComecar && h('div', { class: 'leitura-hoje' },
+      h('span', null, h('small', { class: 'rotulo' }, `Começa em ${dataBR(l.plano.inicio)}`), h('span', { class: 'leitura-links' }, l.plano.nome)),
+      h('a', { class: 'chip chip-li', href: '#/leitura' }, 'Conhecer')),
     temLeitura && h('div', { class: 'leitura-hoje' },
       h('span', null, h('small', { class: 'rotulo' }, `Leitura de hoje · dia ${l.dia}`),
         l.livre ? h('span', { class: 'leitura-links' }, `Dia livre · ${l.atrasadas} para colocar em dia`) : leituraEmLinks(l.leitura!)),
@@ -240,7 +252,13 @@ export async function telaLeitura(alvo: HTMLElement): Promise<void> {
   const pct = hoje.leituras ? Math.round((hoje.feitos / hoje.leituras) * 100) : 0;
   const passados = pl.dias.filter((x) => pl!.dia != null && x.dia <= pl!.dia!);
   const atrasados = passados.filter((x) => !x.li && !x.livre && x.dia !== pl!.dia);
-  const futuros = pl.dias.filter((x) => pl!.dia == null || x.dia > pl!.dia!);
+
+  const meses: { nome: string; dias: Plano['dias'] }[] = [];
+  for (const x of pl.dias) {
+    const nome = nomeMes(somarDias(pl.plano.inicio, x.dia - 1));
+    if (meses.at(-1)?.nome === nome) meses.at(-1)!.dias.push(x); else meses.push({ nome, dias: [x] });
+  }
+  const mesAtual = pl.dia == null ? meses[0]?.nome : nomeMes(hojeLocal());
 
   const linhaDia = (x: Plano['dias'][number], podeMarcar: boolean) => h('li', { class: x.li || x.livre ? 'lido' : '' },
     h('span', { class: 'leitura-dia' }, `Dia ${x.dia}`, h('small', null, dataBR(somarDias(pl!.plano.inicio, x.dia - 1)).slice(0, 5))),
@@ -253,14 +271,15 @@ export async function telaLeitura(alvo: HTMLElement): Promise<void> {
       h('p', { class: 'rotulo' }, pl.plano.nome),
       pl.plano.descricao && h('p', { class: 'pequeno' }, pl.plano.descricao),
       hoje.dia == null
-        ? h('p', null, `O plano começa em ${dataBR(pl.plano.inicio)}.`)
+        ? [h('h2', { class: 'frase-grande' }, `Começa em ${dataBR(pl.plano.inicio)}`),
+           h('p', { class: 'pequeno' }, 'As leituras do primeiro dia:'), leituraEmLista(pl.dias[0]?.leitura ?? '')]
         : hoje.dia > hoje.total
           ? h('p', null, 'O plano terminou. Que bênção ter caminhado junto!')
           : hoje.livre
             ? [h('h2', { class: 'frase-grande' }, 'Hoje é dia livre'),
                h('p', { class: 'pequeno' }, hoje.atrasadas ? `Dia ${hoje.dia} de ${hoje.total}. Aproveite para colocar em dia as leituras abaixo.` : `Dia ${hoje.dia} de ${hoje.total}. Você está em dia. Que tal reler o capítulo de que mais gostou?`)]
-            : [h('h2', { class: 'frase-grande' }, leituraEmLinks(hoje.leitura ?? '')),
-             h('p', { class: 'pequeno' }, `Dia ${hoje.dia} de ${hoje.total}`),
+            : [h('h2', { class: 'frase-grande' }, `Dia ${hoje.dia} de ${hoje.total}`),
+             leituraEmLista(hoje.leitura ?? ''),
              h('button', { class: `botao ${hoje.li ? 'botao-secundario' : 'botao-primario'}`, type: 'button',
                onclick: (ev: Event) => void marcar(hoje!.dia!, !hoje!.li, ev.currentTarget as HTMLButtonElement) }, hoje.li ? '✓ Li hoje (desfazer)' : 'Li hoje')],
       h('div', { class: 'leitura-numeros' },
@@ -272,10 +291,12 @@ export async function telaLeitura(alvo: HTMLElement): Promise<void> {
     atrasados.length > 0 && h('section', { class: 'cartao' },
       h('h2', null, 'Para colocar em dia'),
       h('ul', { class: 'lista-leitura' }, atrasados.slice(-14).reverse().map((x) => linhaDia(x, true))),
-      atrasados.length > 14 && h('p', { class: 'pequeno' }, `E mais ${atrasados.length - 14} dia(s) antes disso.`)),
+      atrasados.length > 14 && h('p', { class: 'pequeno' }, `E mais ${atrasados.length - 14} dia(s) antes disso, em "O plano inteiro".`)),
     h('details', { class: 'cartao' },
       h('summary', null, 'O plano inteiro'),
-      h('ul', { class: 'lista-leitura' }, [...passados.filter((x) => x.li || x.livre || x.dia === pl!.dia).map((x) => linhaDia(x, true)), ...futuros.map((x) => linhaDia(x, false))])),
+      meses.map((m) => h('details', { class: 'leitura-mes', open: m.nome === mesAtual },
+        h('summary', null, m.nome, h('small', null, `${m.dias.filter((x) => x.li).length} de ${m.dias.filter((x) => !x.livre).length}`)),
+        h('ul', { class: 'lista-leitura' }, m.dias.map((x) => linhaDia(x, pl!.dia != null && x.dia <= pl!.dia)))))),
     gere && h('a', { class: 'botao-link', href: '#/gestao/leitura' }, 'Editar o plano da igreja →'));
 }
 
@@ -466,7 +487,7 @@ export async function telaGestaoLeitura(alvo: HTMLElement): Promise<void> {
   const nome = h('input', { type: 'text', maxlength: 80, required: true, value: pl?.plano.nome ?? '' }) as HTMLInputElement;
   const descricao = h('input', { type: 'text', maxlength: 500, value: pl?.plano.descricao ?? '', placeholder: 'Ex.: Um capítulo por dia, com dias livres para colocar em dia' }) as HTMLInputElement;
   const inicio = h('input', { type: 'date', required: true, value: pl?.plano.inicio ?? hojeLocal() }) as HTMLInputElement;
-  const dias = h('textarea', { rows: 12, class: 'dias-plano', placeholder: 'Uma leitura por linha. Ex.:\nMt 1\nMt 2\nMt 3-4' },
+  const dias = h('textarea', { rows: 12, class: 'dias-plano', placeholder: 'Um dia por linha; separe as leituras do dia com ";". Ex.:\nMt 1\nMt 2\nGn 1-2; Sl 1; Lc 5:27-39' },
     (pl?.dias ?? []).map((x) => x.leitura).join('\n')) as HTMLTextAreaElement;
   const contagem = h('small', { class: 'pequeno' });
   const contar = () => { contagem.textContent = `${dias.value.split('\n').filter((l) => l.trim()).length} dia(s)`; };

@@ -103,6 +103,12 @@ describe('Devocional', () => {
 });
 
 describe('Plano de leitura', () => {
+  it('o plano 2027 já vem cadastrado, a partir de 01/01/2027', async () => {
+    const pl = (await sistema(`select nome, inicio::text, (select count(*)::int from plano_dias d where d.plano_id = p.id) dias,
+      (select leitura from plano_dias d where d.plano_id = p.id and inicio + dia - 1 = '2027-12-25') natal from planos_leitura p where ativo`))[0];
+    expect(pl).toEqual({ nome: 'Plano de Leitura Bíblica 2027', inicio: '2027-01-01', dias: 365, natal: 'Is 60; Ez 37; Lc 2:1-20' });
+  });
+
   it('só o ADM cadastra o plano', async () => {
     const plano = { nome: 'Evangelhos', inicio: (await sistema(`select ${dia(-3)} d`))[0].d, dias: ['Mt 1', 'Mt 2', 'Mt 3', 'Mt 4', 'Mt 5', 'Mt 6'] };
     await expect(como('pastor', 'select salvar_plano_leitura($1)', [JSON.stringify(plano)])).rejects.toThrow(/Só o ADM/);

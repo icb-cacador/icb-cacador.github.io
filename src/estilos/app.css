@@ -1439,7 +1439,17 @@ a.visitante-cabeca { text-decoration: none; color: inherit; }
 .leitura-hoje > span { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
 .leitura-hoje .rotulo { margin: 0; }
 .leitura-links { font-weight: 600; }
+.leitura-trechos { list-style: none; margin: 0.2rem 0 0.4rem; padding: 0; }
+.leitura-trechos li { border-bottom: 1px solid var(--borda); }
+.leitura-trechos li:last-child { border-bottom: 0; }
+.leitura-trechos a { display: flex; align-items: center; gap: 0.7rem; min-height: 3rem; color: var(--texto); font-weight: 600; font-size: 1.05rem; text-decoration: none; }
+.leitura-trechos a span { flex: 1; }
+.leitura-trechos svg { color: var(--destaque); flex-shrink: 0; }
+.leitura-mes { border-top: 1px solid var(--borda); margin-top: 0.5rem; padding-top: 0.5rem; }
+.leitura-mes summary { cursor: pointer; font-weight: 600; min-height: 2.2rem; }
+.leitura-mes summary small { float: right; color: var(--texto-suave); font-weight: 400; }
 .chip-li { flex-shrink: 0; min-height: 2.4rem; }
+a.chip-li { display: inline-flex; align-items: center; text-decoration: none; }
 .devocional-nav { display: flex; justify-content: space-between; align-items: center; margin: 0.25rem 0.25rem 1rem; }
 .devocional-nav a { color: var(--destaque); font-weight: 600; text-decoration: none; padding: 0.4rem 0.2rem; }
 .versiculo { margin: 1rem 0; padding: 0.9rem 1rem; border-left: 3px solid var(--destaque); background: color-mix(in srgb, var(--destaque) 8%, transparent); border-radius: 0 10px 10px 0; display: flex; flex-direction: column; gap: 0.35rem; }
