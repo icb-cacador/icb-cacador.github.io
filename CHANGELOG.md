@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.31.0] — 24/12/2026 — Participar do plano de leitura
+
+- **Participar do plano:** na página do plano, "Quero participar" inscreve a pessoa; dá para sair quando quiser, sem perder o que já leu.
+- **Lembrete diário às 6h**, só para quem participa, com as leituras do dia. Chega às 6h mesmo com o silêncio padrão (até as 7h); quem escolheu outro horário de silêncio é respeitado. Quem já marcou "Li hoje" não recebe. Dia livre não tem lembrete. No primeiro dia: "Começa hoje o nosso plano de leitura".
+- **Preferências:** nova opção "Plano de leitura" em Configurações → Notificações, para desligar o lembrete sem sair do plano. Se as notificações do aparelho estiverem desligadas, a página do plano oferece ativar.
+
 ## [0.30.0] — 24/12/2026 — Plano de Leitura Bíblica 2027
 
 - **Plano da igreja cadastrado:** 365 dias a partir de 01/01/2027, três leituras por dia, a Bíblia inteira no ano. O ADM pode editar em Gestão → Plano de leitura.

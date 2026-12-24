@@ -1,5 +1,6 @@
 // Devocional diário, plano de leitura da igreja e "Minhas anotações" (reflexões e anotações das mensagens).
 import { avisar, h, icone, mensagemDeErro, trocar } from '../base/dom';
+import { ativarPush, situacaoPush } from '../base/push';
 import { pode } from '../base/sessao';
 import { supabase } from '../base/supabase';
 import { hojeLocal } from '../agenda/agenda';
@@ -18,6 +19,7 @@ interface DoDia {
 interface LeituraHoje {
   plano: { id: string; nome: string; descricao: string | null; inicio: string }; dia: number | null; total: number; feitos: number;
   sequencia: number; leitura: string | null; li: boolean; atrasadas: number; leituras: number; livre: boolean;
+  participa: boolean; participantes: number; lembrete: boolean;
 }
 interface Plano { plano: LeituraHoje['plano']; dia: number | null; dias: { dia: number; leitura: string; li: boolean; livre: boolean }[] }
 
@@ -107,7 +109,7 @@ export async function cartaoDevocionalInicio(): Promise<HTMLElement | null> {
       h('span', { class: 'link-seta' }, d!.reflexao ? 'Ver a sua reflexão →' : 'Ler e refletir →')),
     vaiComecar && h('div', { class: 'leitura-hoje' },
       h('span', null, h('small', { class: 'rotulo' }, `Começa em ${dataBR(l.plano.inicio)}`), h('span', { class: 'leitura-links' }, l.plano.nome)),
-      h('a', { class: 'chip chip-li', href: '#/leitura' }, 'Conhecer')),
+      h('a', { class: 'chip chip-li', href: '#/leitura' }, l.participa ? '✓ Participando' : 'Participar')),
     temLeitura && h('div', { class: 'leitura-hoje' },
       h('span', null, h('small', { class: 'rotulo' }, `Leitura de hoje · dia ${l.dia}`),
         l.livre ? h('span', { class: 'leitura-links' }, `Dia livre · ${l.atrasadas} para colocar em dia`) : leituraEmLinks(l.leitura!)),
@@ -223,6 +225,48 @@ async function listaAnteriores(alvo: HTMLElement) {
 // =====================================================================
 // Plano de leitura
 // =====================================================================
+/** Participar do plano: quem participa recebe a leitura do dia às 6h. */
+async function secaoParticipar(l: LeituraHoje, recarregar: () => unknown) {
+  const acao = (fn: () => Promise<unknown>, ok?: string) => async (ev: Event) => {
+    const b = ev.currentTarget as HTMLButtonElement;
+    b.disabled = true;
+    try {
+      await fn();
+      if (ok) avisar(ok);
+      await recarregar();
+    } catch (e) {
+      b.disabled = false;
+      avisar(mensagemDeErro(e), 'erro');
+    }
+  };
+  const quantos = l.participantes > 1 && `${l.participantes} pessoas participam.`;
+  if (!l.participa) {
+    return h('section', { class: 'cartao cartao-borda' },
+      h('h2', null, 'Participe do plano'),
+      h('p', null, 'Receba todo dia, às 6h, um aviso com a leitura do dia. ', quantos),
+      h('button', { class: 'botao botao-primario', type: 'button',
+        onclick: acao(() => rpc('participar_plano_leitura', { p_sim: true }), 'Pronto! Você está participando do plano.') }, 'Quero participar'));
+  }
+  const push = await situacaoPush().catch(() => 'indisponivel' as const);
+  return h('section', { class: 'cartao' },
+    h('h2', null, '✓ Você participa do plano'),
+    h('p', { class: 'pequeno' }, quantos),
+    !l.lembrete
+      ? h('p', null, 'O lembrete diário está desligado nas suas preferências. ', h('a', { href: '#/configuracoes' }, 'Mudar'))
+      : push === 'ativo'
+        ? h('p', null, 'O lembrete chega às 6h, se você ainda não marcou a leitura. ', h('a', { href: '#/configuracoes' }, 'Preferências'))
+        : [h('p', null, push === 'bloqueado' ? 'As notificações deste aparelho estão bloqueadas. Libere nas configurações do navegador para receber o lembrete.'
+            : push === 'indisponivel' ? 'Este navegador não recebe notificações. Abra o app no celular para receber o lembrete.'
+              : 'Falta um passo: ligue as notificações neste aparelho para receber o lembrete das 6h.'),
+          push === 'inativo' && h('button', { class: 'botao botao-primario', type: 'button', onclick: acao(ativarPush) }, 'Ativar notificações'),
+          push === 'instalar-iphone' && h('a', { class: 'botao botao-primario', href: '#/instalar' }, 'Como instalar no iPhone')],
+    h('button', { class: 'botao-link', type: 'button', onclick: (ev: Event) => {
+      if (confirm('Sair do plano? O lembrete para de chegar. O que você já leu continua marcado.')) {
+        void acao(() => rpc('participar_plano_leitura', { p_sim: false }), 'Você saiu do plano.')(ev);
+      }
+    } }, 'Sair do plano'));
+}
+
 export async function telaLeitura(alvo: HTMLElement): Promise<void> {
   carregando(alvo);
   let pl: Plano | null;
@@ -266,6 +310,7 @@ export async function telaLeitura(alvo: HTMLElement): Promise<void> {
     podeMarcar && !x.livre && h('button', { class: `chip${x.li ? ' ativo' : ''}`, type: 'button', 'aria-pressed': x.li, 'aria-label': `Marcar o dia ${x.dia} como lido`,
       onclick: (ev: Event) => void marcar(x.dia, !x.li, ev.currentTarget as HTMLButtonElement) }, x.li ? '✓' : 'Li'));
 
+  const participar = hoje.dia == null || hoje.dia <= hoje.total ? await secaoParticipar(hoje, recarregar) : null;
   trocar(alvo,
     h('section', { class: 'cartao cartao-leitura' },
       h('p', { class: 'rotulo' }, pl.plano.nome),
@@ -288,6 +333,7 @@ export async function telaLeitura(alvo: HTMLElement): Promise<void> {
         h('div', null, h('strong', null, String(hoje.atrasadas)), h('small', null, 'para colocar em dia'))),
       h('div', { class: 'barra-progresso', role: 'progressbar', 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('span', { style: `width:${pct}%` })),
       seletorVersao(() => void recarregar())),
+    participar,
     atrasados.length > 0 && h('section', { class: 'cartao' },
       h('h2', null, 'Para colocar em dia'),
       h('ul', { class: 'lista-leitura' }, atrasados.slice(-14).reverse().map((x) => linhaDia(x, true))),

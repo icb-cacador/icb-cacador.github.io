@@ -675,6 +675,7 @@ A alegria é nossa força` })]);
   const descPlano = (await q('select descricao from planos_leitura where ativo')).rows[0].descricao;
   await como('eu', 'select salvar_plano_leitura($1)', [JSON.stringify({ nome: 'Plano de Leitura Bíblica 2027', descricao: descPlano,
     inicio: (await q(`select (hoje_local() - 17)::text d`)).rows[0].d, dias: diasPlano })]);
+  for (const n of ['Carlos Martello', 'Larissa Melo', 'Camila Lima']) await como(n, 'select participar_plano_leitura()');
   const leitura = (d: number) => !diasPlano[d - 1].startsWith('Dia livre');
   for (let d = 1; d <= 17; d++) if (leitura(d) && d !== 10) await como('eu', 'select marcar_leitura($1)', [d]);
   for (const d of [15, 16, 17, 18]) if (leitura(d)) await como('Carlos Martello', 'select marcar_leitura($1)', [d]);
