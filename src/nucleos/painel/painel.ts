@@ -7,6 +7,7 @@ import { pode } from '../base/sessao';
 import { dataBR } from '../pessoas/dados';
 import { rpc } from '../grupos/dados';
 import { PROPOSITOS } from '../agenda/agenda';
+import { PILARES, type Pilar } from '../metas/exemplos';
 
 interface Metas { ano: number; gcs: number; lideres: number; membros_ativos: number; dias_ativo: number }
 interface Painel {
@@ -163,6 +164,8 @@ export async function telaPainel(alvo: HTMLElement) {
       h('h2', null, 'Equilíbrio dos 5 propósitos'),
       secaoPropositos()),
 
+    secaoMetasPessoais(),
+
     h('section', { class: 'cartao' },
       h('h2', null, 'Lançamento do app'),
       h('div', { class: 'numeros' },
@@ -205,6 +208,20 @@ async function desenharMapa(div: HTMLElement, mapa: BairroMapa[]) {
   } catch {
     div.replaceChildren(h('p', { class: 'pequeno' }, 'Não foi possível carregar o mapa agora.'));
   }
+}
+
+interface MetasPessoais { ano: number; poucos: boolean; pessoas: number; metas: number; concluidas: number; media: number | null; pilares: Record<Pilar, number> }
+/** Metas pessoais dos membros: só totais (o banco esconde quando há menos de 5 pessoas) */
+function secaoMetasPessoais() {
+  const caixa = h('div', null, h('div', { class: 'carregando' }, 'Carregando…'));
+  void rpc<MetasPessoais[]>('painel_metas').then((anos) => trocar(caixa,
+    !anos.length && h('p', { class: 'vazio' }, 'Ninguém criou metas ainda.'),
+    anos.map((a) => [h('h3', null, String(a.ano)), a.poucos ? h('p', { class: 'pequeno' }, 'Menos de 5 pessoas criaram metas. Os números aparecem a partir de 5.')
+      : [h('div', { class: 'numeros' }, numero(a.pessoas, 'pessoas com metas'), numero(a.metas, 'metas criadas'), numero(a.concluidas, 'concluídas'), numero(`${a.media ?? 0}%`, 'andamento médio')),
+        barras((Object.keys(PILARES) as Pilar[]).map((k) => [PILARES[k].nome, a.pilares[k]]), a.metas)]])))
+    .catch((e) => falha(caixa, e));
+  return h('section', { class: 'cartao' }, h('h2', null, 'Metas pessoais'),
+    h('p', { class: 'pequeno' }, 'Só totais. As metas de cada pessoa são privadas: ninguém da liderança vê nomes nem conteúdo aqui.'), caixa);
 }
 
 function secaoPropositos() {

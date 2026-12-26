@@ -1875,3 +1875,8 @@ body.palco-aberto { overflow: hidden; }
 .meta-acoes { flex-wrap: wrap; gap: 0.25rem 1.25rem; }
 .meta-acoes a { text-decoration: none; display: inline-flex; align-items: center; }
 .grade-2[hidden], .form-meta [hidden] { display: none; }
+.meta-com { display: flex; align-items: center; gap: 0.3rem; margin-top: 0.2rem; }
+.meta-conversa { margin-bottom: 0.75rem; }
+.meta-conversa li { border-top: 0; background: var(--salvia); border-radius: var(--raio); padding: 0.6rem 0.8rem; margin: 0.5rem 1.5rem 0 0; }
+.meta-conversa li.meu { background: var(--destaque-suave); margin: 0.5rem 0 0 1.5rem; }
+.meta-privada svg, .nota-privada svg, .meta-com svg { flex-shrink: 0; }

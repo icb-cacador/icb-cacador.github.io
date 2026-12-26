@@ -134,3 +134,135 @@ describe('Minhas metas', () => {
     expect((await sistema('select count(*)::int n from meta_passos where meta_id = $1', [id]))[0].n).toBe(0);
   });
 });
+
+describe('Metas: compartilhar, revisar e painel', () => {
+  let id = '';
+  let disc = '';
+  const definir = async (discipulo: string, discipulador: string | null) => (await como('adm', 'select definir_discipulador($1, $2) id', [p[discipulo], discipulador && p[discipulador]]))[0].id;
+  beforeAll(async () => {
+    for (const n of ['davi', 'eva', 'gil']) {
+      u[n] = await criarUsuario(db, `${n}@exemplo.com`, n);
+      p[n] = (await sistema('select id from pessoas where auth_user_id = $1', [u[n]]))[0].id;
+    }
+    await sistema(`select set_config('icb.sistema', '1', false)`);
+    await sistema(`update pessoas set papel = 'membro' where id in ($1, $2, $3)`, [p.davi, p.eva, p.gil]);
+    await sistema(`select set_config('icb.sistema', '', false)`);
+    for (const n of ['eva', 'gil']) await como('adm', 'select marcar_discipulador($1, true)', [p[n]]);
+    id = await salvar('davi', { titulo: 'Orar com a família' });
+    await como('davi', 'select comentar_meta($1, $2)', [id, 'Só para mim']);
+  });
+
+  it('compartilha só a meta escolhida, sem o diário; ninguém além do discipulador vê', async () => {
+    await expect(como('davi', 'select compartilhar_meta($1)', [id])).rejects.toThrow(/ainda não tem um discipulador/);
+    disc = await definir('davi', 'eva');
+    const outra = await salvar('davi', { pilar: 'pessoal', titulo: 'Particular' });
+    await expect(ver('eva', id)).rejects.toThrow(/não encontrada/);
+    await expect(como('davi', `select conversar_meta($1, 'oi')`, [id])).rejects.toThrow(/Compartilhe a meta/);
+    await como('davi', 'select compartilhar_meta($1)', [id]);
+    const m = await ver('eva', id);
+    expect(m).toMatchObject({ minha: false, pessoa: 'davi', comentarios: [], compartilhada: true });
+    expect(JSON.stringify(m)).not.toContain('Só para mim');
+    expect(m).not.toHaveProperty('compartilhada_com');
+    expect((await ver('davi', id)).comentarios).toHaveLength(1);
+    await expect(ver('eva', outra)).rejects.toThrow(/não encontrada/);
+    const lista = (await como('eva', 'select metas_do_discipulado($1) m', [disc]))[0].m;
+    expect(lista.map((x: any) => x.titulo)).toEqual(['Orar com a família']);
+    expect(JSON.stringify(lista)).not.toContain('Só para mim');
+    for (const quem of ['adm', 'gil']) {
+      await expect(ver(quem, id)).rejects.toThrow(/não encontrada/);
+      await expect(como(quem, `select conversar_meta($1, 'oi')`, [id])).rejects.toThrow(/não encontrada/);
+      expect((await como(quem, 'select metas_do_discipulado($1) m', [disc]))[0].m).toEqual([]);
+      for (const t of ['meta_conversas', 'meta_revisoes']) await expect(como(quem, `select * from ${t}`)).rejects.toThrow(/permission denied/);
+    }
+  });
+
+  it('o discipulador conversa, mas não muda a meta; os avisos não contam o conteúdo', async () => {
+    await como('eva', 'select conversar_meta($1, $2)', [id, 'Estou orando por vocês']);
+    await como('davi', 'select conversar_meta($1, $2)', [id, 'Obrigado!']);
+    const c = (await ver('davi', id)).conversa;
+    expect(c.map((x: any) => [x.autor, x.meu, x.texto])).toEqual([['eva', false, 'Estou orando por vocês'], ['davi', true, 'Obrigado!']]);
+    const passo = (await ver('eva', id)).passos[0].id;
+    await expect(como('eva', 'select marcar_passo_meta($1)', [passo])).rejects.toThrow(/não encontrada/);
+    await expect(como('eva', 'select apagar_meta($1)', [id])).rejects.toThrow(/não encontrada/);
+    await expect(como('eva', 'select compartilhar_meta($1, false)', [id])).rejects.toThrow(/não encontrada/);
+    await expect(como('davi', 'select apagar_conversa_meta($1)', [c[0].id])).rejects.toThrow(/não encontrada/);
+    await como('davi', 'select apagar_conversa_meta($1)', [c[1].id]);
+    const avisos = await sistema(`select titulo, corpo, pessoas, categoria_notificacao(origem) cat from notificacoes where origem = 'metas_partilha' order by criado_em, titulo`);
+    expect(avisos).toHaveLength(3);
+    expect(avisos.every((a: any) => a.cat === 'metas' && a.pessoas.length === 1)).toBe(true);
+    expect(JSON.stringify(avisos)).not.toMatch(/Orar com a família|orando por vocês|Obrigado/);
+  });
+
+  it('trocar o discipulador ou parar de compartilhar corta o acesso; o novo não herda nada', async () => {
+    const novo = await definir('davi', 'gil');
+    await expect(ver('eva', id)).rejects.toThrow(/não encontrada/);
+    await expect(ver('gil', id)).rejects.toThrow(/não encontrada/);
+    expect((await como('eva', 'select metas_do_discipulado($1) m', [disc]))[0].m).toEqual([]);
+    expect(await ver('davi', id)).toMatchObject({ compartilhada: false, discipulador: 'gil' });
+    await como('davi', 'select compartilhar_meta($1)', [id]);
+    expect((await ver('gil', id)).conversa).toEqual([]);
+    expect((await como('gil', 'select metas_do_discipulado($1) m', [novo]))[0].m).toHaveLength(1);
+    await como('davi', 'select compartilhar_meta($1, false)', [id]);
+    await expect(ver('gil', id)).rejects.toThrow(/não encontrada/);
+    // Parou de compartilhar, trocou de discipulador e compartilhou de novo: conversa antiga também não passa
+    await como('davi', 'select compartilhar_meta($1)', [id]);
+    await como('davi', `select conversar_meta($1, 'para o gil')`, [id]);
+    await como('davi', 'select compartilhar_meta($1, false)', [id]);
+    await definir('davi', 'eva');
+    await como('davi', 'select compartilhar_meta($1)', [id]);
+    const textos = async (quem: string) => (await ver(quem, id)).conversa.map((x: any) => x.texto);
+    expect(await textos('eva')).toEqual(['Estou orando por vocês']); // só a conversa dela
+    expect(await textos('davi')).toEqual(['Estou orando por vocês', 'para o gil']);
+  });
+
+  it('revisões: abrem em junho e dezembro, são privadas e exigem metas no ano', async () => {
+    const aberta = async (a: number, per: string) => (await sistema('select revisao_aberta($1, $2) x', [a, per]))[0].x;
+    expect(await aberta(2020, 'junho')).toBe(true);
+    expect(await aberta(ano + 1, 'junho')).toBe(false);
+    await salvar('davi', { ano: ano + 1 });
+    const dados = JSON.stringify({ deus_fez: 'Muito', ajustes: '', gratidao: 'Família' });
+    await expect(como('davi', `select salvar_revisao_metas($1, 'junho', $2)`, [ano + 1, dados])).rejects.toThrow(/ainda não chegou/);
+    await expect(como('gil', `select salvar_revisao_metas($1, 'junho', $2)`, [ano, dados])).rejects.toThrow(/não tem metas/);
+    // Leva uma meta para um ano passado, em que a revisão já está aberta em qualquer dia
+    await sistema('alter table metas drop constraint metas_ano_check');
+    await sistema('insert into metas (pessoa_id, ano, pilar, titulo) values ($1, 2020, $2, $3)', [p.davi, 'deus', 'Antiga']);
+    await expect(como('davi', `select salvar_revisao_metas(2020, 'junho', '{}')`)).rejects.toThrow(/pelo menos uma/);
+    await expect(como('davi', `select salvar_revisao_metas(2020, 'junho', $1)`, [JSON.stringify({ deus_fez: 'x'.repeat(2001) })])).rejects.toThrow(/2000 letras/);
+    await como('davi', `select salvar_revisao_metas(2020, 'junho', $1)`, [dados]);
+    await como('davi', `select salvar_revisao_metas(2020, 'junho', $1)`, [dados]);
+    const r = (await como('davi', `select minha_revisao_metas(2020, 'junho') r`))[0].r;
+    expect(r).toMatchObject({ aberta: true, revisao: { deus_fez: 'Muito', ajustes: null, gratidao: 'Família' }, metas: [{ titulo: 'Antiga' }] });
+    expect((await como('davi', 'select minhas_metas(2020) m'))[0].m.revisoes).toMatchObject({ junho: true, dezembro: true, feitas: ['junho'] });
+    expect((await como('eva', `select minha_revisao_metas(2020, 'junho') r`))[0].r.revisao).toBeNull();
+    expect((await como('davi', 'select meus_dados() d'))[0].d.metas_revisoes).toHaveLength(1);
+  });
+
+  it('em junho e dezembro o lembrete chama para a revisão e inclui quem já concluiu', async () => {
+    const m = await salvar('gil', { titulo: 'Já terminei' });
+    await como('gil', `select mudar_situacao_meta($1, 'concluida')`, [m]);
+    for (const [mes, per, tem] of [['05', '', false], ['06', 'junho', true], ['12', 'dezembro', true]] as const) {
+      await sistema('select agendar_lembrete_metas($1)', [`${ano}-${mes}-01`]);
+      const [n] = await sistema(`select url, pessoas from notificacoes where origem = 'metas' and to_char(criada_para at time zone 'America/Sao_Paulo', 'MM') = $1`, [mes]);
+      expect(n.url).toBe(per ? `#/metas/revisao/${ano}/${per}` : '#/metas');
+      expect(n.pessoas.includes(p.gil)).toBe(tem);
+    }
+  });
+
+  it('painel: só totais, só para a liderança e a partir de 5 pessoas', async () => {
+    await expect(como('davi', 'select painel_metas()')).rejects.toThrow(/Só pastores/);
+    const painel = async () => (await como('adm', 'select painel_metas() x'))[0].x;
+    expect((await painel()).find((x: any) => x.ano === ano + 1)).toEqual({ ano: ano + 1, poucos: true });
+    for (const n of ['ana', 'eva', 'gil', 'adm', 'beto']) await salvar(n, { ano: ano + 1, pilar: 'ministerio', titulo: 'Segredo' });
+    const x = (await painel()).find((y: any) => y.ano === ano + 1);
+    expect(x).toMatchObject({ poucos: false, pessoas: 6, metas: 7, concluidas: 0, media: 0, pilares: { deus: 2, familia: 0, pessoal: 0, ministerio: 5 } });
+    expect(JSON.stringify(x)).not.toMatch(/Segredo|ana|eva/);
+  });
+
+  it('LGPD: a anonimização apaga revisões e conversas', async () => {
+    await como('eva', `select conversar_meta($1, 'Mensagem da eva')`, [id]);
+    await como('adm', 'select anonimizar_pessoa($1)', [p.eva]);
+    expect((await sistema('select texto from meta_conversas where meta_id = $1', [id])).map((x) => x.texto)).toEqual(['para o gil']);
+    await como('adm', 'select anonimizar_pessoa($1)', [p.davi]);
+    expect((await sistema('select count(*)::int n from meta_revisoes where pessoa_id = $1', [p.davi]))[0].n).toBe(0);
+  });
+});

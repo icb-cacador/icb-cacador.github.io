@@ -85,6 +85,7 @@ icb-cacador/
 │       ├── cursos/          # cursos, turmas, aulas, chamada, certificado
 │       ├── louvor/          # banco de músicas, cifra (tom), modo palco, repertório do culto
 │       ├── site/            # configurar.ts: cartão do ADM (em Cadastro e privacidade) que edita a configuração `site`
+│       ├── metas/           # metas pessoais do ano (pilares, passos, diário, revisões) e exemplos
 │       ├── painel/          # painel pastoral (metas, cuidado, crescimento, mapa, perfil, propósitos, lançamento) e painel do GC
 │       ├── kids/            # sala do dia, entrada/saída com código, criança visitante, salas, aulas
 │       ├── devocional/      # devocional, plano de leitura, anotações
@@ -154,6 +155,7 @@ icb-cacador/
 | **raizes** | telas | `/visitante` (pública), `/cartao-visitante`, `/raizes`, `/raizes/:id` | `registrar_visitante` (anon), `raizes_lista`, `visitante_detalhe`, `definir_responsavel_visitante`, `encaminhar_visitante_gc`. `svgQR` é reutilizado pelo Pix |
 | **discipulado** | discipulado | `/discipulado`, `/discipulado/:id`, `/arvore`, `/cuidado`, `/guia` | `meu_discipulado`, `definir_discipulador`, `registrar_encontro_discipulado`, `alertas_discipulado` |
 | **painel** | painel | `/painel` (pastor/ADM, permissão `painel.ver`), `/gc/:id/painel` (liderança, supervisão, pastores) | `painel_pastoral`, `painel_mapa` (Leaflet por import dinâmico), `painel_propositos`, `painel_gc`, `salvar_metas` |
+| **metas** | metas, exemplos | `/metas`, `/metas/nova/:pilar/:ano`, `/metas/:id`, `/metas/:id/editar`, `/metas/revisao/:ano/:periodo` (privadas; uma meta pode ser compartilhada com o discipulador atual, sem o diário) | `minhas_metas`, `minha_meta`, `salvar_meta`, `compartilhar_meta`, `conversar_meta`, `metas_do_discipulado`, `salvar_revisao_metas`, `painel_metas` |
 | **site** | configurar | cartão em `/gestao/cadastro` | edita a configuração pública `site` (endereço, mapa, contatos, história, projetos) lida por `site_publico()` |
 | **trilho** | trilho | `/trilho`, `/trilho/pessoa/:id`, `/trilho/aprovacoes`, `/trilho/editar` | `meu_trilho`, `informar_requisito`, `confirmar_requisito`, `decidir_aprovacao_trilho`, `fila_trilho`, `salvar_trilho` |
 | **cursos** | cursos, questionarios | `/cursos`, `/cursos/turma/:id`, `/cursos/turma/:id/questionarios` (montar), `…/questionario/:q` (responder), `…/respostas/:q` (corrigir), `/certificado/:codigo` (pública) | `cursos_lista`, `turma_detalhe`, `salvar_aula`, `marcar_presenca`, `encerrar_turma`, `verificar_certificado` (anon); questionários: `questionarios_turma`, `questionarios_curso`, `salvar_questionario`, `abrir_questionario`, `enviar_respostas`, `respostas_questionario`, `corrigir_tentativa`, `salvar_nota_minima` |
@@ -195,6 +197,7 @@ Helpers locais (`rpc<T>`, `executar`, `carregando`, `plural`) aparecem **copiado
 | `…31100000_fase5_site_agenda_grupos` | `eventos.no_site`; inscrições pelo site (`inscricoes.origem/contato_*`, responsável opcional), `site_agenda()`, `inscrever_site()`, `limpar_inscricoes_site()` (cron 90 dias), `bairros.lat/lng`, `site_grupos()`, `site_bairros()` |
 | `…31110000_adm_inicial_sem_email` | apaga a configuração `adm_inicial_email` em produção (testes e demo usam adm.inicial@icbcacador.com.br) |
 | `20270101100000_fase5_paineis` | `pessoas.membro_desde` (gatilho), permissão `painel.ver`, configuração `metas`, `salvar_metas()`, `pessoas_ativas(data)` (interna), `painel_pastoral()`, `painel_mapa()`, `painel_propositos(meses)`, `painel_gc(grupo)` |
+| `20270106100000_metas`, `20270107100000_metas_v2` | `metas`, `meta_passos`, `meta_comentarios` (diário), `meta_conversas`, `meta_revisoes`; tudo por RPC, sem acesso direto; cron `lembrete-metas` |
 
 **Modelo de permissão**
 

@@ -45,7 +45,7 @@ import { enviarFila, telaEstudos, telaHistoricoRelatorios, telaMaterial, telaRel
 import { telaCulto, telaGestaoMinistracoes } from './nucleos/culto/telas';
 import { telaAviso, telaAvisos, telaNovoAviso } from './nucleos/comunicacao/avisos';
 import { cartoesCrescer, telaAnotacoes, telaDevocional, telaGestaoDevocional, telaGestaoLeitura, telaLeitura } from './nucleos/devocional/devocional';
-import { cartaoMetasCrescer, telaFormMeta, telaMeta, telaMetas } from './nucleos/metas/metas';
+import { cartaoMetasCrescer, telaFormMeta, telaMeta, telaMetas, telaRevisaoMetas } from './nucleos/metas/metas';
 import { cartaoCursosCrescer, telaCursos, telaTurma, telaVerificarCertificado } from './nucleos/cursos/cursos';
 import { telaMontarQuestionarios, telaQuestionario, telaRespostasQuestionario } from './nucleos/cursos/questionarios';
 import { telaEditarMusica, telaLouvor, telaMusica } from './nucleos/louvor/louvor';
@@ -134,6 +134,7 @@ const rotas: Rota[] = [
   { caminho: '/leitura', titulo: 'Plano de leitura', aba: 'crescer', voltar: '/crescer', render: telaLeitura },
   { caminho: '/metas', titulo: 'Minhas metas', aba: 'crescer', voltar: '/crescer', render: telaMetas },
   { caminho: '/metas/nova/:pilar/:ano', titulo: 'Nova meta', aba: 'crescer', voltar: '/metas', render: telaFormMeta },
+  { caminho: '/metas/revisao/:ano/:periodo', titulo: 'Revisão das metas', aba: 'crescer', voltar: '/metas', render: telaRevisaoMetas },
   { caminho: '/metas/:id', titulo: 'Meta', aba: 'crescer', voltar: '/metas', render: telaMeta },
   { caminho: '/metas/:id/editar', titulo: 'Editar meta', aba: 'crescer', voltar: '/metas/:id', render: telaFormMeta },
   { caminho: '/anotacoes', titulo: 'Minhas anotações', aba: 'crescer', voltar: '/crescer', render: telaAnotacoes },

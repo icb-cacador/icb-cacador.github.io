@@ -749,10 +749,32 @@ A alegria é nossa força` })]);
     if (progresso) await como('eu', 'select registrar_progresso_meta($1, $2)', [id, progresso]);
     for (const c of comentarios) await como('eu', 'select comentar_meta($1, $2)', [id, c]);
   }
+  // Compartilhar: com a discipuladora de quem entra e, do outro lado, uma meta que o Gabriel compartilhou
+  const criarMeta = async (n: string, dados: Record<string, unknown>) => (await como(n, 'select salvar_meta(null, $1) id',
+    [JSON.stringify({ ano: anoMetas, medida: 'percentual', passos: [], ...dados })])).rows[0].id as string;
+  await como('Helena Prado', 'select definir_discipulador($1, $2)', [eu, ids['Helena Prado']]);
+  const daFamilia = (await como('eu', 'select minhas_metas($1) m', [anoMetas])).rows[0].m.metas.find((x: { pilar: string }) => x.pilar === 'familia').id;
+  await como('eu', 'select compartilhar_meta($1)', [daFamilia]);
+  await como('Helena Prado', 'select conversar_meta($1, $2)', [daFamilia, 'Que alegria! Estou orando pela sua casa. Qual dia vocês escolheram?']);
+  const doGabriel = await criarMeta('Gabriel Rech', { pilar: 'ministerio', titulo: 'Formar dois novos músicos', porque: 'Quero multiplicar o que recebi.', versiculo: '2Tm 2:2',
+    resultado: 'Dois músicos servindo no louvor', medida: 'passos', prazo: `${anoMetas}-11-30`, passos: [{ titulo: 'Convidar os dois' }, { titulo: 'Ensaiar juntos por 3 meses' }, { titulo: 'Tocar em um culto' }] });
+  await como('Gabriel Rech', 'select compartilhar_meta($1)', [doGabriel]);
+  await como('Gabriel Rech', 'select conversar_meta($1, $2)', [doGabriel, 'Já pensei em dois nomes. Me ajuda a orar?']);
+  for (const [n, pilar, titulo, pct] of [['Camila Lima', 'pessoal', 'Concluir um curso', 20], ['Rafael Lima', 'familia', 'Um tempo só nosso todo mês', 10], ['Larissa Melo', 'deus', 'Orar todos os dias', 30],
+    ['Olga Ferraz', 'pessoal', 'Caminhar 3 vezes por semana', 0]] as const) {
+    const id = await criarMeta(n, { pilar, titulo });
+    if (pct) await como(n, 'select registrar_progresso_meta($1, $2)', [id, pct]);
+  }
+  // Metas deste ano, para a revisão de dezembro aparecer (só no demo)
+  const anoHoje = (await q(`select extract(year from hoje_local())::int a`)).rows[0].a;
+  if (anoHoje !== anoMetas) {
+    const antiga = await criarMeta('eu', { ano: anoHoje, pilar: 'pessoal', titulo: 'Caminhar 3 vezes por semana' });
+    await como('eu', 'select registrar_progresso_meta($1, 80)', [antiga]);
+  }
 
   // No demo nada é enviado de verdade
   await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem like 'cultura_%' and criada_para < now()`);
-  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado', 'escala', 'escala_troca', 'discipulado', 'raizes', 'raizes_gc', 'trilho', 'trilho_pedido', 'trilho_apto', 'curso', 'devocional_autor')`);
+  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado', 'escala', 'escala_troca', 'discipulado', 'raizes', 'raizes_gc', 'trilho', 'trilho_pedido', 'trilho_apto', 'curso', 'devocional_autor', 'metas_partilha')`);
 
   // Pedido de exclusão aguardando o ADM
   await q(`select set_config('icb.sistema', '1', false)`);

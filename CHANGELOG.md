@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.33.0] — 26/12/2026 — Metas: caminhar junto e rever o ano
+
+- **Compartilhar uma meta com o discipulador:** só a meta que a pessoa escolher. Ele vê a meta, os passos e a porcentagem, e os dois conversam por ali. O diário e as outras metas continuam privados; se o discipulador mudar, o acesso acaba.
+- **Revisões de junho e dezembro:** três perguntas (o que Deus fez, o que ajustar ou aprender, gratidão). O lembrete do dia 1º desses meses chama para a revisão. Só a pessoa lê.
+- **Painel pastoral:** números gerais das metas pessoais, sem nomes nem conteúdo, a partir de 5 pessoas.
+
 ## [0.32.0] — 26/12/2026 — Minhas metas
 
 - **Minhas metas** (aba Crescer): metas pessoais do ano em quatro pilares (Vida com Deus, Família, Pessoal e Ministério), com o porquê, versículo, resultado esperado e prazo. Até 2 em andamento por pilar.

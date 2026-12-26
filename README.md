@@ -10,7 +10,7 @@ App (PWA) de membresia e gestão da ICB Caçador, instalável no celular e com l
 - **Notificações:** Web Push pela Edge Function `supabase/functions/push`, chamada a cada minuto pelo `pg_cron`.
 - **Hospedagem:** GitHub Pages. O app é publicado pelo GitHub Actions deste repositório; o site público, pelo repositório `icb-cacador/site` (veja *Domínio*).
 
-> Estado atual: **v0.32.0**, Fase 5 (site público, agenda e Grupos da Casa no site, painéis pastorais). Lançamento para a igreja em 10/01/2027. Histórico no [CHANGELOG](CHANGELOG.md).
+> Estado atual: **v0.33.0**, Fase 5 (site público, agenda e Grupos da Casa no site, painéis pastorais). Lançamento para a igreja em 10/01/2027. Histórico no [CHANGELOG](CHANGELOG.md).
 > Mapa detalhado do código, com convenções e "onde mexer": [docs/CODEBASE_MAP.md](docs/CODEBASE_MAP.md).
 
 ---

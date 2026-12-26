@@ -4,6 +4,7 @@ import { avisar, h, icone, mensagemDeErro, trocar } from '../base/dom';
 import { estado, nivelPapel } from '../base/sessao';
 import { supabase } from '../base/supabase';
 import { dataBR, linkWhatsApp } from '../pessoas/dados';
+import { secaoMetasDiscipulado } from '../metas/metas';
 import { hojeLocal } from '../agenda/agenda';
 
 interface Resumo {
@@ -194,6 +195,7 @@ export async function telaDiscipuladoDetalhe(alvo: HTMLElement, params: Record<s
     return trocar(alvo, h('section', { class: 'cartao' }, h('h2', null, 'Discipulado'), h('p', null, mensagemDeErro(e))));
   }
   const recarregar = () => telaDiscipuladoDetalhe(alvo, params);
+  const metas = d.meu ? await secaoMetasDiscipulado(d.id, d.nome) : null;
   const feito = new Set(d.guia_feito);
 
   const cabeca = h('section', { class: 'cartao' },
@@ -271,7 +273,7 @@ export async function telaDiscipuladoDetalhe(alvo: HTMLElement, params: Record<s
   const novo = d.meu && h('div', null);
   if (novo) trocar(novo, h('button', { class: 'botao botao-primario botao-bloco', type: 'button',
     onclick: () => { trocar(novo, formulario(null)); novo.querySelector('textarea')?.focus(); } }, '+ Registrar encontro'));
-  trocar(alvo, cabeca, novo, lista, guiaLista);
+  trocar(alvo, cabeca, novo, metas, lista, guiaLista);
 }
 
 // =====================================================================
