@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.0] — 26/12/2026 — Dados pessoais (LGPD) por completo
+
+- **Baixar meus dados** traz também o que a pessoa escreveu e registrou: reflexões, anotações da mensagem, plano de leitura, pedidos de oração, mural, mensagens enviadas, cursos, Trilho, escalas, inscrições, presenças no Grupo da Casa, cartão do visitante e preferências.
+- **Exclusão do cadastro** apaga também esses textos, as fotos do mural, as anotações do discipulado sobre a pessoa, os aparelhos com notificação, os avisos que citam o nome completo dela e as cópias guardadas na auditoria. Os filhos que saem junto têm a saúde e os responsáveis apagados.
+- **O que fica:** registros sem identificação (presenças, notas), o valor e o comprovante das inscrições pagas e o histórico de consentimentos. As mensagens da pessoa viram "mensagem apagada" para o outro lado da conversa.
+- Um teste percorre todas as tabelas do banco e confere que nada da pessoa sobrou; tabela nova ligada a pessoas precisa ser avaliada.
+
 ## [0.33.0] — 26/12/2026 — Metas: caminhar junto e rever o ano
 
 - **Compartilhar uma meta com o discipulador:** só a meta que a pessoa escolher. Ele vê a meta, os passos e a porcentagem, e os dois conversam por ali. O diário e as outras metas continuam privados; se o discipulador mudar, o acesso acaba.

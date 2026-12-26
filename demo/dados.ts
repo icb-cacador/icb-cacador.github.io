@@ -776,7 +776,10 @@ A alegria é nossa força` })]);
   await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem like 'cultura_%' and criada_para < now()`);
   await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado', 'escala', 'escala_troca', 'discipulado', 'raizes', 'raizes_gc', 'trilho', 'trilho_pedido', 'trilho_apto', 'curso', 'devocional_autor', 'metas_partilha')`);
 
-  // Pedido de exclusão aguardando o ADM
+  // Pedido de exclusão aguardando o ADM (com textos em várias partes do app, para conferir a exclusão)
+  await q(`insert into pedidos_oracao (pessoa_id, texto, visibilidade) values ($1, 'Pelo meu novo emprego.', 'igreja')`, [ids['Otávio Ramos']]);
+  await q(`insert into posts (autor_id, texto) values ($1, 'Que culto abençoado hoje!')`, [ids['Otávio Ramos']]);
+  await q(`insert into devocional_reflexoes (pessoa_id, devocional_id, texto) select $1, id, 'Quero confiar mais em Deus.' from devocionais order by data limit 1`, [ids['Otávio Ramos']]);
   await q(`select set_config('icb.sistema', '1', false)`);
   await q(`update pessoas set exclusao_solicitada_em = now() - interval '2 days' where id = $1`, [ids['Otávio Ramos']]);
   await q(`select set_config('icb.sistema', '', false)`);

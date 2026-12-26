@@ -1,12 +1,12 @@
 ---
-last_mapped: 2026-12-11T17:18:11Z
-total_files: 159
-total_tokens: 561484
+last_mapped: 2026-12-26T14:00:44Z
+total_files: 170
+total_tokens: 606081
 ---
 
 # Mapa do código — ICB Caçador
 
-> Gerado pelo Cartographer. Último mapeamento: 2026-12-11 (atualizado após a v0.27.0)
+> Gerado pelo Cartographer. Último mapeamento: 2026-12-26 (atualizado após a v0.34.0)
 > Contagem de tokens aproximada (caracteres ÷ 4), sem imagens e sem `package-lock.json`.
 
 PWA da Igreja Casa da Bênção Caçador. Frontend em Vite + TypeScript **sem framework**, publicado no GitHub Pages em app.icbcacador.com.br, mais um **site público** (`site/`, build próprio) em icbcacador.com.br. Backend em Supabase (Postgres + Auth + Storage + uma Edge Function de push). **Toda a regra de negócio e de permissão mora no banco**. O front só desenha e chama RPCs.
@@ -62,20 +62,20 @@ icb-cacador/
 ├── index.html               # casca + tela de abertura estática; carrega src/main.ts
 ├── vite.config.ts           # app: base (BASE_PATH), PWA/Workbox, __VERSAO__, plugin demo, config vitest
 ├── vite.site.config.ts      # site público: raiz site/, páginas em `paginas`, plugin site-partes, saída dist-site/, porta 5175
-├── package.json             # v0.27.0; scripts dev, demo, build, test, icones, site, build:site
-├── CHANGELOG.md             # histórico por fase/etapa (0.1.0 → 0.27.0)
+├── package.json             # v0.34.0; scripts dev, demo, build, test, icones, site, build:site
+├── CHANGELOG.md             # histórico por fase/etapa (0.1.0 → 0.34.0)
 ├── README.md                # setup Supabase/Google/GitHub, domínios, demo, site, backup
 ├── src/
 │   ├── main.ts              # roteador (lista de rotas), casca, abas/lateral, telaCrescer, SW
 │   ├── config/app.json      # nome, slogan, cores (identidade única)
-│   ├── estilos/app.css      # todo o CSS (~1500 linhas), variáveis + tema escuro
+│   ├── estilos/app.css      # todo o CSS (~1880 linhas), variáveis + tema escuro
 │   ├── telas/gerais.ts      # Login, Início (cartões), Mais, Configurações, Instalar
 │   └── nucleos/             # um núcleo por domínio
 │       ├── base/            # dom, sessao, supabase, roteador, push, preferencias, pix, google, diagnostico
 │       ├── pessoas/         # cadastro, boas-vindas, perfil, família, diretório
 │       ├── grupos/          # GCs, ministérios, rede, relatório semanal do GC
 │       ├── comunicacao/     # avisos, aniversários, oração, mural, chat
-│       ├── culto/           # mensagem de domingo (ministrações)
+│       ├── culto/           # mensagem de domingo (ministrações) e culto ao vivo no YouTube
 │       ├── cultura/         # Nossa Cultura (valores, características)
 │       ├── agenda/          # agenda, eventos, cultos fixos, inscrições/Pix, relatório de culto
 │       ├── escalas/         # escalas, trocas, roteiro do culto, manual do ministério
@@ -92,10 +92,10 @@ icb-cacador/
 │       ├── biblia/          # referências bíblicas e planos (puro) + links (DOM)
 │       └── auditoria/       # tela de auditoria
 ├── supabase/
-│   ├── migrations/          # 33 migrações SQL — fonte da verdade do sistema
+│   ├── migrations/          # 40 migrações SQL — fonte da verdade do sistema
 │   ├── functions/push/      # Edge Function Deno: index.ts + webpush.ts (sem libs)
 │   └── config.toml          # verify_jwt=false para push
-├── tests/                   # vitest + PGlite com as migrações reais (386 testes em 33 arquivos)
+├── tests/                   # vitest + PGlite com as migrações reais (424 testes em 34 arquivos)
 ├── demo/                    # servidor.ts (API simulada) + dados.ts (semente)
 ├── scripts/gerar-icones.mjs # ícones/splash a partir do logo (sharp)
 ├── site/                    # site público: páginas *.html, partes/ (cabeca, cabecalho, rodape), site.ts, site.css
@@ -135,7 +135,7 @@ icb-cacador/
 ### Telas gerais (`src/telas/gerais.ts`)
 
 - `telaInicio`: saudação, cartão do devocional, avisos pessoais, Valor da semana, característica da cultura (rodízio semanal por `indiceDaSemana`), culto de domingo e acesso rápido.
-- `desenharAvisos` junta 14 fontes em `Promise.all`, cada uma com `.catch(() => null)`. A última é o "perfil X% completo" (`itensDoPerfil` + `temGrupoDaCasa`).
+- `desenharAvisos` junta 14 fontes em `Promise.all`, quase todas com `.catch(() => null)` (`minha_familia` e `temGrupoDaCasa` não têm). O cartão "perfil X% completo" é calculado depois delas (`itensDoPerfil` + `temGrupoDaCasa`).
 - `telaMais`: menu e seção Gestão (15 itens: painel, pessoas, Raízes, Trilho, pagamentos, relatórios de culto, QR do visitante, material, ministrações, devocional, cadastro, cultura, lembretes, auditoria…), condicionada a `pode()` e às flags. Botão "Sair da conta" no fim.
 - A **lateral do computador** (`main.ts`, lista `gestao`) é outra lista, menor: item de gestão novo precisa entrar nos dois lugares.
 - `telaConfiguracoes`: letra, tema, push, categorias de notificação, horário de silêncio e a seção "Conta" (Sair da conta).
@@ -148,21 +148,21 @@ icb-cacador/
 | **pessoas** | dados, telas, boas-vindas, perfil, familia, diretorio, nome (`formatarNome`, `erroNomeCompleto`) | `/perfil`, `/perfil/:secao`, `/perfil/familia`, `/perfil/filho/:id`, `/boas-vindas`, `/pessoas`, `/gestao/pessoas`, `/gestao/cadastro` | CRUD em `pessoas` sob RLS, `minha_familia`, consentimentos, LGPD (`exportar`, `anonimizar_pessoa`) |
 | **grupos** | dados, telas, relatorio | `/gc`, `/gc/:id`, `/gc/rede`, `/gc/sem-gc`, `/ministerios/:id`, relatório semanal | `grupo_detalhe`, pedidos de entrada, `material_da_semana`, relatório do GC (fila offline `enviarFila`) |
 | **comunicacao** | avisos, aniversarios, oracao, mural, chat | `/avisos`, `/aniversariantes`, `/oracao`, `/mural`, `/conversas` | `avisos_lista`, `aniversariantes`, `mural_lista`, chat (Realtime + polling) |
-| **culto** | telas | `/culto`, `/gestao/ministracoes` | tabela `ministracoes`; caixa de anotação do devocional |
+| **culto** | telas | `/culto`, `/gestao/ministracoes` | tabela `ministracoes` (com `live_url` e `live_inicio`), `ministracoes_gestao`; caixa de anotação do devocional. Culto ao vivo: `estadoLive`, `idYoutube`, vídeo embutido e tela dividida com o esboço (`localStorage['culto.dividido']`); a tela se atualiza a cada 30 s |
 | **cultura** | dados, telas, card, lembretes | `/cultura`, `/cultura/editar`, `/cultura/card/:id` (pública; imagem 1080×1920 em canvas + Web Share), `/gestao/lembretes-cultura` | `cultura_conteudos`, `cultura_da_semana`, `lembretes_cultura`, `salvar_lembretes_cultura`. `indiceDaSemana` (front) e `cultura_da_semana` (SQL) precisam girar igual |
 | **agenda** | agenda, inscricoes, relatorio | `/agenda`, `/agenda/:id[/editar|/inscritos|/relatorio|/roteiro]`, `/agenda/fixos`, `/financeiro/pagamentos`, `/cultos/relatorios` | `agenda`, `evento_detalhe`, `inscrever`, `marcar_pagamento`, `relatorio_culto`; opção "Mostrar no site" (`eventos.no_site`, só público 'todos') e inscrições `origem='site'` (selo "pelo site", celular e e-mail na lista e no CSV). **Exporta os utilitários de data no fuso de Caçador** (`hojeLocal`, `diaLocal`, `somarDias`, `quandoEvento`) e `PROPOSITOS` |
-| **escalas** | escalas | `/escalas`, `/escalas/:id?mes=`, `/agenda/:id/roteiro`, `/ministerios/:id/manual` | `escala_mes`, `gerar_escala`, `publicar_escala`, trocas, `roteiro`, `salvar_roteiro` |
+| **escalas** | escalas | `/escalas`, `/escalas/:id?mes=`, `/agenda/:id/roteiro`, `/ministerios/:id/manual` | `escala_mes`, `gerar_escala`, `publicar_escala`, trocas, `roteiro`, `salvar_roteiro`, `salvar_roteiro_modelo`, `apagar_roteiro_modelo`, `escala_do_culto` (no evento, com atalho para a escala). Só o momento marcado como louvor (`roteiro_itens.louvor`) recebe as músicas |
 | **raizes** | telas | `/visitante` (pública), `/cartao-visitante`, `/raizes`, `/raizes/:id` | `registrar_visitante` (anon), `raizes_lista`, `visitante_detalhe`, `definir_responsavel_visitante`, `encaminhar_visitante_gc`. `svgQR` é reutilizado pelo Pix |
-| **discipulado** | discipulado | `/discipulado`, `/discipulado/:id`, `/arvore`, `/cuidado`, `/guia` | `meu_discipulado`, `definir_discipulador`, `registrar_encontro_discipulado`, `alertas_discipulado` |
-| **painel** | painel | `/painel` (pastor/ADM, permissão `painel.ver`), `/gc/:id/painel` (liderança, supervisão, pastores) | `painel_pastoral`, `painel_mapa` (Leaflet por import dinâmico), `painel_propositos`, `painel_gc`, `salvar_metas` |
-| **metas** | metas, exemplos | `/metas`, `/metas/nova/:pilar/:ano`, `/metas/:id`, `/metas/:id/editar`, `/metas/revisao/:ano/:periodo` (privadas; uma meta pode ser compartilhada com o discipulador atual, sem o diário) | `minhas_metas`, `minha_meta`, `salvar_meta`, `compartilhar_meta`, `conversar_meta`, `metas_do_discipulado`, `salvar_revisao_metas`, `painel_metas` |
+| **discipulado** | discipulado | `/discipulado`, `/discipulado/:id`, `/arvore`, `/cuidado`, `/guia` | `meu_discipulado`, `definir_discipulador`, `registrar_encontro_discipulado`, `alertas_discipulado`; mostra as metas compartilhadas (`secaoMetasDiscipulado`, do núcleo metas) |
+| **painel** | painel | `/painel` (pastor/ADM, permissão `painel.ver`), `/gc/:id/painel` (liderança, supervisão, pastores) | `painel_pastoral`, `painel_mapa` (Leaflet por import dinâmico), `painel_propositos`, `painel_gc`, `salvar_metas` (metas **da igreja**), `painel_metas` (totais das metas **pessoais**) |
+| **metas** | metas, exemplos | `/metas`, `/metas/nova/:pilar/:ano`, `/metas/:id`, `/metas/:id/editar`, `/metas/revisao/:ano/:periodo` (privadas; uma meta pode ser compartilhada com o discipulador atual, sem o diário) | `minhas_metas`, `minha_meta`, `salvar_meta`, `marcar_passo_meta`, `registrar_progresso_meta`, `mudar_situacao_meta`, `apagar_meta`, `comentar_meta`, `apagar_comentario_meta`, `compartilhar_meta`, `conversar_meta`, `apagar_conversa_meta`, `metas_do_discipulado`, `minha_revisao_metas`, `salvar_revisao_metas` |
 | **site** | configurar | cartão em `/gestao/cadastro` | edita a configuração pública `site` (endereço, mapa, contatos, história, projetos) lida por `site_publico()` |
 | **trilho** | trilho | `/trilho`, `/trilho/pessoa/:id`, `/trilho/aprovacoes`, `/trilho/editar` | `meu_trilho`, `informar_requisito`, `confirmar_requisito`, `decidir_aprovacao_trilho`, `fila_trilho`, `salvar_trilho` |
 | **cursos** | cursos, questionarios | `/cursos`, `/cursos/turma/:id`, `/cursos/turma/:id/questionarios` (montar), `…/questionario/:q` (responder), `…/respostas/:q` (corrigir), `/certificado/:codigo` (pública) | `cursos_lista`, `turma_detalhe`, `salvar_aula`, `marcar_presenca`, `encerrar_turma`, `verificar_certificado` (anon); questionários: `questionarios_turma`, `questionarios_curso`, `salvar_questionario`, `abrir_questionario`, `enviar_respostas`, `respostas_questionario`, `corrigir_tentativa`, `salvar_nota_minima` |
 | **louvor** | louvor, cifra (funções puras: acordes, mudança de tom), repertorio (cópia offline em localStorage `icb.louvor.rep.<evento>`) | `/louvor`, `/louvor/nova`, `/louvor/:id` (cifra, tom, modo palco), `/louvor/:id/editar`, `/louvor/culto/:id`, `/louvor/culto/:id/editar` | `ve_louvor`, `musicas_louvor`, `musica`, `salvar_musica`, `apagar_musica`, `cultos_louvor`, `repertorio`, `salvar_repertorio`, `salvar_anotacao_equipe`, `salvar_nota_pessoal` |
 | **kids** | kids (início, sala do dia, configurar), aulas | `/kids`, `/kids/culto/:id` (sala do dia), `/kids/configurar`, `/kids/aulas`, `/kids/aula/nova`, `/kids/aula/:id`, `/kids/aula/:id/editar` | `ve_kids`, `kids_inicio`, `kids_sala`, `kids_entrada`, `kids_desmarcar`, `kids_trocar_sala`, `kids_saida`, `kids_chamar`, `kids_cadastrar_visitante`, `kids_adultos`, `kids_vincular_familia`, `kids_configurar`, `kids_salvar_salas`, `kids_abrir_evento` |
-| **devocional** | devocional | `/devocional[/:data]`, `/leitura`, `/anotacoes`, `/gestao/devocional`, `/gestao/leitura` | `devocional_do_dia`, `salvar_reflexao`, `compartilhar_reflexao`, `leitura_hoje`, `marcar_leitura`, `salvar_plano_leitura` |
-| **biblia** | biblia (puro), links (DOM) | — | `acharReferencias`, `lerReferencia`, `linkBiblia` (bible.com: NVI 129, NAA 1840), `gerarPlano`; a versão fica em `localStorage['icb-versao-biblia']` |
+| **devocional** | devocional | `/devocional[/:data]`, `/leitura`, `/anotacoes`, `/gestao/devocional`, `/gestao/leitura` | `devocional_do_dia`, `salvar_reflexao`, `compartilhar_reflexao`, `leitura_hoje`, `marcar_leitura`, `participar_plano_leitura` (liga o lembrete diário), `plano_leitura`, `salvar_plano_leitura`, `encerrar_plano_leitura` |
+| **biblia** | biblia (puro), links (DOM) | — | `acharReferencias`, `lerReferencia`, `lerLeituras` (leituras do dia separadas por `;`; "Jó" é o livro de Jó, "Jo" é João), `linkBiblia` (bible.com: NVI 129, NAA 1840), `gerarPlano`; a versão fica em `localStorage['icb-versao-biblia']` |
 | **auditoria** | telas | `/gestao/auditoria` | tabela `auditoria` |
 
 **Padrão das telas:** `tela*(alvo, params)` mostra "Carregando…", chama uma RPC que devolve **um JSON pronto e já filtrado** (com flags `posso_*` e `gere`) e monta o DOM com `h()`. Depois de uma ação, chama `recarregar()` (a própria tela de novo). **Cartões:** `cartao*()` retorna `HTMLElement | null`, e `null` significa que o cartão não aparece.
@@ -197,7 +197,26 @@ Helpers locais (`rpc<T>`, `executar`, `carregando`, `plural`) aparecem **copiado
 | `…31100000_fase5_site_agenda_grupos` | `eventos.no_site`; inscrições pelo site (`inscricoes.origem/contato_*`, responsável opcional), `site_agenda()`, `inscrever_site()`, `limpar_inscricoes_site()` (cron 90 dias), `bairros.lat/lng`, `site_grupos()`, `site_bairros()` |
 | `…31110000_adm_inicial_sem_email` | apaga a configuração `adm_inicial_email` em produção (testes e demo usam adm.inicial@icbcacador.com.br) |
 | `20270101100000_fase5_paineis` | `pessoas.membro_desde` (gatilho), permissão `painel.ver`, configuração `metas`, `salvar_metas()`, `pessoas_ativas(data)` (interna), `painel_pastoral()`, `painel_mapa()`, `painel_propositos(meses)`, `painel_gc(grupo)` |
-| `20270106100000_metas`, `20270107100000_metas_v2` | `metas`, `meta_passos`, `meta_comentarios` (diário), `meta_conversas`, `meta_revisoes`; tudo por RPC, sem acesso direto; cron `lembrete-metas` |
+| `20270102100000_culto_ao_vivo` | `ministracoes.live_url`/`live_inicio` (padrão domingo 09:30); gatilho `avisar_ministracao_live` agenda os avisos `culto_live_30` e `culto_live` (categoria `culto`, público todos) só quando há link |
+| `20270103100000_roteiro_modelos` | `roteiro_modelos` (nome único sem diferenciar maiúsculas; salvar com o mesmo nome substitui; sem músicas), `roteiro_itens.louvor`; `roteiro`, `salvar_roteiro` e `escala_do_culto` redefinidas |
+| `20270104100000_plano_leitura_2027` | só dados: plano da igreja, 365 dias a partir de 01/01/2027. Não faz nada se já houver um plano ativo |
+| `20270105100000_plano_leitura_lembrete` | `plano_participantes`, `participar_plano_leitura`; cron `lembrete-leitura` (aviso às 6h, só para quem participa e ainda não leu); `em_silencio_para`; `push_destinos`, `leitura_hoje` e `marcar_leitura` redefinidas |
+| `20270106100000_metas` | `metas`, `meta_passos`, `meta_comentarios` (diário); limites: 2 em andamento por pilar, 12 passos, 40 por ano; cron `lembrete-metas`; `meus_dados` redefinida |
+| `20270107100000_metas_v2` | `metas.compartilhada_com`, `meta_conversas`, `meta_revisoes` (abrem em 1º de junho e 1º de dezembro), `painel_metas` (só a partir de 5 pessoas); origem `metas_partilha` (categoria `metas`); redefine `minha_meta`, `minhas_metas`, `meta_json`, `agendar_lembrete_metas` e `meus_dados` |
+| `20270108100000_lgpd_completa` | `meus_dados` com todos os domínios; `apagar_dados_pessoa` (interna) chamada pelo gatilho `pessoas_dados_anonimizado`, só dentro de `anonimizar_pessoa` (modo sistema); `fotos_da_pessoa`; `ve_foto_mural` redefinida |
+
+**Tarefas agendadas (pg_cron, em UTC; Caçador = UTC−3)**
+
+| Tarefa | UTC | Caçador |
+|---|---|---|
+| `enviar-push` | `* * * * *` | a cada minuto |
+| `limpar-inscricoes-site` | `0 6 * * *` | 03:00 |
+| `gerar-agenda` | `0 8 * * *` | 05:00 |
+| `lembrete-leitura` | `5 8 * * *` | 05:05 (aviso sai às 06:00) |
+| `lembretes-cultura` | `0 9 * * *` | 06:00 |
+| `lembrete-metas` | `15 9 1 * *` | dia 1, 06:15 (aviso às 08:00; não roda em janeiro) |
+| `aniversarios-do-dia` | `0 11 * * *` | 08:00 |
+| `avisos-kids` | `0 15 * * *` | 12:00 |
 
 **Modelo de permissão**
 
@@ -298,7 +317,7 @@ sequenceDiagram
    - `new Date().toISOString().slice(0,10)` é UTC e erra entre 21h e meia-noite em Caçador. Ainda aparece em `agenda.ts`, `culto/telas.ts`, `grupos/relatorio.ts` e `devocional.ts` (`somarDias`/`diaLongo` usam o fuso do navegador). Há também `hojeCacador` em `base/dom.ts`.
    - Os testes usam o relógio real, em UTC no PGlite.
    - Há offset fixo `-03:00` em `agenda.ts`, `inscricoes.ts` e `cursos.ts`.
-3. **Testes dependem da ordem dentro do arquivo:** os `it` acumulam estado. Cada arquivo cria seu próprio banco no `beforeAll` (timeout de 60 s) aplicando todas as migrações. Alguns usam datas fixas (`cursos`: aulas em 01–08/12/2026; `aniversarios-oracao`: `2027-03-10`).
+3. **Testes dependem da ordem dentro do arquivo:** os `it` acumulam estado. Cada arquivo cria seu próprio banco no `beforeAll` (timeout de 60 s) aplicando todas as migrações. Alguns usam datas fixas (`cursos`: aulas em 01–08/12/2026; `aniversarios-oracao`: `2027-03-10`; `lembretes-cultura` e `devocional`: 2027). `biblia.test.ts` lê o arquivo da migração do plano 2027 por expressão regular e confere os 1189 capítulos.
 4. **Demo:**
    - `demo/servidor.ts` entende só um subconjunto do PostgREST (sem embed, `or=`, `contains`). Consulta nova com esses recursos quebra o demo com 400.
    - Se `dados.ts` lança erro, o servidor cai. Reinicie com `preview_start icb-demo`.
@@ -306,7 +325,8 @@ sequenceDiagram
 5. **Migrações vão para produção no push.** Um erro de SQL bloqueia o deploy do site. Nunca edite uma migração já aplicada: crie outra.
 6. **Funções redefinidas em cascata:**
    - `pode_servir`, `motivo_discipular` (Trilho), `estado_requisito`/`meu_trilho`/`trilho_config`/`salvar_trilho` (Cursos), `raizes_lista`/`atualizar_visitante` (funil), `pode_relatar_culto` (escalas).
-   - A versão que vale é a **da última migração** que a define.
+   - Também: `push_destinos`, `leitura_hoje`, `marcar_leitura` (lembrete do plano), `roteiro`, `salvar_roteiro`, `escala_do_culto` (modelos), `ministracoes_gestao`, `preparar_ministracao` (ao vivo), `minha_meta`, `agendar_lembrete_metas` (metas v2), `meus_dados`, `ve_foto_mural` (LGPD), `publico_da_notificacao` (Kids).
+   - A versão que vale é a **da última migração** que a define. Copie dela, e só a função que vai mudar.
 7. **Triggers com efeitos colaterais:**
    - `update pessoas set papel` dispara o Trilho (aprova a etapa que libera "membro") e o funil do Raízes.
    - Inserir em `discipulados` ou `grupo_membros` reavalia o Trilho e o funil.
@@ -322,6 +342,12 @@ sequenceDiagram
 16. **Dois builds:** `npm run build` (app, PWA, `dist/`, no CI) e `npm run build:site` (site, `dist-site/`, publicado pelo outro repositório). Leaflet entra nos dois só por import dinâmico.
 17. **PWA:** `registerType: 'prompt'`; `privacidade.html` e `termos.html` fora do fallback de navegação; leituras `/rest/` do Supabase em cache `NetworkFirst` (14 dias).
 
+18. **Horário de silêncio:** o padrão é 22h–7h. `em_silencio_para` abre uma exceção só para a origem `leitura`, das 6h às 7h, e só para quem mantém o fim padrão. O devocional, marcado para as 6h, chega às 7h para essas pessoas.
+19. **Metas compartilhadas valem só para o discipulador atual:** trocou o discipulador, o novo não vê nada até a pessoa compartilhar de novo. As mensagens ficam presas a `com_id`, e o diário nunca é compartilhado. As chaves dos pilares estão em `exemplos.ts` **e** no SQL (`painel_metas`).
+20. **Duas "metas" no código:** `.metas`/`.meta-topo` (CSS), `salvar_metas()` e a configuração `metas` são do painel (metas da igreja). As metas pessoais são o núcleo `metas/` e a tabela `metas`.
+21. **Mudar só `data_culto` por SQL** move `live_inicio`, mas não reagenda os avisos ao vivo: o gatilho escuta `live_url`, `live_inicio` e `titulo`. Pela tela funciona, porque ela envia todas as colunas.
+22. **Tabela nova com dado de pessoa** precisa entrar em `apagar_dados_pessoa()` e em `meus_dados()`. O teste "Tabelas novas" de `tests/lgpd.test.ts` falha até ela ser avaliada. Na exclusão, o app apaga as fotos do mural **antes** de chamar `anonimizar_pessoa` (o banco não apaga arquivos do Storage).
+
 ## Guia de navegação
 
 | Para… | Mexa em |
@@ -332,6 +358,8 @@ sequenceDiagram
 | **Novo cartão no Início** | `cartao*()` no núcleo, retornando `null` quando não houver o que mostrar → `desenharAvisos` ou `telaInicio` em `src/telas/gerais.ts` |
 | **Nova regra/RPC** | **nova** migração `supabase/migrations/AAAAMMDDhhmmss_*.sql` (security definer, revoke/grant) → teste em `tests/*.test.ts` (padrão `sistema()`/`como()`/`um()`) → dados em `demo/dados.ts` |
 | **Nova categoria de notificação** | redefinir `categoria_notificacao` inteira na migração + trigger `avisar_*` + chave em `telaConfiguracoes` |
+| **Metas pessoais** | `nucleos/metas/metas.ts` (telas), `exemplos.ts` (pilares e exemplos), nova migração para as regras, `tests/metas.test.ts` |
+| **Culto ao vivo** | `nucleos/culto/telas.ts` + gatilhos de `ministracoes`; `tests/avisos.test.ts` |
 | **Permissão nova** | `insert into permissoes` na migração (+ `tem_permissao` no SQL) e `pode()` no front |
 | **Mexer em login/sessão** | `base/sessao.ts`, `base/google.ts`, `base/supabase.ts`, `telaLogin` em `gerais.ts`; trigger de primeiro login na `fundacao` |
 | **Push** | `base/push.ts` (aparelho), `public/push-sw.js`, `supabase/functions/push/` (deploy manual), funções `push_*` (migrações de avisos) |

@@ -440,7 +440,7 @@ async function secaoMeusDados(alvo: HTMLElement) {
   trocar(alvo,
     h('section', { class: 'cartao' },
       h('h2', null, 'Baixar meus dados'),
-      h('p', null, 'Um arquivo com tudo o que a igreja guarda sobre você no app: cadastro, família, grupos, consentimentos e saúde.'),
+      h('p', null, 'Um arquivo com o que a igreja guarda sobre você no app: cadastro, família, grupos, saúde e consentimentos, e também o que você escreveu, como reflexões, anotações, metas, pedidos de oração, mural e mensagens.'),
       h('button', { class: 'botao botao-secundario', type: 'button', onclick: async (e: Event) => {
         const b = e.currentTarget as HTMLButtonElement;
         b.disabled = true;
@@ -471,7 +471,7 @@ async function secaoMeusDados(alvo: HTMLElement) {
             avisar('Pedido de exclusão cancelado.');
           } }, 'Cancelar o pedido'))
         : h('div', null,
-          h('p', null, 'Seus dados pessoais serão apagados. Ficam só registros sem identificação (por exemplo, a contagem de presença de um culto) e o histórico de consentimentos, que a lei pede para guardar.'),
+          h('p', null, 'Seus dados pessoais serão apagados, junto com o que você escreveu no app: reflexões, anotações, metas, pedidos de oração, mural e mensagens. Ficam só registros sem identificação (por exemplo, a contagem de presença), os comprovantes de pagamento e o histórico de consentimentos, que a lei pede para guardar.'),
           h('button', { class: 'botao botao-perigo', type: 'button', onclick: async () => {
             if (!confirm('Pedir a exclusão da sua conta e dos seus dados pessoais?')) return;
             const { error } = await supabase.rpc('pedir_exclusao');

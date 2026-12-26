@@ -232,12 +232,19 @@ export async function cartaoPedidosExclusao(): Promise<HTMLElement | null> {
   if (!pedidos.length) return null;
   return h('section', { class: 'cartao cartao-perigo' },
     h('h2', null, `Pedidos de exclusão (${pedidos.length})`),
-    h('p', { class: 'pequeno' }, 'A LGPD pede que o pedido seja atendido sem demora. Excluir apaga os dados pessoais e a conta de login; ficam só registros sem identificação.'),
+    h('p', { class: 'pequeno' }, 'A LGPD pede que o pedido seja atendido sem demora. Excluir apaga os dados pessoais, o que a pessoa escreveu no app e a conta de login; ficam só registros sem identificação e os comprovantes de pagamento.'),
     h('ul', { class: 'lista-pessoas' }, pedidos.map((p) => h('li', { class: 'pessoa-item' },
       avatar(p, 40),
       h('div', { class: 'pessoa-info' }, h('strong', null, p.nome), h('span', { class: 'pequeno' }, `Pediu em ${dataBR(p.exclusao_solicitada_em)} · ${p.email ?? ''}`)),
       h('button', { class: 'botao botao-perigo', type: 'button', onclick: async () => {
         if (!confirm(`Excluir os dados pessoais de ${p.nome}? Isso não pode ser desfeito.`)) return;
+        // As fotos do mural saem primeiro: depois da exclusão, ninguém mais sabe de quem eram
+        const { data: fotos, error: erroFotos } = await supabase.rpc('fotos_da_pessoa', { p_pessoa: p.id });
+        if (erroFotos) return avisar(mensagemDeErro(erroFotos), 'erro');
+        if ((fotos as string[]).length) {
+          const r = await supabase.storage.from('mural').remove(fotos as string[]);
+          if (r.error) return avisar('Não foi possível apagar as fotos do mural. Nada foi excluído do cadastro; tente de novo.', 'erro');
+        }
         const { error } = await supabase.rpc('anonimizar_pessoa', { p_pessoa: p.id });
         if (error) return avisar(mensagemDeErro(error), 'erro');
         avisar('Dados excluídos.');
