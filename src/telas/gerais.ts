@@ -345,6 +345,7 @@ async function preferenciasNotificacao(): Promise<HTMLElement> {
     ['culto', 'Mensagem de domingo', 'Quando sai o esboço e quando o culto entra ao vivo'],
     ['devocional', 'Devocional', 'O devocional do dia, às 6h da manhã'],
     ['leitura', 'Plano de leitura', 'A leitura do dia, às 6h, para quem participa do plano'],
+    ['metas', 'Minhas metas', 'Um lembrete por mês para rever as suas metas'],
     ...(estado.veEstudoGC ? [['estudo_gc', 'Estudo dos Grupos da Casa', 'Para a liderança dos GCs'] as [string, string, string]] : []),
     ['aniversarios', 'Aniversários', 'No dia do aniversário de quem é do seu GC ou que você lidera'],
     ['oracao', 'Pedidos de oração', 'Quando oram por você e pedidos para a liderança'],

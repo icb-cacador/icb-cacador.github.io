@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.32.0] — 26/12/2026 — Minhas metas
+
+- **Minhas metas** (aba Crescer): metas pessoais do ano em quatro pilares (Vida com Deus, Família, Pessoal e Ministério), com o porquê, versículo, resultado esperado e prazo. Até 2 em andamento por pilar.
+- **Passos e porcentagem:** a porcentagem vem dos passos concluídos, de uma quantidade (ex.: 40 cultos no lar) ou é informada pela pessoa.
+- **Diário da meta:** comentários com data. Dá para pausar, retomar, concluir e editar.
+- **Exemplos prontos** em cada pilar, para usar e adaptar.
+- **Privadas:** só a própria pessoa vê. Entram em "baixar meus dados" e são apagadas com o cadastro.
+- **Lembrete mensal** no dia 1º, às 8h (a partir de fevereiro), só para quem tem meta em andamento; desliga em Configurações → Notificações → Minhas metas.
+
 ## [0.31.0] — 24/12/2026 — Participar do plano de leitura
 
 - **Participar do plano:** na página do plano, "Quero participar" inscreve a pessoa; dá para sair quando quiser, sem perder o que já leu.

@@ -733,6 +733,23 @@ A alegria é nossa força` })]);
     ['Abertura: música "Meu Deus é tão grande".\n\nHistória: contar com as pedrinhas na mão (1Sm 17.40-50).\n\nAtividade: cada criança desenha o seu "gigante" e escreve "Deus é maior".\n\nOração em duplas.',
      ids['Camila Lima'], domingosKids[0]]);
 
+  // Minhas metas (de quem entra no demo)
+  const anoMetas = (await como('eu', 'select minhas_metas() m')).rows[0].m.ano;
+  const metasDemo: [Record<string, unknown>, number, number, string[]][] = [
+    [{ pilar: 'deus', titulo: 'Ler a Bíblia inteira com a igreja', porque: 'Quero conhecer a Deus pela Palavra, todos os dias.', versiculo: 'Sl 119:105', resultado: 'Terminar o plano de leitura em dezembro',
+      medida: 'passos', prazo: `${anoMetas}-12-31`, passos: ['Participar do plano de leitura no app', 'Escolher um horário fixo', 'Fechar março em dia', 'Fechar junho em dia', 'Fechar setembro em dia', 'Terminar o plano'] },
+      2, 0, ['Escolhi ler logo cedo, antes do café.', 'Primeira semana completa!']],
+    [{ pilar: 'familia', titulo: 'Fazer culto no lar toda semana', porque: 'Quero que a nossa casa sirva ao Senhor.', versiculo: 'Js 24:15', resultado: '40 cultos no lar durante o ano',
+      medida: 'quantidade', alvo: 40, unidade: 'cultos', prazo: `${anoMetas}-12-31`, passos: ['Combinar o dia com a família', 'Preparar os 4 primeiros', 'Avaliar juntos em junho'] }, 1, 3, []],
+  ];
+  for (const [dados, feitos, progresso, comentarios] of metasDemo) {
+    const id = (await como('eu', 'select salvar_meta(null, $1) id', [JSON.stringify({ ano: anoMetas, ...dados, passos: (dados.passos as string[]).map((titulo) => ({ titulo })) })])).rows[0].id;
+    const passos = (await como('eu', 'select minha_meta($1) m', [id])).rows[0].m.passos as { id: string }[];
+    for (const x of passos.slice(0, feitos)) await como('eu', 'select marcar_passo_meta($1)', [x.id]);
+    if (progresso) await como('eu', 'select registrar_progresso_meta($1, $2)', [id, progresso]);
+    for (const c of comentarios) await como('eu', 'select comentar_meta($1, $2)', [id, c]);
+  }
+
   // No demo nada é enviado de verdade
   await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem like 'cultura_%' and criada_para < now()`);
   await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado', 'escala', 'escala_troca', 'discipulado', 'raizes', 'raizes_gc', 'trilho', 'trilho_pedido', 'trilho_apto', 'curso', 'devocional_autor')`);
