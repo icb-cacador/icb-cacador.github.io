@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.35.0] — 26/12/2026 — Início e menus reorganizados
+
+- **Início mais curto e em ordem fixa:** culto, devocional, "Para você", agenda, avisos, aniversariantes, mural e cultura da semana. A mensagem de domingo vem primeiro no sábado, no domingo e sempre que houver culto ao vivo; nos outros dias fica menor, depois do devocional.
+- **"Para você":** escalas, pedidos, relatórios, pagamentos, discipulado, Trilho, conversas e convites em um cartão só, uma linha por assunto. Visitantes têm "Comece por aqui".
+- **Avisos resumidos** (uma linha cada); valor da semana e característica da cultura em um cartão só. O "Acesso rápido" saiu, porque repetia as abas.
+- **Menu único, em grupos,** na tela Mais e na barra lateral do computador: Comunidade, Servir, Minha conta e, na gestão, Cuidado, Publicar, Cultos e finanças e Ajustes. Na barra lateral os grupos abrem e fecham. As duas listas agora saem do mesmo lugar (`src/telas/menu.ts`).
+- **Mensagens de domingo** também na aba Crescer.
+
 ## [0.34.0] — 26/12/2026 — Dados pessoais (LGPD) por completo
 
 - **Baixar meus dados** traz também o que a pessoa escreveu e registrou: reflexões, anotações da mensagem, plano de leitura, pedidos de oração, mural, mensagens enviadas, cursos, Trilho, escalas, inscrições, presenças no Grupo da Casa, cartão do visitante e preferências.

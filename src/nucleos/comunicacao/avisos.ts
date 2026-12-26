@@ -79,14 +79,17 @@ function itemAviso(a: Aviso) {
     a.posso_editar && h('small', { class: 'pequeno' }, situacaoEnvio(a)));
 }
 
-/** Card do Início: fixados e os dos últimos 3 dias (até 3). */
-export async function cartoesAvisosInicio(): Promise<HTMLElement | null> {
+/** Cartão do Início: fixados e os dos últimos 3 dias (até 3), uma linha cada; o texto abre no toque. */
+export async function cartaoAvisosInicio(): Promise<HTMLElement | null> {
   const lista = (await listar(10)).filter((a) => new Date(a.publicar_em) <= new Date()
     && (fixado(a) || Date.now() - new Date(a.publicar_em).getTime() < 3 * 86_400_000)).slice(0, 3);
   if (!lista.length) return null;
-  return h('section', { class: 'avisos-recentes' },
-    h('div', { class: 'linha' }, h('h2', { class: 'titulo-secao' }, 'Avisos'), h('a', { href: '#/avisos', class: 'pequeno' }, 'Ver todos →')),
-    ...lista.map(itemAviso));
+  return h('section', { class: 'cartao avisos-inicio' },
+    h('div', { class: 'linha' }, h('h2', null, 'Avisos'), h('a', { href: '#/avisos', class: 'pequeno' }, 'Ver todos →')),
+    lista.map((a) => h('a', { class: 'aviso-linha', href: `#/avisos/${a.id}` },
+      h('strong', null, a.titulo),
+      h('span', { class: 'aviso-linha-texto' }, a.texto.replace(/\s+/g, ' ')),
+      h('small', { class: 'pequeno' }, [fixado(a) && 'Fixado', publico(a), quando(a.publicar_em)].filter(Boolean).join(' · ')))));
 }
 
 export async function telaAvisos(alvo: HTMLElement) {

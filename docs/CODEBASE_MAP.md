@@ -69,6 +69,7 @@ icb-cacador/
 │   ├── main.ts              # roteador (lista de rotas), casca, abas/lateral, telaCrescer, SW
 │   ├── config/app.json      # nome, slogan, cores (identidade única)
 │   ├── estilos/app.css      # todo o CSS (~1880 linhas), variáveis + tema escuro
+│   ├── telas/menu.ts        # Menu único: grupos da tela Mais e da barra lateral
 │   ├── telas/gerais.ts      # Login, Início (cartões), Mais, Configurações, Instalar
 │   └── nucleos/             # um núcleo por domínio
 │       ├── base/            # dom, sessao, supabase, roteador, push, preferencias, pix, google, diagnostico
@@ -352,10 +353,10 @@ sequenceDiagram
 
 | Para… | Mexa em |
 |---|---|
-| **Nova tela** | crie `tela*` no núcleo → registre a rota em `src/main.ts` (estáticas antes de `:param`) → link em `telaMais` (`gerais.ts`) **e** na lateral do `main.ts` → CSS em `app.css` |
+| **Nova tela** | crie `tela*` no núcleo → registre a rota em `src/main.ts` (estáticas antes de `:param`) → item em `src/telas/menu.ts` (vale para a tela Mais e para a barra lateral) → CSS em `app.css` |
 | **Página ou dado no site público** | ver "Site público": `site/<slug>/index.html`, `paginas`, `sitemap.xml`, menu em `partes/cabecalho.html`, `site.ts`; RPC nova com `grant execute … to anon` e teste em `tests/site*.test.ts`; publicar = push do app + `gh workflow run publicar.yml -R icb-cacador/site` |
 | **Número novo no painel** | `painel_pastoral()`/`painel_gc()` numa migração nova → `tests/paineis.test.ts` → `src/nucleos/painel/painel.ts` |
-| **Novo cartão no Início** | `cartao*()` no núcleo, retornando `null` quando não houver o que mostrar → `desenharAvisos` ou `telaInicio` em `src/telas/gerais.ts` |
+| **Novo cartão no Início** | `cartao*()` no núcleo, retornando `null` quando não houver o que mostrar → `desenharParaVoce` (pendências, uma linha) ou `telaInicio` em `src/telas/gerais.ts` |
 | **Nova regra/RPC** | **nova** migração `supabase/migrations/AAAAMMDDhhmmss_*.sql` (security definer, revoke/grant) → teste em `tests/*.test.ts` (padrão `sistema()`/`como()`/`um()`) → dados em `demo/dados.ts` |
 | **Nova categoria de notificação** | redefinir `categoria_notificacao` inteira na migração + trigger `avisar_*` + chave em `telaConfiguracoes` |
 | **Metas pessoais** | `nucleos/metas/metas.ts` (telas), `exemplos.ts` (pilares e exemplos), nova migração para as regras, `tests/metas.test.ts` |

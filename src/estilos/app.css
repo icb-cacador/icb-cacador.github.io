@@ -300,10 +300,33 @@ select { width: auto; }
 .culto-dia { font-family: var(--fonte-titulo); font-size: 1.6rem; font-weight: 600; }
 .culto-hora { display: flex; align-items: center; gap: 0.5rem; }
 .cartao-culto a { margin-top: 0.4rem; font-weight: 600; text-decoration: none; }
-.acesso-titulo { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 0.5rem; }
-.acesso-titulo h2 { margin: 0; font-size: 1.3rem; }
 .frase-linha { margin: 0; font-family: var(--fonte-titulo); font-style: italic; color: var(--texto-suave); }
-.acesso-rapido { display: grid; gap: 0.6rem; }
+.cartao-aniversarios .lista-aniversariantes { margin-top: 0.6rem; }
+/* Início: blocos na ordem; no computador, os pares ficam lado a lado (quem está sozinho ocupa tudo) */
+.inicio-par, .inicio-bloco { display: flex; flex-direction: column; gap: 1rem; }
+.inicio-par:empty, .inicio-bloco:empty { display: none; }
+.inicio-par > * { min-width: 0; }
+.para-voce h2, .avisos-inicio h2, .cartao-aniversarios h2 { margin: 0; font-size: 1.1rem; }
+.para-voce { padding-bottom: 0.4rem; }
+.para-voce > a { background: none; border: 0; border-top: 1px solid var(--borda); border-radius: 0; box-shadow: none; padding: 0.7rem 0; gap: 0.9rem; }
+.para-voce > a[hidden] { display: none; }
+.para-voce > h2 + a { border-top: 0; }
+.para-voce > a p { margin: 0; }
+.para-voce > a > svg:first-child { width: 22px; height: 22px; }
+.para-voce > a .atalho-icone { width: 22px; height: 22px; background: none; }
+.para-voce-mais { width: 100%; min-height: 2.75rem; border-top: 1px solid var(--borda); }
+.avisos-inicio .linha { align-items: baseline; }
+.aviso-linha { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.65rem 0; border-top: 1px solid var(--borda); color: inherit; text-decoration: none; }
+.linha + .aviso-linha { border-top: 0; }
+.aviso-linha-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--texto-suave); }
+.valor-frase { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--borda); }
+@media (max-width: 59.99rem) {
+  /* Durante a semana, a mensagem fica pequena, com a capa ao lado */
+  .inicio-culto-compacto .cartao-mensagem { flex-direction: row; align-items: center; gap: 0.9rem; padding: 0.8rem; margin: 0; }
+  .inicio-culto-compacto .cartao-mensagem .culto-capa { width: 7.5rem; margin: 0; border-radius: 10px; flex-shrink: 0; }
+  .inicio-culto-compacto .culto-titulo { font-size: 1.05rem; }
+}
+.menu-grupo { display: flex; flex-direction: column; gap: 0.75rem; }
 .atalho {
   display: flex; align-items: center; gap: 0.9rem; padding: 0.85rem 1rem;
   background: var(--superficie); border: 1px solid var(--borda); border-radius: 10px;
@@ -474,8 +497,6 @@ legend { padding: 0; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.9rem;
 .faltam a { text-decoration: none; font-weight: 500; }
 .cartao-perfil-inicio strong { font-family: var(--fonte-titulo); font-size: 1.2rem; font-weight: 600; }
 .cartao-perfil-inicio .pequeno { margin: 0; }
-.avisos-inicio { display: flex; flex-direction: column; gap: 0.75rem; }
-.avisos-inicio .cartao-link > svg:first-child { color: var(--destaque); }
 
 /* Seções do perfil */
 .secao-perfil-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
@@ -579,9 +600,20 @@ legend { padding: 0; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.9rem;
     border-top: 0; border-right: 1px solid var(--borda); box-shadow: none;
   }
   .so-lateral { display: flex; }
+  .so-celular { display: none; }
+  .lateral-grupo.so-lateral { display: block; }
+  .lateral-grupo summary {
+    display: flex; align-items: center; justify-content: space-between; min-height: 2.4rem; padding: 0 0.9rem; border-radius: 10px;
+    cursor: pointer; list-style: none; font-weight: 600; font-size: 0.9rem; color: var(--texto-suave);
+  }
+  .lateral-grupo summary::-webkit-details-marker { display: none; }
+  .lateral-grupo summary:hover { background: var(--fundo); color: var(--texto); }
+  .lateral-grupo summary svg { transition: transform 0.15s; }
+  .lateral-grupo[open] summary svg { transform: rotate(90deg); }
+  .lateral-grupo .aba { min-height: 2.5rem; font-size: 0.95rem; }
   .aba {
     flex-direction: row; justify-content: flex-start; gap: 0.85rem;
-    min-height: 2.9rem; padding: 0 0.9rem; border-radius: 10px; font-size: 1rem;
+    min-height: 2.7rem; padding: 0 0.9rem; border-radius: 10px; font-size: 1rem;
   }
   .aba:hover { background: var(--fundo); color: var(--texto); }
   .aba[aria-current='page'] { background: var(--destaque-suave); color: var(--destaque); }
@@ -595,7 +627,7 @@ legend { padding: 0; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.9rem;
   }
   [data-tema='escuro'] .lateral-marca img { filter: invert(1); }
   .lateral-titulo {
-    margin: 1.25rem 0.9rem 0.3rem; font-size: 0.75rem; font-weight: 600;
+    margin: 0.75rem 0.9rem 0.2rem; font-size: 0.75rem; font-weight: 600;
     text-transform: uppercase; letter-spacing: 0.08em; color: var(--texto-suave);
   }
   .lateral-perfil {
@@ -609,15 +641,12 @@ legend { padding: 0; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.9rem;
   .aviso { bottom: 1.5rem; }
 
   /* Início em painel de duas colunas */
-  .conteudo-painel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-  .conteudo-painel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .conteudo-painel > * { grid-column: 1 / -1; }
-  .conteudo-painel > .cartao-valor { grid-column: span 2; }
-  .conteudo-painel > .cartao-culto { grid-column: span 1; }
+  .inicio-par { flex-direction: row; align-items: flex-start; gap: 1.25rem; }
+  .inicio-par > * { flex: 1 1 0; }
+  .inicio-topo > .inicio-devocional { flex-grow: 2; }
   .cartao-valor { padding: 1.5rem 1.75rem; }
   .cartao-valor .frase-grande { font-size: 2rem; }
   .saudacao h1 { font-size: 2.6rem; }
-  .acesso-rapido { grid-template-columns: 1fr 1fr; }
 
   /* Nossa Cultura */
   .cultura-topo { margin: -2rem -2.5rem 0; padding: 2.5rem 2.5rem 1.5rem; }

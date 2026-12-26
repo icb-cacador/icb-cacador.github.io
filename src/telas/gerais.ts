@@ -5,20 +5,21 @@ import app from '../config/app.json';
 import { linkCompartilharCard } from '../nucleos/cultura/card';
 import { avisar, h, icone, mensagemDeErro, publico, trocar } from '../nucleos/base/dom';
 import { ESCALAS, lerPreferencias, salvarPreferencias, type Tema } from '../nucleos/base/preferencias';
-import { entrarComGoogle, estado, nomePapel, pode, sair } from '../nucleos/base/sessao';
+import { entrarComGoogle, estado, nivelPapel, nomePapel, sair } from '../nucleos/base/sessao';
 import { modoDemo, supabase, supabaseConfigurado } from '../nucleos/base/supabase';
 import { itensDoPerfil, temGrupoDaCasa } from '../nucleos/pessoas/dados';
 import { desenharBotaoGoogle } from '../nucleos/base/google';
 import { carregarCultura, doTipo, indiceDaSemana } from '../nucleos/cultura/dados';
+import { gruposDoMenu, type GrupoMenu } from './menu';
 import { avatar } from '../nucleos/pessoas/telas';
 import { avisosLideranca } from '../nucleos/grupos/telas';
 import { cartaoCultoInicio } from '../nucleos/culto/telas';
-import { cartoesAvisosInicio } from '../nucleos/comunicacao/avisos';
+import { cartaoAvisosInicio } from '../nucleos/comunicacao/avisos';
 import { cartaoAniversariantesInicio } from '../nucleos/comunicacao/aniversarios';
 import { cartaoMuralInicio } from '../nucleos/comunicacao/mural';
-import { cartaoConversasInicio, souMembroDoChat } from '../nucleos/comunicacao/chat';
-import { cartaoAgendaInicio } from '../nucleos/agenda/agenda';
-import { cartaoRelatoriosPendentes } from '../nucleos/agenda/relatorio';
+import { cartaoConversasInicio } from '../nucleos/comunicacao/chat';
+import { cartaoAgendaInicio, hojeLocal } from '../nucleos/agenda/agenda';
+import { linhasRelatoriosPendentes } from '../nucleos/agenda/relatorio';
 import { cartaoPagamentosInicio } from '../nucleos/agenda/inscricoes';
 import { cartaoEscalasInicio } from '../nucleos/escalas/escalas';
 import { cartaoDiscipuladoInicio } from '../nucleos/discipulado/discipulado';
@@ -163,77 +164,114 @@ export async function telaInicio(alvo: HTMLElement) {
   const hora = agora.getHours();
   const saudacao = hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
   const hoje = agora.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-  const cartaoValor = h('section', { class: 'cartao cartao-vidro cartao-valor' }, h('p', { class: 'rotulo' }, 'Valor da semana'), h('p', null, '…'));
-  const frase = h('section', { class: 'cartao cartao-vidro cartao-frase' });
-  const avisos = h('div', { class: 'avisos-inicio' });
-  const devocional = h('div');
-  const cartaoCulto = h('section', { class: 'cartao cartao-vidro cartao-culto' },
-    h('p', { class: 'rotulo' }, 'Próximo culto'),
-    h('p', { class: 'culto-dia' }, 'Domingo'),
-    h('p', { class: 'culto-hora' }, icone('relogio', 18), '09:30h'),
-    h('a', { href: '#/culto' }, 'Mensagens de domingo →'),
-  );
+  const visitante = nivelPapel(eu.papel) < nivelPapel('membro');
+  // Cada parte tem o seu lugar fixo; quem não tem o que mostrar some (CSS: .inicio-par:empty)
+  const lugar = (classe: string) => h('div', { class: classe });
+  const culto = lugar('inicio-culto');
+  const devocional = lugar('inicio-devocional');
+  const paraVoce = lugar('inicio-bloco');
+  const semana = lugar('inicio-par');
+  const comunidade = lugar('inicio-par');
+  const cultura = lugar('inicio-bloco');
+  // Do sábado ao domingo a mensagem vem primeiro; nos outros dias, depois do devocional
+  const fimDeSemana = [0, 6].includes(new Date(hojeLocal() + 'T12:00:00Z').getUTCDay());
+  const topo = h('div', { class: 'inicio-par inicio-topo' }, fimDeSemana ? [culto, devocional] : [devocional, culto]);
+  if (!fimDeSemana) culto.classList.add('inicio-culto-compacto');
 
   trocar(alvo,
     h('section', { class: 'saudacao' },
       h('p', { class: 'saudacao-data' }, hoje),
       h('h1', null, `${saudacao}, `, h('em', null, primeiroNome || 'bem-vindo(a)')),
-      h('p', null, `${app.nome}, ${app.slogan.charAt(0).toLowerCase()}${app.slogan.slice(1)}.`),
+      visitante && h('p', null, `${app.nome}, ${app.slogan.charAt(0).toLowerCase()}${app.slogan.slice(1)}.`),
     ),
-    devocional,
-    avisos,
-    cartaoValor,
-    frase,
-    cartaoCulto,
-    h('div', { class: 'acesso-titulo' }, h('h2', null, 'Acesso rápido')),
-    h('nav', { class: 'acesso-rapido', 'aria-label': 'Acesso rápido' },
-      atalho('#/gc', 'gc', 'Meu Grupo da Casa', 'Participantes, encontros e materiais'),
-      atalho('#/agenda', 'agenda', 'Agenda', 'Cultos, eventos e as suas escalas'),
-      atalho('#/crescer', 'crescer', 'Crescer', 'Meu Trilho, cursos e devocional'),
-      atalho('#/cultura', 'cultura', 'Nossa Cultura', 'Visão, missão e valores Alicerce Forte'),
-    ),
+    topo,
+    paraVoce,
+    semana,
+    comunidade,
+    cultura,
   );
 
-  void desenharAvisos(avisos);
-  void cartaoCultoInicio().then((c) => c && cartaoCulto.replaceWith(c)).catch(() => undefined);
-  void cartaoDevocionalInicio().then((c) => (c ? devocional.replaceWith(c) : devocional.remove())).catch(() => devocional.remove());
+  /** Põe os cartões no lugar, na ordem pedida, assim que todos chegarem. */
+  const preencher = async (onde: HTMLElement, cartoes: Promise<HTMLElement | null>[]) =>
+    onde.replaceChildren(...(await Promise.all(cartoes.map((c) => c.catch(() => null)))).filter((c): c is HTMLElement => c !== null));
 
-  try {
-    const cultura = await carregarCultura();
-    const valores = doTipo(cultura, 'valor');
-    const frases = doTipo(cultura, 'caracteristica');
-    const v = valores[indiceDaSemana(valores.length)];
-    const f = frases[indiceDaSemana(frases.length)];
-    if (v) {
-      trocar(cartaoValor,
-        h('p', { class: 'rotulo' }, 'Valor da semana · Alicerce Forte'),
-        h('h2', { class: 'frase-grande' }, v.titulo),
-        h('p', null, v.texto ?? ''),
-        linkCompartilharCard(v.id),
-      );
-    } else cartaoValor.remove();
-    if (f) trocar(frase, h('p', { class: 'rotulo' }, 'Uma característica da nossa cultura para lembrar'), h('p', { class: 'frase-cultura' }, `“${f.titulo}”`), linkCompartilharCard(f.id));
-    else frase.remove();
-  } catch {
-    cartaoValor.remove();
-    frase.remove();
-  }
+  void cartaoCultoInicio().catch(() => null).then((c) => {
+    culto.replaceChildren(c ?? cartaoCultoPadrao());
+    // Ao vivo (ou quase): sempre em primeiro lugar, em qualquer dia
+    if (c?.classList.contains('cartao-ao-vivo')) {
+      culto.classList.remove('inicio-culto-compacto');
+      topo.prepend(culto);
+    }
+  });
+  void preencher(devocional, [cartaoDevocionalInicio()]).then(() => { if (!devocional.childElementCount) devocional.remove(); });
+  void desenharParaVoce(paraVoce, visitante);
+  void preencher(semana, [cartaoAgendaInicio(), cartaoAvisosInicio()]);
+  void preencher(comunidade, [cartaoAniversariantesInicio(), cartaoMuralInicio()]);
+  void preencher(cultura, [cartaoCulturaDaSemana()]);
 }
 
-/** Avisos pessoais do Início: convite de família e perfil incompleto. */
-async function desenharAvisos(lugar: HTMLElement) {
+/** Enquanto não há mensagem publicada na semana. */
+function cartaoCultoPadrao() {
+  return h('section', { class: 'cartao cartao-vidro cartao-culto' },
+    h('p', { class: 'rotulo' }, 'Próximo culto'),
+    h('p', { class: 'culto-dia' }, 'Domingo'),
+    h('p', { class: 'culto-hora' }, icone('relogio', 18), '09:30h'),
+    h('a', { href: '#/culto' }, 'Mensagens de domingo →'),
+  );
+}
+
+/** Valor da semana e a característica da cultura, juntos. */
+async function cartaoCulturaDaSemana(): Promise<HTMLElement | null> {
+  const cultura = await carregarCultura();
+  const valores = doTipo(cultura, 'valor');
+  const frases = doTipo(cultura, 'caracteristica');
+  const v = valores[indiceDaSemana(valores.length)];
+  const f = frases[indiceDaSemana(frases.length)];
+  if (!v && !f) return null;
+  return h('section', { class: 'cartao cartao-vidro cartao-valor' },
+    v && h('div', null,
+      h('p', { class: 'rotulo' }, 'Valor da semana · Alicerce Forte'),
+      h('h2', { class: 'frase-grande' }, v.titulo),
+      h('p', null, v.texto ?? ''),
+      linkCompartilharCard(v.id)),
+    f && h('div', { class: 'valor-frase' },
+      h('p', { class: 'frase-cultura' }, `“${f.titulo}”`),
+      linkCompartilharCard(f.id)));
+}
+
+const PARA_VOCE_VISIVEIS = 4;
+
+/** Lista em um cartão só: título e uma linha por assunto (as demais atrás de "Ver mais"). */
+function cartaoLista(titulo: string, linhas: HTMLElement[]) {
+  // Esconder uma linha só para mostrar "ver mais 1" não ajuda ninguém
+  const visiveis = linhas.length <= PARA_VOCE_VISIVEIS + 1 ? linhas.length : PARA_VOCE_VISIVEIS;
+  const resto = linhas.slice(visiveis);
+  resto.forEach((l) => { l.hidden = true; });
+  const mais = resto.length > 0 && h('button', { class: 'botao-link para-voce-mais', type: 'button', onclick: (e: Event) => {
+    resto.forEach((l) => { l.hidden = false; });
+    (e.currentTarget as HTMLElement).remove();
+    resto[0].focus();
+  } }, `Ver mais ${resto.length}`);
+  return h('section', { class: 'cartao para-voce' }, h('h2', null, titulo), linhas, mais);
+}
+
+function linhaLista(href: string, nomeIcone: string, titulo: string, texto: string) {
+  return h('a', { class: 'cartao-link', href },
+    icone(nomeIcone, 26),
+    h('div', null, h('strong', null, titulo), h('p', { class: 'pequeno' }, texto)),
+    icone('seta', 20));
+}
+
+/** "Para você": o que espera uma resposta da pessoa. Para o visitante, "Comece por aqui". */
+async function desenharParaVoce(lugar: HTMLElement, visitante: boolean) {
   const eu = estado.pessoa!;
-  const [familia, temGC, lideranca, push, avisosOficiais, aniversarios, mural, conversas, agenda, relatorios, pagamentos, escalas, discipulado, trilho] = await Promise.all([
+  const [familia, temGC, lideranca, push, conversas, relatorios, pagamentos, escalas, discipulado, trilho] = await Promise.all([
     supabase.rpc('minha_familia').then((r) => r.data as { convites: { familia: string; convidado_por: string | null }[] } | null),
     temGrupoDaCasa(),
     avisosLideranca().catch(() => [] as HTMLElement[]),
     cartaoAtivarPush().catch(() => null),
-    cartoesAvisosInicio().catch(() => null),
-    cartaoAniversariantesInicio().catch(() => null),
-    cartaoMuralInicio().catch(() => null),
     cartaoConversasInicio().catch(() => null),
-    cartaoAgendaInicio().catch(() => null),
-    estado.veRelatoriosCulto ? cartaoRelatoriosPendentes().catch(() => null) : null,
+    estado.veRelatoriosCulto ? linhasRelatoriosPendentes().catch(() => [] as HTMLElement[]) : [],
     cartaoPagamentosInicio().catch(() => null),
     cartaoEscalasInicio().catch(() => null),
     cartaoDiscipuladoInicio().catch(() => null),
@@ -241,34 +279,28 @@ async function desenharAvisos(lugar: HTMLElement) {
   ]);
   const itens = itensDoPerfil(eu, temGC);
   const pct = Math.round((itens.filter((i) => i.ok).length / itens.length) * 100);
-  trocar(lugar,
-    ...lideranca,
-    relatorios,
-    pagamentos,
+  const perfil = pct < 100 && linhaLista('#/perfil', 'ficha', `Seu perfil está ${pct}% completo`, 'Complete para a liderança cuidar melhor de você.');
+  const linhas = [
     escalas,
+    ...lideranca,
+    ...relatorios,
+    pagamentos,
+    ...(familia?.convites ?? []).map((c) =>
+      linhaLista('#/perfil/familia', 'casa', 'Convite de família', `${c.convidado_por ?? 'Alguém'} convidou você para a ${c.familia}.`)),
     discipulado,
     trilho,
-    push,
     conversas,
-    agenda,
-    avisosOficiais,
-    aniversarios,
-    mural,
-    ...(familia?.convites ?? []).map((c) => h('a', { class: 'cartao cartao-borda cartao-link', href: '#/perfil/familia' },
-      icone('casa', 26),
-      h('div', null, h('strong', null, 'Convite de família'), h('p', { class: 'pequeno' }, `${c.convidado_por ?? 'Alguém'} convidou você para a ${c.familia}.`)),
-      icone('seta', 20))),
-    pct < 100 && h('a', { class: 'cartao cartao-vidro cartao-link cartao-perfil-inicio', href: '#/perfil' },
-      h('div', null,
-        h('p', { class: 'rotulo' }, 'Seu cadastro'),
-        h('strong', null, `Seu perfil está ${pct}% completo`),
-        h('div', { class: 'progresso', role: 'progressbar', 'aria-valuenow': String(pct), 'aria-valuemin': '0', 'aria-valuemax': '100' },
-          h('span', { style: `width:${pct}%` })),
-        h('p', { class: 'pequeno' }, 'Complete para a liderança conseguir cuidar melhor de você.'),
-      ),
-      icone('seta', 20)),
+    !visitante && perfil,
+  ].filter(Boolean) as HTMLElement[];
+  trocar(lugar,
+    visitante && cartaoLista('Comece por aqui', [
+      perfil,
+      !temGC && linhaLista('#/gc', 'gc', 'Encontre um Grupo da Casa', 'Um grupo perto de você para caminhar junto.'),
+      linhaLista('#/cultura', 'cultura', 'Conheça a nossa igreja', 'Visão, missão e valores Alicerce Forte.'),
+    ].filter(Boolean) as HTMLElement[]),
+    linhas.length > 0 && cartaoLista('Para você', linhas),
+    push,
   );
-  if (!lugar.childElementCount) lugar.remove();
 }
 
 /** Convite para ativar as notificações (some quando ativa ou quando a pessoa dispensa). */
@@ -379,15 +411,6 @@ async function preferenciasNotificacao(): Promise<HTMLElement> {
   );
 }
 
-/** Linha de atalho no estilo lista (ícone, título, descrição e seta). */
-function atalho(href: string, nomeIcone: string, titulo: string, descricao: string) {
-  return h('a', { class: 'atalho', href },
-    h('span', { class: 'atalho-icone' }, icone(nomeIcone, 20)),
-    h('span', { class: 'atalho-texto' }, h('strong', null, titulo), h('small', null, descricao)),
-    icone('seta', 16),
-  );
-}
-
 // ---------------------------------------------------------------------
 // Em breve (abas ainda não construídas)
 // ---------------------------------------------------------------------
@@ -416,53 +439,18 @@ function itemMenu(href: string, nomeIcone: string, titulo: string, descricao?: s
 
 export function telaMais(alvo: HTMLElement) {
   const eu = estado.pessoa!;
-  const gestao = [
-    pode('painel', 'ver') ? itemMenu('#/painel', 'grafico', 'Painel pastoral', 'Metas, cuidado, crescimento, mapa e propósitos') : null,
-    pode('pessoas', 'alterar_papel') || pode('pessoas', 'ver_todas')
-      ? itemMenu('#/gestao/pessoas', 'pessoas', 'Pessoas e papéis', 'Quem é Visitante, Membro, Líder, Pastor ou ADM')
-      : null,
-    estado.atendeRaizes ? itemMenu('#/raizes', 'coracao', 'Raízes · visitantes', 'Acompanhar quem visitou a igreja') : null,
-    estado.aprovaTrilho ? itemMenu('#/trilho/aprovacoes', 'crescer', 'Aprovações do Trilho', 'Confirmar passos e aprovar etapas') : null,
-    pode('trilho', 'gerir') ? itemMenu('#/trilho/editar', 'lapis', 'Editar o Trilho', 'Etapas, passos e quem aprova') : null,
-    pode('financeiro', 'conferir') ? itemMenu('#/financeiro/pagamentos', 'dinheiro', 'Pagamentos a conferir', 'Inscrições pagas por Pix') : null,
-    estado.veRelatoriosCulto ? itemMenu('#/cultos/relatorios', 'ficha', 'Relatórios de culto', 'Pessoas, visitantes e decisões') : null,
-    estado.atendeRaizes ? itemMenu('#/cartao-visitante', 'ficha', 'QR do cartão do visitante', 'Para o telão e a recepção') : null,
-    pode('materiais', 'editar') ? itemMenu('#/gestao/material', 'livro', 'Material da semana', 'Tema e estudo dos Grupos da Casa') : null,
-    pode('ministracoes', 'publicar') ? itemMenu('#/gestao/ministracoes', 'sino', 'Mensagem de domingo', 'Publicar o esboço e agendar a notificação') : null,
-    pode('devocional', 'publicar') ? itemMenu('#/gestao/devocional', 'biblia', 'Devocional', 'Escrever e agendar o devocional diário') : null,
-    pode('configuracoes', 'editar') ? itemMenu('#/gestao/cadastro', 'ficha', 'Cadastro e privacidade', 'O que cada um vê, bairros, opções do cadastro') : null,
-    pode('cultura', 'editar') ? itemMenu('#/cultura/editar', 'lapis', 'Editar Nossa Cultura', 'Visão, valores, frases e Trilho') : null,
-    pode('cultura', 'lembretes') ? itemMenu('#/gestao/lembretes-cultura', 'sino', 'Lembretes de cultura', 'Valor da semana, frases, visão e missão') : null,
-    pode('auditoria', 'ver') ? itemMenu('#/gestao/auditoria', 'escudo', 'Auditoria', 'Quem alterou ou viu o quê') : null,
-  ].filter(Boolean) as HTMLElement[];
+  const grupos = gruposDoMenu();
+  const desenharGrupo = (g: GrupoMenu) => h('section', { class: 'menu-grupo' },
+    h('h2', { class: 'titulo-secao' }, g.gestao ? `Gestão · ${g.titulo}` : g.titulo),
+    h('nav', { class: 'menu', 'aria-label': g.titulo }, g.itens.map((i) => itemMenu(i.href, i.icone, i.titulo, i.descricao))));
 
-  trocar(alvo, 
+  trocar(alvo,
     h('a', { class: 'cartao perfil-resumo', href: '#/perfil' },
       avatar(eu, 56),
       h('div', null, h('strong', null, eu.nome || 'Meu perfil'), h('span', { class: `selo selo-${eu.papel}` }, nomePapel(eu.papel))),
       icone('seta', 20),
     ),
-    h('nav', { class: 'menu', 'aria-label': 'Menu' },
-      itemMenu('#/avisos', 'sino', 'Avisos', 'Avisos da igreja e dos seus grupos'),
-      souMembroDoChat() && itemMenu('#/conversas', 'mensagem', 'Conversas', 'Chat dos seus grupos e conversas diretas'),
-      itemMenu('#/mural', 'foto', 'Mural', 'Fotos, testemunhos e recados da igreja e dos grupos'),
-      itemMenu('#/oracao', 'coracao', 'Pedidos de oração', 'Peça oração e ore pelos irmãos'),
-      itemMenu('#/aniversariantes', 'bolo', 'Aniversariantes', 'Do mês, por grupo, e PDF para imprimir'),
-      itemMenu('#/culto', 'biblia', 'Mensagens de domingo', 'Esboço da mensagem e mensagens anteriores'),
-      estado.veEstudoGC && itemMenu('#/estudos', 'livro', 'Estudos dos Grupos da Casa', 'Material da liderança para os encontros'),
-      souMembroDoChat() && itemMenu('#/escalas', 'agenda', 'Minhas escalas', 'Quando você serve, trocas e dias em que não pode'),
-      itemMenu('#/ministerios', 'estrela', 'Ministérios', 'Onde servir e as equipes em que você está'),
-      estado.veLouvor && itemMenu('#/louvor', 'musica', 'Louvor', 'Músicas, cifras, tom e modo palco'),
-      estado.veKids && itemMenu('#/kids', 'kids', 'Kids', 'Sala do dia, entrada e saída das crianças, aniversariantes'),
-      itemMenu('#/pessoas', 'pessoas', 'Pessoas da igreja', 'Encontre os irmãos e os aniversariantes'),
-      itemMenu('#/perfil/familia', 'casa', 'Minha família', 'Cônjuge, filhos e quem pode buscá-los'),
-      itemMenu('#/cultura', 'cultura', 'Nossa Cultura'),
-      itemMenu('#/configuracoes', 'config', 'Configurações', 'Notificações, tema, tamanho da letra'),
-      itemMenu('#/instalar', 'instalar', 'Instalar o app'),
-      itemMenu(publico('privacidade.html'), 'escudo', 'Privacidade e termos', 'Como cuidamos dos seus dados'),
-    ),
-    gestao.length > 0 && h('h2', { class: 'titulo-secao' }, 'Gestão'),
-    gestao.length > 0 && h('nav', { class: 'menu', 'aria-label': 'Gestão' }, gestao),
+    ...grupos.map(desenharGrupo),
     h('button', { class: 'botao botao-secundario botao-bloco', type: 'button', onclick: () => sair() }, icone('sair', 20), 'Sair da conta'),
     h('p', { class: 'versao pequeno' }, `${app.nome} · versão ${__VERSAO__}`),
   );

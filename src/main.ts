@@ -12,7 +12,7 @@ import './estilos/app.css';
 import { telaAniversariantes } from './nucleos/comunicacao/aniversarios';
 import { telaNovoPedidoOracao, telaOracao, telaPedidoOracao } from './nucleos/comunicacao/oracao';
 import { telaMural, telaMuralGrupo, telaNovoPost, telaPost } from './nucleos/comunicacao/mural';
-import { souMembroDoChat, telaConversa, telaConversas, telaNovaConversa } from './nucleos/comunicacao/chat';
+import { telaConversa, telaConversas, telaNovaConversa } from './nucleos/comunicacao/chat';
 import { telaAgenda, telaCultosFixos, telaEvento, telaFormEvento } from './nucleos/agenda/agenda';
 import { telaRelatorioCulto, telaRelatoriosCulto } from './nucleos/agenda/relatorio';
 import { telaInscritos, telaPagamentos } from './nucleos/agenda/inscricoes';
@@ -44,6 +44,7 @@ import {
 import { enviarFila, telaEstudos, telaHistoricoRelatorios, telaMaterial, telaRelatorio } from './nucleos/grupos/relatorio';
 import { telaCulto, telaGestaoMinistracoes } from './nucleos/culto/telas';
 import { telaAviso, telaAvisos, telaNovoAviso } from './nucleos/comunicacao/avisos';
+import { gruposDoMenu, itemAtual, type GrupoMenu } from './telas/menu';
 import { cartoesCrescer, telaAnotacoes, telaDevocional, telaGestaoDevocional, telaGestaoLeitura, telaLeitura } from './nucleos/devocional/devocional';
 import { cartaoMetasCrescer, telaFormMeta, telaMeta, telaMetas, telaRevisaoMetas } from './nucleos/metas/metas';
 import { cartaoCursosCrescer, telaCursos, telaTurma, telaVerificarCertificado } from './nucleos/cursos/cursos';
@@ -215,6 +216,15 @@ const ABAS: { id: NonNullable<Rota['aba']>; rotulo: string; href: string }[] = [
 // ---------------------------------------------------------------------
 const raiz = document.getElementById('app')!;
 
+// Quais grupos da barra lateral estão abertos (neste aparelho)
+const CHAVE_GRUPOS = 'icb.menu.grupos';
+function lerGruposAbertos(): Record<string, boolean> {
+  try { return JSON.parse(localStorage.getItem(CHAVE_GRUPOS) ?? '{}') ?? {}; } catch { return {}; }
+}
+function guardarGrupoAberto(id: string, aberto: boolean) {
+  try { localStorage.setItem(CHAVE_GRUPOS, JSON.stringify({ ...lerGruposAbertos(), [id]: aberto })); } catch { /* sem armazenamento: vale só nesta tela */ }
+}
+
 async function desenhar() {
   const caminho = caminhoAtual();
   const achado = encontrarRota(rotas, caminho);
@@ -264,20 +274,19 @@ async function desenhar() {
   // Navegação: no celular, abas embaixo; no computador (CSS), menu lateral com a gestão
   const linkNav = (href: string, nomeIcone: string, rotulo: string, atual: boolean, classe = 'aba') =>
     h('a', { class: classe, href, 'aria-current': atual ? 'page' : undefined }, icone(nomeIcone, 24), h('span', null, rotulo));
-  const supervisiona = estado.minhasFuncoes.includes('supervisor') || pode('grupos', 'gerir');
-  const gestao = [
-    pode('painel', 'ver') && linkNav('#/painel', 'grafico', 'Painel pastoral', caminho === '/painel', 'aba so-lateral'),
-    estado.atendeRaizes && linkNav('#/raizes', 'coracao', 'Raízes · visitantes', caminho === '/raizes', 'aba so-lateral'),
-    pode('materiais', 'editar') && linkNav('#/gestao/material', 'livro', 'Material da semana', caminho === '/gestao/material', 'aba so-lateral'),
-    !pode('materiais', 'editar') && estado.veEstudoGC && linkNav('#/estudos', 'livro', 'Estudos dos GCs', caminho === '/estudos', 'aba so-lateral'),
-    pode('ministracoes', 'publicar') && linkNav('#/gestao/ministracoes', 'sino', 'Mensagem de domingo', caminho === '/gestao/ministracoes', 'aba so-lateral'),
-    pode('devocional', 'publicar') && linkNav('#/gestao/devocional', 'biblia', 'Devocional', caminho === '/gestao/devocional', 'aba so-lateral'),
-    supervisiona && linkNav('#/gc/rede', 'gc', 'Minha rede de GCs', caminho.startsWith('/gc/rede') || caminho === '/gc/sem-gc', 'aba so-lateral'),
-    pode('pessoas', 'ver_todas') && linkNav('#/gestao/pessoas', 'pessoas', 'Pessoas e papéis', caminho === '/gestao/pessoas', 'aba so-lateral'),
-    pode('configuracoes', 'editar') && linkNav('#/gestao/cadastro', 'ficha', 'Cadastro e privacidade', caminho === '/gestao/cadastro', 'aba so-lateral'),
-    pode('cultura', 'editar') && linkNav('#/cultura/editar', 'lapis', 'Editar Nossa Cultura', caminho === '/cultura/editar', 'aba so-lateral'),
-    pode('auditoria', 'ver') && linkNav('#/gestao/auditoria', 'escudo', 'Auditoria', caminho === '/gestao/auditoria', 'aba so-lateral'),
-  ].filter(Boolean) as HTMLElement[];
+  const grupos = logado ? gruposDoMenu() : [];
+  const atual = itemAtual(grupos, caminho);
+  // Grupos que abrem e fecham: vale o que a pessoa escolheu; o da tela aberta sempre aparece
+  // (sem escolha: Comunidade aberta para quem não tem gestão; com gestão, tudo fechado cabe na tela)
+  const abertos = lerGruposAbertos();
+  const temGestao = grupos.some((g) => g.gestao);
+  const grupoLateral = (g: GrupoMenu) => {
+    const d = h('details', { class: 'lateral-grupo so-lateral', open: g.itens.some((i) => i.href === atual) || (abertos[g.id] ?? (g.id === 'comunidade' && !temGestao)) },
+      h('summary', null, h('span', null, g.titulo), icone('seta', 16)),
+      g.itens.map((i) => linkNav(i.href, i.icone, i.titulo, i.href === atual, 'aba so-lateral')));
+    d.querySelector('summary')!.addEventListener('click', () => guardarGrupoAberto(g.id, !(d as HTMLDetailsElement).open));
+    return d;
+  };
   const eu = estado.pessoa;
   const nav = logado && eu && rota.caminho !== '/boas-vindas' &&
     h('nav', { class: 'abas', 'aria-label': 'Navegação principal' },
@@ -285,19 +294,17 @@ async function desenhar() {
         h('img', { src: publico('simbolo.png'), alt: '', width: 40, height: 33 }),
         h('span', null, app.nome),
       ),
-      ABAS.map((a) => linkNav(a.href, a.id, a.rotulo, rota.aba === a.id && !caminho.startsWith('/pessoas') && !caminho.startsWith('/conversas')
-        && !caminho.startsWith('/ministerios') && !caminho.startsWith('/gc/rede') && caminho !== '/gc/sem-gc')),
-      linkNav('#/ministerios', 'estrela', 'Ministérios', caminho.startsWith('/ministerios'), 'aba so-lateral'),
-      linkNav('#/pessoas', 'pessoas', 'Pessoas da igreja', caminho === '/pessoas', 'aba so-lateral'),
-      souMembroDoChat() && linkNav('#/conversas', 'mensagem', 'Conversas', caminho.startsWith('/conversas'), 'aba so-lateral'),
-      gestao.length > 0 && h('p', { class: 'lateral-titulo so-lateral' }, 'Gestão'),
-      gestao,
+      ABAS.map((a) => linkNav(a.href, a.id, a.rotulo, rota.aba === a.id, a.id === 'mais' ? 'aba so-celular' : 'aba')),
+      grupos.filter((g) => !g.gestao).map(grupoLateral),
+      temGestao && h('p', { class: 'lateral-titulo so-lateral' }, 'Gestão'),
+      grupos.filter((g) => g.gestao).map(grupoLateral),
       h('a', { class: 'lateral-perfil so-lateral', href: '#/perfil' },
         avatar(eu, 36),
         h('span', null, h('strong', null, eu.nome || 'Meu perfil'), h('small', null, nomePapel(eu.papel))),
       ),
     );
 
+  const rolagem = raiz.querySelector('nav.abas')?.scrollTop ?? 0;
   trocar(raiz, 
     h('a', { class: 'pular', href: '#conteudo', onclick: (e: Event) => { e.preventDefault(); conteudo.focus(); } }, 'Pular para o conteúdo'),
     cabecalho,
@@ -305,6 +312,7 @@ async function desenhar() {
     nav || null,
   );
   raiz.classList.toggle('com-abas', Boolean(nav));
+  if (nav) nav.scrollTop = rolagem; // a barra lateral não volta ao topo a cada tela
   document.title = `${rota.titulo} · ${app.nome}`;
   window.scrollTo(0, 0);
   await rota.render(conteudo, params);

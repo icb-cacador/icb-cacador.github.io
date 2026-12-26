@@ -661,14 +661,14 @@ export async function avisosLideranca(): Promise<HTMLElement[]> {
     const g = gs.find((y) => y.id === x.grupo_id)!;
     return h('a', { class: 'cartao cartao-borda cartao-link', href: `#/gc/${g.id}/relatorio` },
       icone('ficha', 26),
-      h('div', null, h('strong', null, `Relatório do GC ${g.nome}`),
-        h('p', { class: 'pequeno' }, `Semana de ${rotuloSemana(x.semana)} — leva menos de 1 minuto.`)),
+      h('div', null, h('strong', null, 'Relatório do GC'),
+        h('p', { class: 'pequeno' }, `${g.nome} · semana de ${rotuloSemana(x.semana)}`)),
       icone('seta', 20));
   });
   return [...relatorios, ...gs.filter((g) => g.posso_gerir && (g.pendentes ?? 0) > 0).slice(0, 3).map((g) =>
     h('a', { class: 'cartao cartao-borda cartao-link', href: rotaGrupo(g) },
       icone('gc', 26),
-      h('div', null, h('strong', null, `${plural(g.pendentes!, 'pedido', 'pedidos')} para ${g.tipo === 'ministerio' ? `servir no ${g.nome}` : `entrar no GC ${g.nome}`}`),
-        h('p', { class: 'pequeno' }, 'Toque para aceitar ou conversar com a pessoa.')),
+      h('div', null, h('strong', null, `${plural(g.pendentes!, 'pedido', 'pedidos')} para ${g.tipo === 'ministerio' ? 'servir' : 'entrar no GC'}`),
+        h('p', { class: 'pequeno' }, g.nome)),
       icone('seta', 20)))];
 }

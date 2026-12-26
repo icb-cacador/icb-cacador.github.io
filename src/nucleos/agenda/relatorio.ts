@@ -231,15 +231,11 @@ export async function telaRelatoriosCulto(alvo: HTMLElement) {
 }
 
 /** Início de quem é do Raízes (liderança e Boas-vindas): cultos recentes ainda sem relatório. */
-export async function cartaoRelatoriosPendentes(): Promise<HTMLElement | null> {
+export async function linhasRelatoriosPendentes(): Promise<HTMLElement[]> {
   const { data } = await supabase.rpc('relatorios_culto_pendentes');
   const pend = (data ?? []) as { evento_id: string; titulo: string; inicio: string }[];
-  if (!pend.length) return null;
-  return h('section', { class: 'cartao cartao-borda' },
-    h('h2', null, 'Relatório de culto'),
-    h('p', { class: 'pequeno' }, pend.length === 1 ? 'Falta o relatório deste culto:' : 'Faltam os relatórios destes cultos:'),
-    pend.map((p) => h('a', { class: 'atalho', href: `#/agenda/${p.evento_id}/relatorio` },
-      h('span', { class: 'atalho-icone' }, icone('ficha', 20)),
-      h('span', { class: 'atalho-texto' }, h('strong', null, p.titulo), h('small', null, `${dataCurta(p.inicio)} · ${horaLocal(p.inicio)}`)),
-      icone('seta', 16))));
+  return pend.map((p) => h('a', { class: 'cartao-link', href: `#/agenda/${p.evento_id}/relatorio` },
+    icone('ficha', 26),
+    h('div', null, h('strong', null, 'Relatório de culto'), h('p', { class: 'pequeno' }, `${p.titulo} · ${dataCurta(p.inicio)} · ${horaLocal(p.inicio)}`)),
+    icone('seta', 20)));
 }

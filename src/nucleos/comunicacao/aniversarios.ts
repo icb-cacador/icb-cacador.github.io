@@ -52,7 +52,7 @@ export async function cartaoAniversariantesInicio(): Promise<HTMLElement | null>
   const proximos = lista.filter((a) => !a.hoje).slice(0, Math.max(0, 4 - hoje.length));
   return h('section', { class: 'cartao cartao-aniversarios' },
     h('div', { class: 'linha' },
-      h('h2', { class: 'titulo-secao' }, '🎂 Aniversariantes'),
+      h('h2', null, 'Aniversariantes'),
       h('a', { href: '#/aniversariantes', class: 'pequeno' }, 'Ver o mês →')),
     h('ul', { class: 'lista-aniversariantes' }, [...hoje, ...proximos].map((a) => itemAniversariante(a))),
   );
