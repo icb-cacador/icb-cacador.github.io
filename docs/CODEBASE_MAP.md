@@ -205,6 +205,7 @@ Helpers locais (`rpc<T>`, `executar`, `carregando`, `plural`) aparecem **copiado
 | `20270106100000_metas` | `metas`, `meta_passos`, `meta_comentarios` (diário); limites: 2 em andamento por pilar, 12 passos, 40 por ano; cron `lembrete-metas`; `meus_dados` redefinida |
 | `20270107100000_metas_v2` | `metas.compartilhada_com`, `meta_conversas`, `meta_revisoes` (abrem em 1º de junho e 1º de dezembro), `painel_metas` (só a partir de 5 pessoas); origem `metas_partilha` (categoria `metas`); redefine `minha_meta`, `minhas_metas`, `meta_json`, `agendar_lembrete_metas` e `meus_dados` |
 | `20270108100000_lgpd_completa` | `meus_dados` com todos os domínios; `apagar_dados_pessoa` (interna) chamada pelo gatilho `pessoas_dados_anonimizado`, só dentro de `anonimizar_pessoa` (modo sistema); `fotos_da_pessoa`; `ve_foto_mural` redefinida |
+| `20270109100000_cursos_filhos` | `cursos.para_filhos`/`idade_minima`/`idade_maxima`, `matriculas.autorizado_por`/`autorizado_em`; `matricular_filho` (só o responsável, com autorização); auxiliares internas `e_meu_filho`, `filho_na_turma`, `destinatarios_matricula` (avisos de menor vão para os responsáveis); aula desses cursos não vira evento da Agenda e o local só sai para famílias matriculadas e equipe; redefine as RPCs de cursos, `remover_filho` e `meus_dados`; `versao_termos` = 2026-12-29 |
 
 **Tarefas agendadas (pg_cron, em UTC; Caçador = UTC−3)**
 

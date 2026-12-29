@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.36.0] — 29/12/2026 — Cursos para os filhos
+
+- **Curso para os filhos (menores de idade):** quem cria o curso marca a opção e a faixa de idade. Pensado para o Projeto Caminho, para adolescentes de 12 a 17 anos.
+- **Os pais matriculam:** em Crescer → Cursos, o responsável escolhe o filho cadastrado em Minha família, autoriza a participação e matricula. O app guarda quem autorizou e quando. Vale a idade no começo da turma.
+- **Acompanhamento:** os responsáveis veem as aulas, a frequência e o certificado, recebem os avisos e podem cancelar. A equipe vê a idade e o celular dos responsáveis e faz a chamada.
+- **Proteção:** as aulas desses cursos não entram na Agenda, e o local só aparece para as famílias matriculadas e a equipe. Uma família não vê os filhos das outras.
+- **Baixar meus dados** inclui os cursos dos filhos. Tirar o filho da família cancela a matrícula.
+- **Política de Privacidade** atualizada (item 8); o app pede o aceite da nova versão.
+
 ## [0.35.0] — 26/12/2026 — Início e menus reorganizados
 
 - **Início mais curto e em ordem fixa:** culto, devocional, "Para você", agenda, avisos, aniversariantes, mural e cultura da semana. A mensagem de domingo vem primeiro no sábado, no domingo e sempre que houver culto ao vivo; nos outros dias fica menor, depois do devocional.

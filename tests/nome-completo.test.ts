@@ -28,7 +28,7 @@ beforeAll(async () => {
   }
   await sistema(`update pessoas set papel = 'adm' where id = $1`, [p.adm]);
   await sistema(`update pessoas set papel = 'membro' where id = any($1)`, [[p.ana, p.bruno]]);
-});
+}, 60_000);
 
 describe('Nome completo', () => {
   it('o nome do Google entra como veio, sem bloquear', async () => {

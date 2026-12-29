@@ -50,10 +50,10 @@ export async function semearDemo(db: PGlite) {
   // ADM (supervisor da rede), cadastro parcialmente preenchido
   const eu = await pessoa(adm);
   await q(`update pessoas set celular = '(49) 99999-0000', nascimento = '1990-08-21', sexo = 'masculino',
-    bairro_id = $2, como_conheceu = 'Amigo ou família', cadastro_concluido_em = now(), termos_versao = '2026-12-07',
+    bairro_id = $2, como_conheceu = 'Amigo ou família', cadastro_concluido_em = now(), termos_versao = '2026-12-29',
     batizado = true where id = $1`, [eu, await bairro('Centro')]);
   await q(`insert into consentimentos (pessoa_id, tipo, aceito, versao, registrado_por) values
-    ($1, 'termos', true, '2026-12-07', $1), ($1, 'privacidade', true, '2026-12-07', $1)`, [eu]);
+    ($1, 'termos', true, '2026-12-29', $1), ($1, 'privacidade', true, '2026-12-29', $1)`, [eu]);
   await q(`insert into funcoes (pessoa_id, grupo_id, funcao) values ($1, $2, 'supervisor')`, [eu, rede]);
 
   let i = 0;
@@ -62,13 +62,13 @@ export async function semearDemo(db: PGlite) {
     ids[nome] = id;
     const tel = `(49) 9${String(8800 + i).padStart(4, '0')}-${String(1000 + i * 37).slice(-4)}`;
     await q(`update pessoas set papel = $2, sexo = $3, nascimento = $4, celular = $5, bairro_id = $6,
-      como_conheceu = $7, cadastro_concluido_em = now(), termos_versao = '2026-12-07',
+      como_conheceu = $7, cadastro_concluido_em = now(), termos_versao = '2026-12-29',
       privacidade = $8 where id = $1`,
       [id, papel, sexo, nasc, tel, await bairro(BAIRROS[i % BAIRROS.length]),
        ['Amigo ou família', 'Instagram', 'Passei em frente', 'Evento da igreja'][i % 4],
        JSON.stringify({ telefone: i % 3 !== 0, aniversario: i % 4 !== 0, bairro: i % 2 === 0 })]);
     await q(`insert into consentimentos (pessoa_id, tipo, aceito, versao, registrado_por) values
-      ($1, 'termos', true, '2026-12-07', $1), ($1, 'privacidade', true, '2026-12-07', $1)`, [id]);
+      ($1, 'termos', true, '2026-12-29', $1), ($1, 'privacidade', true, '2026-12-29', $1)`, [id]);
     if (grupo) {
       await q(`insert into grupo_membros (grupo_id, pessoa_id, status, entrou_em) values ($1, $2, 'ativo', '2025-03-01')`, [gc[grupo], id]);
       if (papel === 'lider') await q(`insert into funcoes (pessoa_id, grupo_id, funcao) values ($1, $2, 'lider')`, [id, gc[grupo]]);
@@ -198,7 +198,7 @@ Teremos café da manhã para todos.`, null, 'Helena Prado', `now() - interval '5
   for (const [nome, cel, b, primeira, querGC, pedido, ha, etapa] of cartoes) {
     await q(`insert into raizes_visitantes (nome, celular, bairro_id, como_conheceu, primeira_vez, quer_gc, pedido_oracao, origem,
       consentiu_em, termos_versao, criado_em, etapa, contato_em, contato_por)
-      values ($1, $2, $3, 'Amigo ou família', $4, $5, $6, 'cartao', now(), '2026-12-07', now() - $7::interval,
+      values ($1, $2, $3, 'Amigo ou família', $4, $5, $6, 'cartao', now(), '2026-12-29', now() - $7::interval,
               coalesce($8, 'novo'), case when $8 is not null then now() - interval '1 day' end, case when $8 is not null then $9::uuid end)`,
       [nome, cel, await bairro(b), primeira, querGC, pedido, ha, etapa, ids['Renata Berger']]);
   }
@@ -207,7 +207,7 @@ Teremos café da manhã para todos.`, null, 'Helena Prado', `now() - interval '5
   const f = (await q(`insert into familias (nome, criado_por) values ('Família Lima', $1) returning id`, [ids['Rafael Lima']])).rows[0].id;
   await q(`insert into familia_membros (familia_id, pessoa_id, papel) values ($1, $2, 'responsavel'), ($1, $3, 'responsavel')`,
     [f, ids['Rafael Lima'], ids['Camila Lima']]);
-  for (const [nome, nasc, sexo] of [['Davi Lima', '2016-02-11', 'masculino'], ['Alice Lima', '2020-08-30', 'feminino']]) {
+  for (const [nome, nasc, sexo] of [['Lucas Lima', '2013-03-02', 'masculino'], ['Davi Lima', '2016-02-11', 'masculino'], ['Alice Lima', '2020-08-30', 'feminino']]) {
     const c = (await q(`insert into pessoas (nome, nascimento, sexo, crianca, cadastro_concluido_em) values ($1, $2, $3, true, now()) returning id`,
       [nome, nasc, sexo])).rows[0].id;
     await q(`insert into familia_membros (familia_id, pessoa_id, papel) values ($1, $2, 'filho')`, [f, c]);
@@ -560,7 +560,7 @@ A alegria é nossa força` })]);
   // Carlos (Visitante com conta) e Sofia (Visitante que já está num GC) preencheram o cartão: entram ligados à conta
   for (const [nome, ha] of [['Carlos Martello', '2 days'], ['Sofia Ramos', '30 days']] as const) {
     await q(`insert into raizes_visitantes (nome, celular, origem, primeira_vez, quer_gc, consentiu_em, termos_versao, criado_em, etapa_em)
-      values ($1, $2, 'cartao', true, true, now(), '2026-12-07', now() - $3::interval, now() - $3::interval)`, [nome, await celDe(nome), ha]);
+      values ($1, $2, 'cartao', true, true, now(), '2026-12-29', now() - $3::interval, now() - $3::interval)`, [nome, await celDe(nome), ha]);
   }
   const ana = await vis('Ana Clara Souza');
   await como('Renata Berger', 'select definir_responsavel_visitante($1, $2)', [ana, ids['Renata Berger']]);
@@ -651,6 +651,14 @@ A alegria é nossa força` })]);
   const teoria = (await como('Gabriel Rech', `select salvar_curso(null, jsonb_build_object('nome', 'Teoria musical para o louvor', 'descricao', 'Escalas, acordes e ritmo para quem serve no Louvor.', 'proposito', 'adoracao', 'ministerio_id', (select id from grupos where nome = 'Louvor'))) id`)).rows[0].id;
   await como('Gabriel Rech', 'select salvar_turma(null, $1, $2)', [teoria, JSON.stringify({ nome: 'Turma 1', local: 'Sala do Louvor', vagas: 12, professores: [ids['Gabriel Rech']] })]);
 
+  // Projeto Caminho: curso para os filhos (12 a 17), que os pais matriculam pelo app
+  const caminho = (await como('eu', 'select salvar_curso(null, $1) id', [JSON.stringify({ nome: 'Projeto Caminho', proposito: 'discipulado', para_filhos: true, idade_minima: 12, idade_maxima: 17,
+    descricao: 'Mude a rota. Mude a história. Um tempo para adolescentes de 12 a 17 anos conversarem sobre a vida e caminharem juntos, aos sábados, das 17h30 às 19h.' })])).rows[0].id;
+  const tCaminho = (await como('eu', 'select salvar_turma(null, $1, $2) id', [caminho, JSON.stringify({ nome: 'Turma 2027', inicio: '2027-04-24', local: 'Combinado com as famílias', vagas: 15, professores: [ids['Gabriel Rech']] })])).rows[0].id;
+  for (const [i, titulo] of ['Quem sou eu?', 'Minhas escolhas', 'Amizades que ajudam'].entries()) {
+    await como('Gabriel Rech', `select salvar_aula(null, $1, jsonb_build_object('titulo', $2::text, 'inicio', ('2027-04-24'::date + $3::int + time '17:30') at time zone 'America/Sao_Paulo'))`, [tCaminho, titulo, i * 14]);
+  }
+
   // Devocional: a Renata escreve junto com a Helena; devocionais de 4 dias atrás até depois de amanhã
   await como('Helena Prado', 'select autorizar_autor_devocional($1)', [ids['Renata Berger']]);
   const devocionaisDemo: [number, string, string, string, string, string, string, string | null][] = [
@@ -713,7 +721,7 @@ A alegria é nossa força` })]);
     select $1, c, (select id from kids_salas limit 1), 'equipe', now() - interval '15 minutes', $2 from unnest($3::uuid[]) c`,
     [cultoKids, ids['Josiane Kurtz'], [alice, heitor]]);
   const domingosKids = (await q(`select id from eventos where tipo = 'culto' and extract(dow from inicio at time zone 'America/Sao_Paulo') = 0
-    and inicio < now() order by inicio desc limit 3`)).rows.map((r: { id: string }) => r.id);
+    and inicio < now() and id <> $1 order by inicio desc limit 3`, [cultoKids])).rows.map((r: { id: string }) => r.id);
   for (const [i, ev] of domingosKids.entries()) {
     await q(`insert into kids_presencas (evento_id, crianca_id, sala_id, origem, entrada_em)
       select $1, c, (select id from kids_salas limit 1), 'equipe', (select inicio from eventos where id = $1) from unnest($2::uuid[]) c`,

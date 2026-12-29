@@ -10,25 +10,29 @@ import { secaoQuestionarios } from './questionarios';
 type StatusMatricula = 'ativa' | 'concluida' | 'nao_concluiu' | 'cancelada';
 interface TurmaResumo {
   id: string; nome: string; inicio: string | null; local: string; vagas: number | null; status: 'andamento' | 'encerrada';
-  inscricoes_abertas: boolean; inscritos: number; aulas: number; proxima_aula: string | null; minha: StatusMatricula | null; ensino: boolean;
+  inscricoes_abertas: boolean; inscritos: number; aulas: number; proxima_aula: string | null; minha: StatusMatricula | null; ensino: boolean; filho: boolean;
 }
 interface Curso {
   id: string; nome: string; descricao: string | null; proposito: string; frequencia_minima: number; ministerio_id: string | null;
   ministerio: string | null; gere: boolean; no_trilho: string | null; concluido: boolean; turmas: TurmaResumo[];
+  para_filhos: boolean; idade_minima: number | null; idade_maxima: number | null;
 }
 interface Lista {
   pode_criar: boolean; pastor: boolean; ministerios: { id: string; nome: string }[]; cursos: Curso[];
   minhas: { turma_id: string; turma: string; curso: string; status: StatusMatricula; certificado: string | null; frequencia: number | null; frequencia_minima: number; proxima_aula: string | null }[];
+  dos_filhos: { turma_id: string; turma: string; curso: string; filho: string; status: StatusMatricula; frequencia: number | null; frequencia_minima: number; proxima_aula: string | null }[];
 }
+interface Filho { id: string; nome: string; idade: number | null; serve: boolean; status: StatusMatricula | null; certificado: string | null; frequencia: number | null; presencas: Record<string, boolean> }
 interface Aula {
   id: string; titulo: string; descricao: string | null; inicio: string | null; duracao_min: number; local: string; local_proprio: string;
   video_url: string | null; tem_video: boolean; conta: boolean; presente: boolean | null; presentes: number | null;
 }
-interface Aluno { matricula_id: string; pessoa_id: string; nome: string; status: StatusMatricula; certificado: string | null; frequencia: number | null; presencas: Record<string, boolean> }
+interface Aluno { matricula_id: string; pessoa_id: string; nome: string; status: StatusMatricula; certificado: string | null; frequencia: number | null; presencas: Record<string, boolean>; idade: number | null; responsaveis: { nome: string; telefone: string | null }[] }
 interface Turma {
   id: string; nome: string; inicio: string | null; local: string; vagas: number | null; status: 'andamento' | 'encerrada';
   inscricoes_abertas: boolean; encerrada_em: string | null; ensino: boolean; gere: boolean; inscritos: number;
-  curso: { id: string; nome: string; descricao: string | null; frequencia_minima: number };
+  curso: { id: string; nome: string; descricao: string | null; frequencia_minima: number; para_filhos: boolean; idade_minima: number | null; idade_maxima: number | null };
+  filhos: Filho[];
   professores: { id: string; nome: string }[];
   minha: { id: string; status: StatusMatricula; certificado: string | null; frequencia: number | null } | null;
   aulas: Aula[]; alunos: Aluno[] | null;
@@ -54,6 +58,8 @@ const executar = (fn: () => Promise<unknown>, ok: string | null, depois: () => u
     avisar(mensagemDeErro(e), 'erro');
   }
 };
+const primeiro = (nome: string) => nome.split(' ')[0];
+const faixa = (c: { idade_minima: number | null; idade_maxima: number | null }) => `de ${c.idade_minima ?? 0} a ${c.idade_maxima ?? 17} anos`;
 const carregando = (alvo: HTMLElement) => { if (!alvo.childElementCount) trocar(alvo, h('div', { class: 'carregando' }, 'Carregando…')); };
 const quando = (iso: string) => new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', '');
 const dataLonga = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long', year: 'numeric' });
@@ -110,6 +116,14 @@ export async function telaCursos(alvo: HTMLElement): Promise<void> {
           m.status === 'ativa' && m.proxima_aula ? `próxima aula ${quando(m.proxima_aula)}` : null].filter(Boolean).join(' · '))),
       m.status === 'concluida' && h('span', { class: 'selo selo-lider' }, '🎓 Certificado')))));
 
+  const dosFilhos = d.dos_filhos.length > 0 && h('section', { class: 'cartao' },
+    h('h2', null, 'Turmas dos filhos'),
+    h('ul', { class: 'lista-simples' }, d.dos_filhos.map((m) => h('li', null,
+      h('a', { class: 'link-bloco', href: `#/cursos/turma/${m.turma_id}` },
+        h('strong', null, `${primeiro(m.filho)} · ${m.curso}`),
+        h('small', null, [m.turma, m.status === 'ativa' ? `frequência ${m.frequencia ?? 0}% (mínimo ${m.frequencia_minima}%)` : STATUS[m.status],
+          m.status === 'ativa' && m.proxima_aula ? `próxima aula ${quando(m.proxima_aula)}` : null].filter(Boolean).join(' · ')))))));
+
   const aberto = (c: Curso) => (c.turmas.some((t) => t.status === 'andamento') ? 0 : 1);
   const ordemTrilho = (c: Curso) => (c.no_trilho ? Number(c.no_trilho.replace(/\D+/g, ' ').trim().split(' ')[0]) : 99);
   const ordenados = [...d.cursos].sort((a, b) => aberto(a) - aberto(b) || ordemTrilho(a) - ordemTrilho(b) || a.nome.localeCompare(b.nome));
@@ -119,12 +133,13 @@ export async function telaCursos(alvo: HTMLElement): Promise<void> {
       h('div', { class: 'selos' },
         h('span', { class: 'selo' }, PROPOSITOS[c.proposito as keyof typeof PROPOSITOS]?.[0] ?? c.proposito),
         c.no_trilho && h('span', { class: 'selo selo-lider' }, `Trilho · ${c.no_trilho}`),
+        c.para_filhos && h('span', { class: 'selo selo-lider' }, `Para os filhos · ${faixa(c)}`),
         c.ministerio && h('span', { class: 'selo' }, c.ministerio),
         c.concluido && h('span', { class: 'selo selo-lider' }, '✓ Você concluiu')),
       h('h2', null, c.nome),
       c.descricao && h('p', { class: 'pequeno' }, c.descricao),
       abertas.length
-        ? h('ul', { class: 'lista-simples' }, c.turmas.map((t) => linhaTurma(t, c.concluido)))
+        ? h('ul', { class: 'lista-simples' }, c.turmas.map((t) => linhaTurma(t, c.concluido, c.para_filhos)))
         : h('p', { class: 'pequeno' }, 'Nenhuma turma aberta agora. Quando abrir, aparece aqui.'),
       c.gere && h('div', { class: 'acoes' },
         h('button', { class: 'botao-link', type: 'button', onclick: (ev: Event) => {
@@ -141,17 +156,23 @@ export async function telaCursos(alvo: HTMLElement): Promise<void> {
 
   trocar(alvo,
     minhas,
+    dosFilhos,
     d.pode_criar && h('div', { class: 'acoes' }, h('button', { class: 'botao botao-secundario', type: 'button',
       onclick: () => trocar(novoCurso, formCurso(null, d, recarregar)) }, '+ Novo curso')),
     novoCurso,
     catalogo.length ? catalogo : h('p', { class: 'ajuda' }, 'Nenhum curso cadastrado ainda.'));
 }
 
-function linhaTurma(t: TurmaResumo, concluido: boolean) {
+function linhaTurma(t: TurmaResumo, concluido: boolean, paraFilhos: boolean) {
   const lotada = t.vagas != null && t.inscritos >= t.vagas;
   const info = [t.inicio && `começa ${dataBR(t.inicio)}`, t.local, t.proxima_aula && `próxima aula ${quando(t.proxima_aula)}`,
     `${t.inscritos} inscrito${t.inscritos === 1 ? '' : 's'}${t.vagas ? ` de ${t.vagas}` : ''}`, t.status === 'encerrada' && 'encerrada'].filter(Boolean).join(' · ');
-  const acao = t.minha === 'ativa' || t.minha === 'concluida' || t.ensino
+  const link = (rotulo: string, cor: string) => h('a', { class: `botao ${cor} botao-pequeno`, href: `#/cursos/turma/${t.id}` }, rotulo);
+  const acao = paraFilhos && !t.ensino
+    ? t.filho ? link('Ver turma', 'botao-secundario')
+      : t.status === 'andamento' && t.inscricoes_abertas && !lotada ? link('Matricular filho(a)', 'botao-primario')
+      : h('span', { class: 'selo selo-apagado' }, lotada ? 'Vagas esgotadas' : 'Inscrições fechadas')
+    : t.minha === 'ativa' || t.minha === 'concluida' || t.ensino
     ? h('a', { class: 'botao botao-secundario botao-pequeno', href: `#/cursos/turma/${t.id}` }, t.ensino ? 'Abrir' : 'Ver aulas')
     : concluido ? null
     : t.status === 'andamento' && t.inscricoes_abertas && !lotada
@@ -172,6 +193,13 @@ function formCurso(c: Curso | null, d: Lista, recarregar: () => unknown) {
     d.pastor && h('option', { value: '' }, 'Da igreja toda'),
     d.ministerios.map((m) => h('option', { value: m.id, selected: c?.ministerio_id === m.id }, m.nome)));
   const freq = h('input', { type: 'number', min: 0, max: 100, value: c?.frequencia_minima ?? 75 });
+  const filhos = h('input', { type: 'checkbox', checked: c?.para_filhos ?? false });
+  const idadeMin = h('input', { type: 'number', min: 0, max: 17, value: c?.idade_minima ?? '' });
+  const idadeMax = h('input', { type: 'number', min: 0, max: 17, value: c?.idade_maxima ?? '' });
+  const idades = h('div', { hidden: !filhos.checked },
+    h('div', { class: 'linha-form' }, h('label', { class: 'campo' }, 'Idade mínima', idadeMin), h('label', { class: 'campo' }, 'Idade máxima', idadeMax)),
+    h('p', { class: 'pequeno' }, 'Os pais matriculam pelo app, com autorização. As aulas não entram na Agenda e o local só aparece para as famílias matriculadas e a equipe.'));
+  filhos.addEventListener('change', () => { idades.hidden = !filhos.checked; });
   const form = h('form', { class: 'cartao form-curso' },
     h('h3', null, c ? 'Editar curso' : 'Novo curso'),
     h('label', { class: 'campo' }, 'Nome', nome),
@@ -179,6 +207,8 @@ function formCurso(c: Curso | null, d: Lista, recarregar: () => unknown) {
     h('label', { class: 'campo' }, 'Propósito', prop),
     h('label', { class: 'campo' }, 'Ministério', min),
     h('label', { class: 'campo' }, 'Frequência mínima para concluir (%)', freq),
+    h('label', { class: 'checkbox' }, filhos, 'Curso para os filhos (menores de idade)'),
+    idades,
     h('div', { class: 'acoes' },
       h('button', { class: 'botao botao-primario', type: 'submit' }, 'Salvar'),
       c && h('button', { class: 'botao-link', type: 'button', onclick: (ev: Event) => {
@@ -189,7 +219,8 @@ function formCurso(c: Curso | null, d: Lista, recarregar: () => unknown) {
   form.addEventListener('submit', (ev) => {
     ev.preventDefault();
     void executar(() => rpc('salvar_curso', { p_id: c?.id ?? null, p_dados: { nome: nome.value, descricao: descricao.value, proposito: prop.value,
-      ministerio_id: min.value, frequencia_minima: Number(freq.value) } }), 'Curso salvo.', recarregar)();
+      ministerio_id: min.value, frequencia_minima: Number(freq.value),
+      para_filhos: filhos.checked, idade_minima: idadeMin.value, idade_maxima: idadeMax.value } }), 'Curso salvo.', recarregar)();
   });
   return form;
 }
@@ -272,7 +303,7 @@ export async function telaTurma(alvo: HTMLElement, params: Record<string, string
       m.status !== 'concluida' && h('span', { class: 'pequeno' }, `Sua frequência: ${m.frequencia ?? 0}%`),
       m.status === 'concluida' && h('button', { class: 'botao botao-primario', type: 'button',
         onclick: executar(async () => imprimirCertificado(await rpc<Certificado>('certificado', { p_turma: t.id })), null, () => null) }, '🎓 Certificado (PDF)')),
-    (!m || m.status === 'cancelada') && !t.ensino && (aberta && t.inscricoes_abertas && !lotada
+    !t.curso.para_filhos && (!m || m.status === 'cancelada') && !t.ensino && (aberta && t.inscricoes_abertas && !lotada
       ? h('button', { class: 'botao botao-primario', type: 'button',
           onclick: executar(() => rpc('inscrever_turma', { p_turma: t.id }), 'Inscrição feita!', recarregar) }, 'Inscrever-me')
       : h('p', { class: 'pequeno' }, lotada ? 'As vagas acabaram.' : 'As inscrições estão fechadas.')),
@@ -282,6 +313,7 @@ export async function telaTurma(alvo: HTMLElement, params: Record<string, string
     } }, 'Cancelar inscrição'),
     t.gere && aberta && h('button', { class: 'botao-link', type: 'button', onclick: () => trocar(extras, formTurma(t, t.curso.id, recarregar)) }, 'Editar turma'));
 
+  const filhoAqui = t.filhos.some((f) => f.status && f.status !== 'cancelada');
   const podeVer = t.ensino || (m && m.status !== 'cancelada');
   const aulas = h('section', { class: 'cartao' },
     h('h2', null, 'Aulas'),
@@ -293,9 +325,62 @@ export async function telaTurma(alvo: HTMLElement, params: Record<string, string
       sec.querySelector('.form-aula')?.remove();
       (ev.currentTarget as HTMLElement).before(formAula(null, t, recarregar));
     } }, '+ Aula'),
-    !podeVer && t.aulas.some((a) => a.tem_video) && h('p', { class: 'pequeno' }, 'Os vídeos aparecem para quem está inscrito.'));
+    t.curso.para_filhos && !t.ensino && !filhoAqui && h('p', { class: 'pequeno' }, 'O local aparece para as famílias matriculadas.'),
+    !podeVer && !filhoAqui && t.aulas.some((a) => a.tem_video) && h('p', { class: 'pequeno' }, 'Os vídeos aparecem para quem está inscrito.'));
 
-  trocar(alvo, topo, extras, aulas, podeVer && secaoQuestionarios(t.id), t.ensino && t.alunos && secaoAlunos(t, recarregar));
+  trocar(alvo, topo, extras, t.curso.para_filhos && (!t.ensino || t.filhos.length > 0) && secaoFilhos(t, lotada, recarregar),
+    aulas, podeVer && !t.curso.para_filhos && secaoQuestionarios(t.id), t.ensino && t.alunos && secaoAlunos(t, recarregar));
+}
+
+/** Curso para os filhos: o responsável matricula, acompanha a frequência e cancela */
+function secaoFilhos(t: Turma, lotada: boolean, recarregar: () => unknown) {
+  const podeEntrar = t.status === 'andamento' && t.inscricoes_abertas && !lotada;
+  const linha = (f: Filho) => {
+    const alvo = h('div', { class: 'filho-matricula' });
+    const dentro = f.status && f.status !== 'cancelada';
+    const nome = primeiro(f.nome);
+    const anos = `${f.idade} anos${t.inicio && t.inicio > new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }) ? ' no começo da turma' : ''}`;
+    const matricular = h('button', { class: 'botao botao-primario botao-pequeno', type: 'button', onclick: () => autorizar() }, 'Matricular');
+    const autorizar = () => {
+      matricular.hidden = true;
+      const ok = h('input', { type: 'checkbox' });
+      const form = h('form', { class: 'form-autorizacao' },
+        h('label', { class: 'checkbox' }, ok, h('span', null, `Sou responsável por ${nome} e autorizo a participação nesta turma. A equipe vai ver o nome, a idade e a presença, além do meu nome e celular, para cuidar da turma e falar comigo. `,
+          h('a', { href: publico('privacidade.html'), target: '_blank' }, 'Política de Privacidade'))),
+        h('div', { class: 'acoes' },
+          h('button', { class: 'botao botao-primario', type: 'submit' }, `Matricular ${nome}`),
+          h('button', { class: 'botao-link', type: 'button', onclick: () => { trocar(alvo); matricular.hidden = false; } }, 'Cancelar')));
+      form.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        if (!ok.checked) return avisar('Marque a autorização para matricular.', 'erro');
+        const b = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+        b.disabled = true;
+        void executar(() => rpc('matricular_filho', { p_turma: t.id, p_filho: f.id, p_sim: true, p_autorizo: true }), 'Matrícula feita!', recarregar)()
+          .finally(() => { b.disabled = false; });
+      });
+      trocar(alvo, form);
+    };
+    return h('li', null,
+      h('span', null, h('strong', null, f.nome),
+        h('small', null, dentro ? `${f.status === 'ativa' ? 'Matriculado(a)' : STATUS[f.status!]}${f.frequencia == null ? '' : ` · frequência ${f.frequencia}%`}`
+          : f.serve ? anos : f.idade == null ? 'Complete a data de nascimento em Minha família' : `${anos} · fora da idade da turma`)),
+      h('span', { class: 'linha-botoes' },
+        !dentro && f.serve && podeEntrar && matricular,
+        f.status === 'concluida' && h('button', { class: 'botao-link', type: 'button',
+          onclick: executar(async () => imprimirCertificado(await rpc<Certificado>('certificado', { p_turma: t.id, p_pessoa: f.id })), null, () => null) }, '🎓 Certificado'),
+        f.status === 'ativa' && t.status === 'andamento' && h('button', { class: 'botao-link', type: 'button', onclick: (ev: Event) => {
+          if (!confirm(`Cancelar a matrícula de ${nome} nesta turma?`)) return;
+          void executar(() => rpc('matricular_filho', { p_turma: t.id, p_filho: f.id, p_sim: false }), 'Matrícula cancelada.', recarregar)(ev);
+        } }, 'Cancelar')),
+      alvo);
+  };
+  return h('section', { class: 'cartao' },
+    h('h2', null, 'Meus filhos nesta turma'),
+    h('p', { class: 'pequeno' }, `Para filhos ${faixa(t.curso)}. Quem matricula é o pai, a mãe ou o responsável.`),
+    t.status === 'andamento' && !podeEntrar && h('p', { class: 'pequeno' }, lotada ? 'As vagas acabaram.' : 'As inscrições estão fechadas.'),
+    t.filhos.length > 0 && h('ul', { class: 'lista-simples' }, t.filhos.map(linha)),
+    podeEntrar && h('a', { class: t.filhos.length ? 'botao-link' : 'botao botao-secundario', href: '#/perfil/familia' },
+      t.filhos.length ? 'Cadastrar outro filho(a)' : 'Cadastrar filho(a) em Minha família'));
 }
 
 function itemAula(a: Aula, t: Turma, recarregar: () => unknown) {
@@ -322,8 +407,11 @@ function itemAula(a: Aula, t: Turma, recarregar: () => unknown) {
         if (!confirm(`Apagar a aula "${a.titulo}"? As presenças dela somem.`)) return;
         void executar(() => rpc('apagar_aula', { p_id: a.id }), 'Aula apagada.', recarregar)(ev);
       } }, 'Apagar')));
-  const marca = a.presente === true ? '✓' : a.presente === false ? '✗' : '';
-  return h('li', { class: `aula${a.presente === true ? ' aula-presente' : ''}` },
+  // No curso para os filhos, a marca é a presença do filho (quando só um está na turma)
+  const doFilho = t.filhos.filter((f) => f.status && f.status !== 'cancelada');
+  const presente = !t.curso.para_filhos ? a.presente : doFilho.length === 1 ? doFilho[0].presencas[a.id] ?? null : null;
+  const marca = presente === true ? '✓' : presente === false ? '✗' : '';
+  return h('li', { class: `aula${presente === true ? ' aula-presente' : ''}` },
     h('details', { open: !!vid && m?.status === 'ativa' && !a.presente },
       h('summary', null,
         h('span', { class: 'aula-marca', 'aria-hidden': 'true' }, marca),
@@ -347,7 +435,9 @@ function formAula(a: Aula | null, t: Turma, recarregar: () => unknown) {
     h('label', { class: 'campo' }, 'Local (se for diferente)', local),
     h('label', { class: 'campo' }, 'Vídeo do YouTube (aula online ou gravação)', video),
     h('label', { class: 'campo' }, 'Descrição', descricao),
-    h('p', { class: 'pequeno' }, 'Com data, a aula entra na Agenda. Só com vídeo, é uma aula online: o aluno marca "Assisti".'),
+    h('p', { class: 'pequeno' }, t.curso.para_filhos
+      ? 'Toda aula precisa de data. Ela não entra na Agenda da igreja: só as famílias matriculadas e a equipe veem o local.'
+      : 'Com data, a aula entra na Agenda. Só com vídeo, é uma aula online: o aluno marca "Assisti".'),
     h('div', { class: 'acoes' },
       h('button', { class: 'botao botao-primario', type: 'submit' }, 'Salvar aula'),
       h('button', { class: 'botao-link', type: 'button', onclick: () => form.remove() }, 'Cancelar')));
@@ -355,7 +445,7 @@ function formAula(a: Aula | null, t: Turma, recarregar: () => unknown) {
     ev.preventDefault();
     const inicio = data.value ? new Date(`${data.value}T${hora.value || '19:30'}:00-03:00`).toISOString() : '';
     void executar(() => rpc('salvar_aula', { p_id: a?.id ?? null, p_turma: t.id, p_dados: { titulo: titulo.value, inicio, duracao_min: Number(duracao.value),
-      local: local.value, video_url: video.value, descricao: descricao.value } }), a ? 'Aula salva.' : 'Aula criada. Os inscritos recebem um aviso.', recarregar)();
+      local: local.value, video_url: video.value, descricao: descricao.value } }), a ? 'Aula salva.' : t.curso.para_filhos ? 'Aula criada. Os responsáveis recebem um aviso.' : 'Aula criada. Os inscritos recebem um aviso.', recarregar)();
   });
   return form;
 }
@@ -390,7 +480,7 @@ function secaoAlunos(t: Turma, recarregar: () => unknown) {
   if (aulasChamada.length) desenharChamada();
 
   const matricular = h('select', { 'aria-label': 'Matricular alguém' }, h('option', { value: '' }, 'Matricular alguém…'));
-  void pessoas().then((ps) => ps.filter((p) => !alunos.some((a) => a.pessoa_id === p.id && a.status === 'ativa'))
+  if (!t.curso.para_filhos) void pessoas().then((ps) => ps.filter((p) => !alunos.some((a) => a.pessoa_id === p.id && a.status === 'ativa'))
     .forEach((p) => matricular.append(h('option', { value: p.id }, p.nome)))).catch(() => null);
   matricular.addEventListener('change', () => {
     if (!matricular.value) return;
@@ -403,7 +493,8 @@ function secaoAlunos(t: Turma, recarregar: () => unknown) {
     h('h3', null, 'Frequência'),
     alunos.length ? h('ul', { class: 'lista-simples' }, alunos.map((al) => h('li', null,
       h('span', null, h('strong', null, al.nome),
-        h('small', null, `${al.frequencia ?? 0}%${al.status !== 'ativa' ? ` · ${STATUS[al.status]}` : (al.frequencia ?? 0) < t.curso.frequencia_minima ? ' · abaixo do mínimo' : ''}`)),
+        h('small', null, `${al.frequencia == null ? 'Ainda sem aulas' : `${al.frequencia}%`}${al.status !== 'ativa' ? ` · ${STATUS[al.status]}` : al.frequencia != null && al.frequencia < t.curso.frequencia_minima ? ' · abaixo do mínimo' : ''}${al.idade != null ? ` · ${al.idade} anos` : ''}`),
+        al.responsaveis.map((r) => h('small', null, `Responsável: ${r.nome}`, r.telefone && h('a', { href: `tel:${r.telefone.replace(/[^\d+]/g, '')}` }, ` ${r.telefone}`)))),
       h('span', { class: 'linha-botoes' },
         !aberta && al.status === 'concluida' && h('button', { class: 'botao-link', type: 'button',
           onclick: executar(async () => imprimirCertificado(await rpc<Certificado>('certificado', { p_turma: t.id, p_pessoa: al.pessoa_id })), null, () => null) }, 'Certificado'),
@@ -416,7 +507,7 @@ function secaoAlunos(t: Turma, recarregar: () => unknown) {
           if (!confirm(`Tirar ${al.nome} da turma?`)) return;
           void executar(() => rpc('matricular', { p_turma: t.id, p_pessoa: al.pessoa_id, p_sim: false }), 'Tirado(a) da turma.', recarregar)(ev);
         } }, 'Tirar'))))) : h('p', { class: 'pequeno' }, 'Ninguém inscrito ainda.'),
-    aberta && matricular,
+    aberta && (t.curso.para_filhos ? h('p', { class: 'pequeno' }, 'Quem matricula é o responsável, pelo app.') : matricular),
     aberta && h('div', { class: 'acoes acoes-separadas' }, h('button', { class: 'botao botao-secundario', type: 'button', onclick: (ev: Event) => {
       if (!confirm(`Encerrar a turma? Quem tem ${t.curso.frequencia_minima}% de frequência ou mais conclui o curso e recebe o certificado.`)) return;
       void executar(async () => {
