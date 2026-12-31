@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.37.1] — 31/12/2026 — Horários no site
+
+- **Site:** a Reunião de Oração sai da lista de horários e da descrição para os buscadores (encontro encerrado).
+
 ## [0.37.0] — 31/12/2026 — Aconselhamento
 
 - **Pedir um horário:** qualquer adulto com conta escolhe com quem conversar (um dos pastores ou os dois juntos), o dia e o horário livre. O assunto é opcional.

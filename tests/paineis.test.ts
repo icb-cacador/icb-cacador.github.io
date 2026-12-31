@@ -42,6 +42,8 @@ beforeAll(async () => {
       values ($1, date_trunc('week', current_date)::date - 7 * $2, true, date_trunc('week', current_date)::date - 7 * $2 + 2) returning id`, [gc, semanas]);
     await db.query(`insert into gc_presencas (relatorio_id, pessoa_id) values ($1, $2), ($1, $3)`, [rel, pLider, pMembro]);
   }
+  // Os cultos fixos de hoje já passaram ou não conforme a hora do teste: ficam fora da contagem
+  await db.query('delete from eventos where fixo_id is not null');
   await db.query(`insert into eventos (titulo, proposito, tipo, inicio, fim) values
     ('Ação social', 'missoes', 'evento', now() - interval '10 days', now() - interval '10 days' + interval '2 hours'),
     ('Culto', 'adoracao', 'culto', now() - interval '3 days', now() - interval '3 days' + interval '2 hours'),
