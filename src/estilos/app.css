@@ -1914,3 +1914,43 @@ body.palco-aberto { overflow: hidden; }
 .meta-conversa li { border-top: 0; background: var(--salvia); border-radius: var(--raio); padding: 0.6rem 0.8rem; margin: 0.5rem 1.5rem 0 0; }
 .meta-conversa li.meu { background: var(--destaque-suave); margin: 0.5rem 0 0 1.5rem; }
 .meta-privada svg, .nota-privada svg, .meta-com svg { flex-shrink: 0; }
+
+/* Aconselhamento */
+.acons-quando { display: flex; flex-direction: column; margin: 0.6rem 0; }
+.acons-quando strong { font-family: var(--fonte-titulo); font-size: 1.2rem; font-weight: 600; }
+.acons-com { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
+.acons-obs { margin: 0.6rem 0; padding: 0.7rem 0.9rem; border-radius: 10px; background: var(--destaque-suave); white-space: pre-line; overflow-wrap: anywhere; }
+.acons-obs small { display: block; color: var(--texto-suave); font-weight: 600; }
+.acons-pessoas { display: flex; flex-direction: column; }
+.acons-pessoa { display: flex; align-items: center; gap: 0.75rem; min-height: 3.75rem; cursor: pointer; border-top: 1px solid var(--borda); }
+.acons-pessoa:first-child { border-top: 0; }
+.acons-pessoa input { width: 1.35rem; height: 1.35rem; flex-shrink: 0; accent-color: var(--destaque); }
+.acons-pessoa > span:last-child { display: flex; flex-direction: column; }
+.acons-pessoa small { color: var(--texto-suave); }
+.acons-fotos { display: flex; flex-shrink: 0; }
+.acons-fotos .avatar + .avatar { margin-left: -0.8rem; outline: 2px solid var(--superficie); }
+.acons-dias { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.acons-dia { display: flex; flex-direction: column; align-items: center; min-width: 3.9rem; padding: 0.45rem 0.5rem; border: 1px solid var(--borda); border-radius: 12px;
+  background: var(--superficie); color: var(--texto); font: inherit; line-height: 1.2; cursor: pointer; }
+.acons-dia strong { font-size: 1.25rem; }
+.acons-dia small { color: var(--texto-suave); }
+.acons-dia.ativo { background: var(--destaque); border-color: var(--destaque); color: #fff; }
+.acons-dia.ativo small { color: inherit; }
+[data-tema='escuro'] .acons-dia.ativo { color: #111514; }
+.acons-nota { text-align: center; margin: 0.25rem 0 0.75rem; }
+.acons-titulo { display: flex; align-items: center; gap: 0.6rem; font-size: 1.15rem; margin: 1rem 0 0.6rem; }
+.acons-recado { width: 100%; }
+.acons-semana-dia { display: grid; grid-template-columns: 5.5rem 1fr; gap: 0.5rem; align-items: start; padding: 0.5rem 0; border-bottom: 1px solid var(--borda); }
+.acons-semana-dia > strong { padding-top: 0.5rem; }
+.acons-semana-dia > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
+.acons-semana-dia .lista-chips { margin: 0; }
+.acons-semana-dia .lista-chips:empty { display: none; }
+.acons-novo { display: flex; align-items: center; gap: 0.5rem; }
+.acons-novo input { width: 7.5rem; min-height: 2.5rem; }
+.acons-par { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.75rem, 1fr)); gap: 0 0.75rem; margin-top: 0.5rem; }
+.acons-par .campo, .acons-par input { min-width: 0; }
+.acons-data { margin-top: 0.75rem; }
+.acons-form, .acons-lista { display: flex; flex-direction: column; gap: 1rem; }
+.acons-form > *, .acons-lista > * { margin: 0; }
+.acons-lista { margin-top: 1rem; }
+.acons-lista .acons-titulo { margin: 0; }

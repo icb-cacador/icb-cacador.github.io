@@ -8,6 +8,7 @@ export interface GrupoMenu { id: string; titulo: string; gestao: boolean; itens:
 
 export function gruposDoMenu(): GrupoMenu[] {
   const membro = nivelPapel(estado.pessoa?.papel ?? 'visitante') >= nivelPapel('membro');
+  const pastor = nivelPapel(estado.pessoa?.papel ?? 'visitante') >= nivelPapel('pastor');
   const supervisiona = estado.minhasFuncoes.includes('supervisor') || pode('grupos', 'gerir');
   const item = (mostrar: boolean, href: string, icone: string, titulo: string, descricao?: string): ItemMenu | false =>
     mostrar && { href, icone, titulo, descricao };
@@ -20,6 +21,7 @@ export function gruposDoMenu(): GrupoMenu[] {
       item(membro, '#/conversas', 'mensagem', 'Conversas'),
       item(true, '#/mural', 'foto', 'Mural', 'Fotos, testemunhos e recados'),
       item(true, '#/oracao', 'conversa', 'Pedidos de oração'),
+      item(true, '#/aconselhamento', 'coracao', 'Aconselhamento', 'Peça um horário para conversar com os pastores'),
       item(true, '#/aniversariantes', 'bolo', 'Aniversariantes'),
       item(true, '#/pessoas', 'pessoas', 'Pessoas da igreja'),
     ]),
@@ -37,6 +39,7 @@ export function gruposDoMenu(): GrupoMenu[] {
       item(true, publico('privacidade.html'), 'escudo', 'Privacidade e termos'),
     ]),
     grupo('cuidado', 'Cuidado', true, [
+      item(pastor, '#/aconselhamento/agenda', 'agenda', 'Agenda de aconselhamento', 'Pedidos, horários e dias fechados'),
       item(pode('painel', 'ver'), '#/painel', 'grafico', 'Painel pastoral', 'Metas, cuidado, crescimento e mapa'),
       item(estado.atendeRaizes, '#/raizes', 'coracao', 'Raízes · visitantes', 'Acompanhar quem visitou a igreja'),
       item(estado.atendeRaizes, '#/cartao-visitante', 'ficha', 'QR do cartão do visitante', 'Para o telão e a recepção'),

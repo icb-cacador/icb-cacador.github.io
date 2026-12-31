@@ -156,6 +156,7 @@ icb-cacador/
 | **raizes** | telas | `/visitante` (pública), `/cartao-visitante`, `/raizes`, `/raizes/:id` | `registrar_visitante` (anon), `raizes_lista`, `visitante_detalhe`, `definir_responsavel_visitante`, `encaminhar_visitante_gc`. `svgQR` é reutilizado pelo Pix |
 | **discipulado** | discipulado | `/discipulado`, `/discipulado/:id`, `/arvore`, `/cuidado`, `/guia` | `meu_discipulado`, `definir_discipulador`, `registrar_encontro_discipulado`, `alertas_discipulado`; mostra as metas compartilhadas (`secaoMetasDiscipulado`, do núcleo metas) |
 | **painel** | painel | `/painel` (pastor/ADM, permissão `painel.ver`), `/gc/:id/painel` (liderança, supervisão, pastores) | `painel_pastoral`, `painel_mapa` (Leaflet por import dinâmico), `painel_propositos`, `painel_gc`, `salvar_metas` (metas **da igreja**), `painel_metas` (totais das metas **pessoais**) |
+| **aconselhamento** | aconselhamento | `/aconselhamento`, `/aconselhamento/pedir`, `/aconselhamento/alterar/:id`; pastor/ADM: `/aconselhamento/agenda`, `/aconselhamento/horarios` | `aconselhamento`, `horarios_aconselhamento`, `pedir_aconselhamento` (cria e altera), `cancelar_aconselhamento`, `responder_aconselhamento`, `agenda_aconselhamento`, `salvar_agenda_aconselhamento`, `salvar_data_aconselhamento`, `encerrar_aconselhamento` |
 | **metas** | metas, exemplos | `/metas`, `/metas/nova/:pilar/:ano`, `/metas/:id`, `/metas/:id/editar`, `/metas/revisao/:ano/:periodo` (privadas; uma meta pode ser compartilhada com o discipulador atual, sem o diário) | `minhas_metas`, `minha_meta`, `salvar_meta`, `marcar_passo_meta`, `registrar_progresso_meta`, `mudar_situacao_meta`, `apagar_meta`, `comentar_meta`, `apagar_comentario_meta`, `compartilhar_meta`, `conversar_meta`, `apagar_conversa_meta`, `metas_do_discipulado`, `minha_revisao_metas`, `salvar_revisao_metas` |
 | **site** | configurar | cartão em `/gestao/cadastro` | edita a configuração pública `site` (endereço, mapa, contatos, história, projetos) lida por `site_publico()` |
 | **trilho** | trilho | `/trilho`, `/trilho/pessoa/:id`, `/trilho/aprovacoes`, `/trilho/editar` | `meu_trilho`, `informar_requisito`, `confirmar_requisito`, `decidir_aprovacao_trilho`, `fila_trilho`, `salvar_trilho` |
@@ -206,6 +207,7 @@ Helpers locais (`rpc<T>`, `executar`, `carregando`, `plural`) aparecem **copiado
 | `20270107100000_metas_v2` | `metas.compartilhada_com`, `meta_conversas`, `meta_revisoes` (abrem em 1º de junho e 1º de dezembro), `painel_metas` (só a partir de 5 pessoas); origem `metas_partilha` (categoria `metas`); redefine `minha_meta`, `minhas_metas`, `meta_json`, `agendar_lembrete_metas` e `meus_dados` |
 | `20270108100000_lgpd_completa` | `meus_dados` com todos os domínios; `apagar_dados_pessoa` (interna) chamada pelo gatilho `pessoas_dados_anonimizado`, só dentro de `anonimizar_pessoa` (modo sistema); `fotos_da_pessoa`; `ve_foto_mural` redefinida |
 | `20270109100000_cursos_filhos` | `cursos.para_filhos`/`idade_minima`/`idade_maxima`, `matriculas.autorizado_por`/`autorizado_em`; `matricular_filho` (só o responsável, com autorização); auxiliares internas `e_meu_filho`, `filho_na_turma`, `destinatarios_matricula` (avisos de menor vão para os responsáveis); aula desses cursos não vira evento da Agenda e o local só sai para famílias matriculadas e equipe; redefine as RPCs de cursos, `remover_filho` e `meus_dados`; `versao_termos` = 2026-12-29 |
+| `20270110100000_aconselhamento` | tabelas `aconselhamento_*` (só RPC, fora da auditoria); `aconselhamento_livres` calcula as vagas (24 h a 30 dias, 50 min); cron `limpar-aconselhamento` apaga textos e avisos após 30 dias; `notificacoes_ver` esconde as origens `aconselhamento*`; redefine `categoria_notificacao`, `apagar_dados_pessoa` e `meus_dados`; `versao_termos` = 2026-12-31 |
 
 **Tarefas agendadas (pg_cron, em UTC; Caçador = UTC−3)**
 
@@ -213,6 +215,7 @@ Helpers locais (`rpc<T>`, `executar`, `carregando`, `plural`) aparecem **copiado
 |---|---|---|
 | `enviar-push` | `* * * * *` | a cada minuto |
 | `limpar-inscricoes-site` | `0 6 * * *` | 03:00 |
+| `limpar-aconselhamento` | `20 6 * * *` | 03:20 |
 | `gerar-agenda` | `0 8 * * *` | 05:00 |
 | `lembrete-leitura` | `5 8 * * *` | 05:05 (aviso sai às 06:00) |
 | `lembretes-cultura` | `0 9 * * *` | 06:00 |

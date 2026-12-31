@@ -182,7 +182,7 @@ describe('Tabelas novas', () => {
     const r = await sistema<{ t: string }>(`select distinct conrelid::regclass::text t from pg_constraint
       where contype = 'f' and confrelid = 'pessoas'::regclass and confdeltype = 'c' order by 1`);
     expect(r.map((x) => x.t)).toEqual([
-      'anotacoes_ministracao', 'consentimentos', 'conversa_estado', 'conversas', 'devocional_reflexoes', 'discipulados',
+      'aconselhamento_conselheiros', 'aconselhamento_pedidos', 'anotacoes_ministracao', 'consentimentos', 'conversa_estado', 'conversas', 'devocional_reflexoes', 'discipulados',
       'escalas', 'familia_membros', 'funcoes', 'gc_presencas', 'grupo_membros', 'indisponibilidades', 'inscricoes',
       'kids_presencas', 'leituras_feitas', 'matriculas', 'mensagens', 'meta_revisoes', 'metas', 'musica_notas', 'negocios',
       'notificacao_entregas', 'oracoes', 'pedidos_oracao', 'pessoa_requisitos', 'pessoa_saude', 'plano_participantes',

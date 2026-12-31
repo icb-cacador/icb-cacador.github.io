@@ -23,6 +23,7 @@ import { linhasRelatoriosPendentes } from '../nucleos/agenda/relatorio';
 import { cartaoPagamentosInicio } from '../nucleos/agenda/inscricoes';
 import { cartaoEscalasInicio } from '../nucleos/escalas/escalas';
 import { cartaoDiscipuladoInicio } from '../nucleos/discipulado/discipulado';
+import { cartaoAconselhamentoInicio } from '../nucleos/aconselhamento/aconselhamento';
 import { cartaoTrilhoInicio } from '../nucleos/trilho/trilho';
 import { ativarPush, desativarPush, PUSH_AVISO_DISPENSADO, situacaoPush, type SituacaoPush } from '../nucleos/base/push';
 
@@ -265,7 +266,7 @@ function linhaLista(href: string, nomeIcone: string, titulo: string, texto: stri
 /** "Para você": o que espera uma resposta da pessoa. Para o visitante, "Comece por aqui". */
 async function desenharParaVoce(lugar: HTMLElement, visitante: boolean) {
   const eu = estado.pessoa!;
-  const [familia, temGC, lideranca, push, conversas, relatorios, pagamentos, escalas, discipulado, trilho] = await Promise.all([
+  const [familia, temGC, lideranca, push, conversas, relatorios, pagamentos, escalas, discipulado, trilho, aconselhamento] = await Promise.all([
     supabase.rpc('minha_familia').then((r) => r.data as { convites: { familia: string; convidado_por: string | null }[] } | null),
     temGrupoDaCasa(),
     avisosLideranca().catch(() => [] as HTMLElement[]),
@@ -276,11 +277,13 @@ async function desenharParaVoce(lugar: HTMLElement, visitante: boolean) {
     cartaoEscalasInicio().catch(() => null),
     cartaoDiscipuladoInicio().catch(() => null),
     cartaoTrilhoInicio().catch(() => null),
+    nivelPapel(eu.papel) >= nivelPapel('pastor') ? cartaoAconselhamentoInicio().catch(() => null) : null,
   ]);
   const itens = itensDoPerfil(eu, temGC);
   const pct = Math.round((itens.filter((i) => i.ok).length / itens.length) * 100);
   const perfil = pct < 100 && linhaLista('#/perfil', 'ficha', `Seu perfil está ${pct}% completo`, 'Complete para a liderança cuidar melhor de você.');
   const linhas = [
+    aconselhamento,
     escalas,
     ...lideranca,
     ...relatorios,
@@ -381,6 +384,7 @@ async function preferenciasNotificacao(): Promise<HTMLElement> {
     ...(estado.veEstudoGC ? [['estudo_gc', 'Estudo dos Grupos da Casa', 'Para a liderança dos GCs'] as [string, string, string]] : []),
     ['aniversarios', 'Aniversários', 'No dia do aniversário de quem é do seu GC ou que você lidera'],
     ['oracao', 'Pedidos de oração', 'Quando oram por você e pedidos para a liderança'],
+    ['aconselhamento', 'Aconselhamento', 'Resposta do seu pedido e lembretes do horário'],
     ['mural', 'Mural', 'Reações e comentários nos seus posts e posts nos seus grupos'],
     ['agenda', 'Agenda', 'Eventos novos e cancelamentos para você'],
     ['escalas', 'Escalas', 'Quando você é escalado, lembrete na véspera e trocas'],

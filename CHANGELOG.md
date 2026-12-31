@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.37.0] — 31/12/2026 — Aconselhamento
+
+- **Pedir um horário:** qualquer adulto com conta escolhe com quem conversar (um dos pastores ou os dois juntos), o dia e o horário livre. O assunto é opcional.
+- **O pastor confirma ou não,** com um recado opcional. A pessoa recebe o aviso, pode alterar o pedido ou cancelar. Mudar o horário ou a pessoa pede nova confirmação.
+- **Agenda de cada pastor:** horários da semana, dias fechados e horários extras. Conversas de 50 minutos, pedidas com 24 horas a 30 dias de antecedência.
+- **Lembretes** na véspera, às 18h, e duas horas antes, para os dois lados. O pastor também é lembrado do pedido sem resposta.
+- **Privacidade:** só a pessoa e quem atende veem o pedido no app; a notificação não mostra o assunto nem o recado; os textos são apagados depois de 30 dias. Entra em "Baixar meus dados" e na exclusão do cadastro.
+- **Política de Privacidade** atualizada (item 2); o app pede o aceite da nova versão.
+
 ## [0.36.0] — 29/12/2026 — Cursos para os filhos
 
 - **Curso para os filhos (menores de idade):** quem cria o curso marca a opção e a faixa de idade. Pensado para o Projeto Caminho, para adolescentes de 12 a 17 anos.

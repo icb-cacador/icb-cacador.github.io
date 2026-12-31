@@ -50,10 +50,10 @@ export async function semearDemo(db: PGlite) {
   // ADM (supervisor da rede), cadastro parcialmente preenchido
   const eu = await pessoa(adm);
   await q(`update pessoas set celular = '(49) 99999-0000', nascimento = '1990-08-21', sexo = 'masculino',
-    bairro_id = $2, como_conheceu = 'Amigo ou família', cadastro_concluido_em = now(), termos_versao = '2026-12-29',
+    bairro_id = $2, como_conheceu = 'Amigo ou família', cadastro_concluido_em = now(), termos_versao = '2026-12-31',
     batizado = true where id = $1`, [eu, await bairro('Centro')]);
   await q(`insert into consentimentos (pessoa_id, tipo, aceito, versao, registrado_por) values
-    ($1, 'termos', true, '2026-12-29', $1), ($1, 'privacidade', true, '2026-12-29', $1)`, [eu]);
+    ($1, 'termos', true, '2026-12-31', $1), ($1, 'privacidade', true, '2026-12-31', $1)`, [eu]);
   await q(`insert into funcoes (pessoa_id, grupo_id, funcao) values ($1, $2, 'supervisor')`, [eu, rede]);
 
   let i = 0;
@@ -62,13 +62,13 @@ export async function semearDemo(db: PGlite) {
     ids[nome] = id;
     const tel = `(49) 9${String(8800 + i).padStart(4, '0')}-${String(1000 + i * 37).slice(-4)}`;
     await q(`update pessoas set papel = $2, sexo = $3, nascimento = $4, celular = $5, bairro_id = $6,
-      como_conheceu = $7, cadastro_concluido_em = now(), termos_versao = '2026-12-29',
+      como_conheceu = $7, cadastro_concluido_em = now(), termos_versao = '2026-12-31',
       privacidade = $8 where id = $1`,
       [id, papel, sexo, nasc, tel, await bairro(BAIRROS[i % BAIRROS.length]),
        ['Amigo ou família', 'Instagram', 'Passei em frente', 'Evento da igreja'][i % 4],
        JSON.stringify({ telefone: i % 3 !== 0, aniversario: i % 4 !== 0, bairro: i % 2 === 0 })]);
     await q(`insert into consentimentos (pessoa_id, tipo, aceito, versao, registrado_por) values
-      ($1, 'termos', true, '2026-12-29', $1), ($1, 'privacidade', true, '2026-12-29', $1)`, [id]);
+      ($1, 'termos', true, '2026-12-31', $1), ($1, 'privacidade', true, '2026-12-31', $1)`, [id]);
     if (grupo) {
       await q(`insert into grupo_membros (grupo_id, pessoa_id, status, entrou_em) values ($1, $2, 'ativo', '2025-03-01')`, [gc[grupo], id]);
       if (papel === 'lider') await q(`insert into funcoes (pessoa_id, grupo_id, funcao) values ($1, $2, 'lider')`, [id, gc[grupo]]);
@@ -198,7 +198,7 @@ Teremos café da manhã para todos.`, null, 'Helena Prado', `now() - interval '5
   for (const [nome, cel, b, primeira, querGC, pedido, ha, etapa] of cartoes) {
     await q(`insert into raizes_visitantes (nome, celular, bairro_id, como_conheceu, primeira_vez, quer_gc, pedido_oracao, origem,
       consentiu_em, termos_versao, criado_em, etapa, contato_em, contato_por)
-      values ($1, $2, $3, 'Amigo ou família', $4, $5, $6, 'cartao', now(), '2026-12-29', now() - $7::interval,
+      values ($1, $2, $3, 'Amigo ou família', $4, $5, $6, 'cartao', now(), '2026-12-31', now() - $7::interval,
               coalesce($8, 'novo'), case when $8 is not null then now() - interval '1 day' end, case when $8 is not null then $9::uuid end)`,
       [nome, cel, await bairro(b), primeira, querGC, pedido, ha, etapa, ids['Renata Berger']]);
   }
@@ -560,7 +560,7 @@ A alegria é nossa força` })]);
   // Carlos (Visitante com conta) e Sofia (Visitante que já está num GC) preencheram o cartão: entram ligados à conta
   for (const [nome, ha] of [['Carlos Martello', '2 days'], ['Sofia Ramos', '30 days']] as const) {
     await q(`insert into raizes_visitantes (nome, celular, origem, primeira_vez, quer_gc, consentiu_em, termos_versao, criado_em, etapa_em)
-      values ($1, $2, 'cartao', true, true, now(), '2026-12-29', now() - $3::interval, now() - $3::interval)`, [nome, await celDe(nome), ha]);
+      values ($1, $2, 'cartao', true, true, now(), '2026-12-31', now() - $3::interval, now() - $3::interval)`, [nome, await celDe(nome), ha]);
   }
   const ana = await vis('Ana Clara Souza');
   await como('Renata Berger', 'select definir_responsavel_visitante($1, $2)', [ana, ids['Renata Berger']]);
@@ -780,9 +780,26 @@ A alegria é nossa força` })]);
     await como('eu', 'select registrar_progresso_meta($1, 80)', [antiga]);
   }
 
+  // Aconselhamento: a agenda de dois pastores e pedidos em cada situação
+  const segundas = [{ dia: 1, hora: '19:30' }, { dia: 1, hora: '20:30' }];
+  await como('eu', 'select salvar_agenda_aconselhamento($1)', [JSON.stringify({ ativo: true, semana: segundas })]);
+  await como('Helena Prado', 'select salvar_agenda_aconselhamento($1)', [JSON.stringify({ ativo: true, semana: [...segundas, { dia: 3, hora: '15:00' }] })]);
+  const helena = ids['Helena Prado'];
+  const pedirConversa = async (quem: string, com: string[], n: number, motivo: string) => {
+    const vagas = (await como(quem, 'select to_jsonb(horarios_aconselhamento($1)) h', [com])).rows[0].h as string[];
+    const id = (await como(quem, 'select pedir_aconselhamento(null, $1) id', [JSON.stringify({ conselheiros: com, inicio: vagas[n], motivo })])).rows[0].id as string;
+    return { id, inicio: vagas[n] };
+  };
+  await pedirConversa('Diego Costa', [eu], 1, 'Decisões no trabalho');
+  await pedirConversa('Camila Lima', [eu, helena], 2, 'Conversa de casal');
+  const daBruna = await pedirConversa('Bruna Costa', [eu], 0, 'Vida com Deus');
+  await como('eu', 'select responder_aconselhamento($1, true, $2, $3)', [daBruna.id, daBruna.inicio, 'Combinado! Pode entrar pela porta lateral.']);
+  const daLarissa = await pedirConversa('Larissa Melo', [helena], 0, 'Família');
+  await como('Helena Prado', 'select responder_aconselhamento($1, false, $2, $3)', [daLarissa.id, daLarissa.inicio, 'Nesse dia vou estar viajando. Pode ser na semana seguinte?']);
+
   // No demo nada é enviado de verdade
   await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem like 'cultura_%' and criada_para < now()`);
-  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado', 'escala', 'escala_troca', 'discipulado', 'raizes', 'raizes_gc', 'trilho', 'trilho_pedido', 'trilho_apto', 'curso', 'devocional_autor', 'metas_partilha')`);
+  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado', 'escala', 'escala_troca', 'discipulado', 'raizes', 'raizes_gc', 'trilho', 'trilho_pedido', 'trilho_apto', 'curso', 'devocional_autor', 'metas_partilha', 'aconselhamento', 'aconselhamento_pendente')`);
 
   // Pedido de exclusão aguardando o ADM (com textos em várias partes do app, para conferir a exclusão)
   await q(`insert into pedidos_oracao (pessoa_id, texto, visibilidade) values ($1, 'Pelo meu novo emprego.', 'igreja')`, [ids['Otávio Ramos']]);

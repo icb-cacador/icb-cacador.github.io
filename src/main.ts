@@ -11,6 +11,7 @@ import './estilos/app.css';
 
 import { telaAniversariantes } from './nucleos/comunicacao/aniversarios';
 import { telaNovoPedidoOracao, telaOracao, telaPedidoOracao } from './nucleos/comunicacao/oracao';
+import { telaAconselhamento, telaAgendaAconselhamento, telaHorariosAconselhamento, telaPedirAconselhamento } from './nucleos/aconselhamento/aconselhamento';
 import { telaMural, telaMuralGrupo, telaNovoPost, telaPost } from './nucleos/comunicacao/mural';
 import { telaConversa, telaConversas, telaNovaConversa } from './nucleos/comunicacao/chat';
 import { telaAgenda, telaCultosFixos, telaEvento, telaFormEvento } from './nucleos/agenda/agenda';
@@ -90,6 +91,11 @@ const rotas: Rota[] = [
   { caminho: '/oracao', titulo: 'Pedidos de oração', aba: 'mais', voltar: '/mais', render: telaOracao },
   { caminho: '/oracao/novo', titulo: 'Pedir oração', aba: 'mais', voltar: '/oracao', render: telaNovoPedidoOracao },
   { caminho: '/oracao/:id', titulo: 'Pedido de oração', aba: 'mais', voltar: '/oracao', render: telaPedidoOracao },
+  { caminho: '/aconselhamento', titulo: 'Aconselhamento', aba: 'mais', voltar: '/mais', render: telaAconselhamento },
+  { caminho: '/aconselhamento/pedir', titulo: 'Pedir um horário', aba: 'mais', voltar: '/aconselhamento', render: telaPedirAconselhamento },
+  { caminho: '/aconselhamento/alterar/:id', titulo: 'Alterar o pedido', aba: 'mais', voltar: '/aconselhamento', render: telaPedirAconselhamento },
+  { caminho: '/aconselhamento/agenda', titulo: 'Agenda de aconselhamento', aba: 'mais', voltar: '/mais', render: telaAgendaAconselhamento },
+  { caminho: '/aconselhamento/horarios', titulo: 'Meus horários', aba: 'mais', voltar: '/aconselhamento/agenda', render: telaHorariosAconselhamento },
   { caminho: '/mural', titulo: 'Mural', aba: 'inicio', voltar: '/', render: telaMural },
   { caminho: '/mural/novo', titulo: 'Publicar no mural', aba: 'inicio', voltar: '/mural', render: telaNovoPost },
   { caminho: '/mural/:id', titulo: 'Post do mural', aba: 'inicio', voltar: '/mural', render: telaPost },
