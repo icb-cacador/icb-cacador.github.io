@@ -6,6 +6,7 @@ import { supabase } from '../base/supabase';
 import { avatar } from '../pessoas/telas';
 import { secaoRelatorioCulto } from './relatorio';
 import { secaoEscalaCulto } from '../escalas/escalas';
+import { secaoPlanejamentoEvento } from '../planejamento/planejamento';
 import { camposInscricao, configInscricao, secaoInscricao } from './inscricoes';
 
 type Proposito = 'missoes' | 'adoracao' | 'comunhao' | 'discipulado' | 'servico';
@@ -262,7 +263,7 @@ export async function telaEvento(alvo: HTMLElement, params: Record<string, strin
     await telaEvento(alvo, params);
   };
   const apagar = async () => {
-    if (!confirm('Apagar este evento? Ele some da agenda de todos.')) return;
+    if (!confirm('Apagar este evento? Ele some da agenda de todos. Se tiver um planejamento, as tarefas também são apagadas.')) return;
     const { error } = await supabase.from('eventos').delete().eq('id', e.id);
     if (error) return avisar(mensagemDeErro(error), 'erro');
     avisar('Evento apagado.');
@@ -295,11 +296,13 @@ export async function telaEvento(alvo: HTMLElement, params: Record<string, strin
         h('button', { type: 'button', class: 'botao-link' + (e.cancelado ? '' : ' perigo'), onclick: cancelar }, e.cancelado ? 'Desfazer cancelamento' : 'Cancelar esta data'),
         !e.fixo && h('button', { type: 'button', class: 'botao-link perigo', onclick: apagar }, 'Apagar'))),
   );
-  const [inscricao, relatorio, escala] = await Promise.all([
+  const [inscricao, relatorio, escala, planejamento] = await Promise.all([
     secaoInscricao(e.id, () => telaEvento(alvo, params)).catch(() => null),
     secaoRelatorioCulto(e),
     secaoEscalaCulto(e),
+    secaoPlanejamentoEvento(e).catch(() => null),
   ]);
+  if (planejamento) alvo.firstElementChild?.after(planejamento);
   if (relatorio) alvo.firstElementChild?.after(relatorio);
   if (escala) alvo.firstElementChild?.after(escala);
   if (inscricao) alvo.firstElementChild?.after(inscricao);

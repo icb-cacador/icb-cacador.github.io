@@ -14,6 +14,7 @@ import { telaNovoPedidoOracao, telaOracao, telaPedidoOracao } from './nucleos/co
 import { telaAconselhamento, telaAgendaAconselhamento, telaHorariosAconselhamento, telaPedirAconselhamento } from './nucleos/aconselhamento/aconselhamento';
 import { telaMural, telaMuralGrupo, telaNovoPost, telaPost } from './nucleos/comunicacao/mural';
 import { telaConversa, telaConversas, telaNovaConversa } from './nucleos/comunicacao/chat';
+import { telaAjustesPlanejamento, telaModeloPlanejamento, telaNovoPlanejamento, telaPlanejamento, telaPlanejamentos, telaTarefaPlanejamento } from './nucleos/planejamento/planejamento';
 import { telaAgenda, telaCultosFixos, telaEvento, telaFormEvento } from './nucleos/agenda/agenda';
 import { telaRelatorioCulto, telaRelatoriosCulto } from './nucleos/agenda/relatorio';
 import { telaInscritos, telaPagamentos } from './nucleos/agenda/inscricoes';
@@ -122,6 +123,13 @@ const rotas: Rota[] = [
   { caminho: '/louvor/nova', titulo: 'Nova música', aba: 'mais', voltar: '/louvor', render: telaEditarMusica },
   { caminho: '/louvor/:id', titulo: 'Música', aba: 'mais', voltar: '/louvor', render: telaMusica },
   { caminho: '/louvor/:id/editar', titulo: 'Editar música', aba: 'mais', voltar: '/louvor/:id', render: telaEditarMusica },
+  { caminho: '/planejamento', titulo: 'Tarefas dos eventos', aba: 'mais', voltar: '/mais', render: telaPlanejamentos },
+  { caminho: '/planejamento/novo', titulo: 'Planejar evento', aba: 'mais', voltar: '/planejamento', render: telaNovoPlanejamento },
+  { caminho: '/planejamento/novo/:evento', titulo: 'Planejar evento', aba: 'mais', voltar: '/planejamento', render: telaNovoPlanejamento },
+  { caminho: '/planejamento/ajustes', titulo: 'Áreas e modelos', aba: 'mais', voltar: '/planejamento', render: telaAjustesPlanejamento },
+  { caminho: '/planejamento/modelo/:id', titulo: 'Modelo de tarefas', aba: 'mais', voltar: '/planejamento/ajustes', render: telaModeloPlanejamento },
+  { caminho: '/planejamento/:id', titulo: 'Planejamento', aba: 'mais', voltar: '/planejamento', render: telaPlanejamento },
+  { caminho: '/planejamento/:id/tarefa/:tarefa', titulo: 'Tarefa', aba: 'mais', voltar: '/planejamento/:id', render: telaTarefaPlanejamento },
   { caminho: '/agenda', titulo: 'Agenda', aba: 'agenda', render: telaAgenda },
   { caminho: '/agenda/novo', titulo: 'Novo evento', aba: 'agenda', voltar: '/agenda', render: telaFormEvento },
   { caminho: '/agenda/fixos', titulo: 'Cultos fixos', aba: 'agenda', voltar: '/agenda', render: telaCultosFixos },

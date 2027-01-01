@@ -208,6 +208,7 @@ Helpers locais (`rpc<T>`, `executar`, `carregando`, `plural`) aparecem **copiado
 | `20270108100000_lgpd_completa` | `meus_dados` com todos os domínios; `apagar_dados_pessoa` (interna) chamada pelo gatilho `pessoas_dados_anonimizado`, só dentro de `anonimizar_pessoa` (modo sistema); `fotos_da_pessoa`; `ve_foto_mural` redefinida |
 | `20270109100000_cursos_filhos` | `cursos.para_filhos`/`idade_minima`/`idade_maxima`, `matriculas.autorizado_por`/`autorizado_em`; `matricular_filho` (só o responsável, com autorização); auxiliares internas `e_meu_filho`, `filho_na_turma`, `destinatarios_matricula` (avisos de menor vão para os responsáveis); aula desses cursos não vira evento da Agenda e o local só sai para famílias matriculadas e equipe; redefine as RPCs de cursos, `remover_filho` e `meus_dados`; `versao_termos` = 2026-12-29 |
 | `20270110100000_aconselhamento` | tabelas `aconselhamento_*` (só RPC, fora da auditoria); `aconselhamento_livres` calcula as vagas (24 h a 30 dias, 50 min); cron `limpar-aconselhamento` apaga textos e avisos após 30 dias; `notificacoes_ver` esconde as origens `aconselhamento*`; redefine `categoria_notificacao`, `apagar_dados_pessoa` e `meus_dados`; `versao_termos` = 2026-12-31 |
+| `20270112100000_planejamento_eventos` | tabelas `planejamento*` (só RPC), 15 modelos e áreas sem nomes; rascunho até `avisado_em`; `avisar_tarefas_novas` agrupa um aviso por pessoa; `data_base` guarda a data usada nos prazos (se o evento mudar, `ajustar_prazos_planejamento`); cron `avisos-planejamento`; origens `planejamento` e `planejamento_lembrete`; redefine `categoria_notificacao`, `apagar_dados_pessoa` e `meus_dados` |
 
 **Tarefas agendadas (pg_cron, em UTC; Caçador = UTC−3)**
 
@@ -221,6 +222,7 @@ Helpers locais (`rpc<T>`, `executar`, `carregando`, `plural`) aparecem **copiado
 | `lembretes-cultura` | `0 9 * * *` | 06:00 |
 | `lembrete-metas` | `15 9 1 * *` | dia 1, 06:15 (aviso às 08:00; não roda em janeiro) |
 | `aniversarios-do-dia` | `0 11 * * *` | 08:00 |
+| `avisos-planejamento` | `0 11 * * *` | 08:00 |
 | `avisos-kids` | `0 15 * * *` | 12:00 |
 
 **Modelo de permissão**
@@ -364,6 +366,7 @@ sequenceDiagram
 | **Nova regra/RPC** | **nova** migração `supabase/migrations/AAAAMMDDhhmmss_*.sql` (security definer, revoke/grant) → teste em `tests/*.test.ts` (padrão `sistema()`/`como()`/`um()`) → dados em `demo/dados.ts` |
 | **Nova categoria de notificação** | redefinir `categoria_notificacao` inteira na migração + trigger `avisar_*` + chave em `telaConfiguracoes` |
 | **Metas pessoais** | `nucleos/metas/metas.ts` (telas), `exemplos.ts` (pilares e exemplos), nova migração para as regras, `tests/metas.test.ts` |
+| **Planejamento de eventos** | `nucleos/planejamento/planejamento.ts` (telas), `regras.ts` (modelo sugerido e grupos de prazo, puro), nova migração para as regras, `tests/planejamento.test.ts`. Apagar o evento apaga o planejamento (cascade) |
 | **Culto ao vivo** | `nucleos/culto/telas.ts` + gatilhos de `ministracoes`; `tests/avisos.test.ts` |
 | **Permissão nova** | `insert into permissoes` na migração (+ `tem_permissao` no SQL) e `pode()` no front |
 | **Mexer em login/sessão** | `base/sessao.ts`, `base/google.ts`, `base/supabase.ts`, `telaLogin` em `gerais.ts`; trigger de primeiro login na `fundacao` |

@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.38.0] — 01/01/2027 — Planejamento de eventos
+
+- **Tarefas dos eventos** (menu Servir): escolha um evento da agenda e um dos 15 modelos da igreja; o app monta as tarefas com os prazos contados a partir da data. Criam: pastores, ADM e líderes de ministério.
+- **Um responsável por tarefa,** com ajudantes. A pessoa responde "Consigo" ou "Não consigo", com recado. Quem não tem conta entra só pelo nome; menores de 18 anos só ajudam.
+- **Rascunho:** ninguém é avisado até "Avisar a equipe". Cada pessoa recebe um aviso só, com todas as suas tarefas.
+- **Lembretes** às 8h: 2 dias antes, no dia e uma vez se atrasar. Na segunda-feira, um resumo para quem coordena.
+- **Mudou a data do evento?** O app mostra os novos prazos e pergunta antes de alterar.
+- **Lista** (comprar, já temos, emprestar, doação), **programação do dia** e **avaliação,** que aparece no próximo evento igual.
+- **Áreas e modelos:** pastores definem quem cuida de cada área e ajustam os modelos.
+- Entra no Início, na página do evento, em "Baixar meus dados" e na exclusão do cadastro.
+
 ## [0.37.2] — 31/12/2026 — Mensagem de qualquer culto
 
 - **Nome, dia e horário vêm da agenda:** o aviso da mensagem dizia sempre "Domingo, às 09:30", mesmo no Culto da Virada. Agora a notificação, o Início e a página da mensagem mostram o culto certo.

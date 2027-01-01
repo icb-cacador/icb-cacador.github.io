@@ -23,6 +23,7 @@ import { linhasRelatoriosPendentes } from '../nucleos/agenda/relatorio';
 import { cartaoPagamentosInicio } from '../nucleos/agenda/inscricoes';
 import { cartaoEscalasInicio } from '../nucleos/escalas/escalas';
 import { cartaoDiscipuladoInicio } from '../nucleos/discipulado/discipulado';
+import { cartaoPlanejamentoInicio } from '../nucleos/planejamento/planejamento';
 import { cartaoAconselhamentoInicio } from '../nucleos/aconselhamento/aconselhamento';
 import { cartaoTrilhoInicio } from '../nucleos/trilho/trilho';
 import { ativarPush, desativarPush, PUSH_AVISO_DISPENSADO, situacaoPush, type SituacaoPush } from '../nucleos/base/push';
@@ -268,7 +269,7 @@ function linhaLista(href: string, nomeIcone: string, titulo: string, texto: stri
 /** "Para você": o que espera uma resposta da pessoa. Para o visitante, "Comece por aqui". */
 async function desenharParaVoce(lugar: HTMLElement, visitante: boolean) {
   const eu = estado.pessoa!;
-  const [familia, temGC, lideranca, push, conversas, relatorios, pagamentos, escalas, discipulado, trilho, aconselhamento] = await Promise.all([
+  const [familia, temGC, lideranca, push, conversas, relatorios, pagamentos, escalas, discipulado, trilho, aconselhamento, planejamento] = await Promise.all([
     supabase.rpc('minha_familia').then((r) => r.data as { convites: { familia: string; convidado_por: string | null }[] } | null),
     temGrupoDaCasa(),
     avisosLideranca().catch(() => [] as HTMLElement[]),
@@ -280,6 +281,7 @@ async function desenharParaVoce(lugar: HTMLElement, visitante: boolean) {
     cartaoDiscipuladoInicio().catch(() => null),
     cartaoTrilhoInicio().catch(() => null),
     nivelPapel(eu.papel) >= nivelPapel('pastor') ? cartaoAconselhamentoInicio().catch(() => null) : null,
+    visitante ? null : cartaoPlanejamentoInicio().catch(() => null),
   ]);
   const itens = itensDoPerfil(eu, temGC);
   const pct = Math.round((itens.filter((i) => i.ok).length / itens.length) * 100);
@@ -287,6 +289,7 @@ async function desenharParaVoce(lugar: HTMLElement, visitante: boolean) {
   const linhas = [
     aconselhamento,
     escalas,
+    planejamento,
     ...lideranca,
     ...relatorios,
     pagamentos,
@@ -389,6 +392,7 @@ async function preferenciasNotificacao(): Promise<HTMLElement> {
     ['aconselhamento', 'Aconselhamento', 'Resposta do seu pedido e lembretes do horário'],
     ['mural', 'Mural', 'Reações e comentários nos seus posts e posts nos seus grupos'],
     ['agenda', 'Agenda', 'Eventos novos e cancelamentos para você'],
+    ['planejamento', 'Tarefas dos eventos', 'Tarefa nova, lembrete 2 dias antes e no dia'],
     ['escalas', 'Escalas', 'Quando você é escalado, lembrete na véspera e trocas'],
     ...(estado.atendeRaizes || estado.veEstudoGC ? [['raizes', 'Raízes', 'Visitantes novos, lembrete do contato e visitantes encaminhados ao seu GC'] as [string, string, string]] : []),
     ['discipulado', 'Discipulado', 'Quem cuida de você e lembretes dos encontros de quem você acompanha'],

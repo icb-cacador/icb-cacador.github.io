@@ -27,6 +27,7 @@ export function gruposDoMenu(): GrupoMenu[] {
     ]),
     grupo('servir', 'Servir', false, [
       item(membro, '#/escalas', 'agenda', 'Minhas escalas', 'Quando você serve, trocas e dias em que não pode'),
+      item(membro, '#/planejamento', 'ficha', 'Tarefas dos eventos', 'O que preparar, até quando e com quem'),
       item(true, '#/ministerios', 'estrela', 'Ministérios', 'Onde servir e as suas equipes'),
       item(estado.veLouvor, '#/louvor', 'musica', 'Louvor', 'Músicas, cifras e modo palco'),
       item(estado.veKids, '#/kids', 'kids', 'Kids', 'Sala do dia, entrada e saída'),

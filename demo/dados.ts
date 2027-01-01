@@ -797,9 +797,52 @@ A alegria é nossa força` })]);
   const daLarissa = await pedirConversa('Larissa Melo', [helena], 0, 'Família');
   await como('Helena Prado', 'select responder_aconselhamento($1, false, $2, $3)', [daLarissa.id, daLarissa.inicio, 'Nesse dia vou estar viajando. Pode ser na semana seguinte?']);
 
+  // Planejamento de eventos: um encerrado (com avaliação), um em andamento, um com a data mudada e um rascunho
+  const areasDemo: Record<string, string> = { Pastores: 'Helena Prado', Louvor: 'Gabriel Rech', Mídia: 'Pedro Antunes', Recepção: 'Renata Berger', Raízes: 'Irene Bastos', Kids: 'Camila Lima', Tesouraria: 'Marta Willer' };
+  const ajustes = (await como('eu', 'select ajustes_planejamento() a')).rows[0].a;
+  await como('eu', 'select salvar_areas_planejamento($1)', [JSON.stringify(ajustes.areas.map((a: { nome: string }) => ({ nome: a.nome, pessoa_id: areasDemo[a.nome] ? ids[areasDemo[a.nome]] : null,
+    pessoa_nome: a.nome === 'Estrutura' ? 'Seu Antônio' : null })))]);
+  const planejar = async (titulo: string, modelo: string, dias: number, hora: string, fim: string, quem: string, tipo = 'evento') => {
+    const ev = (await q(`insert into eventos (titulo, tipo, proposito, inicio, fim, local, responsavel_id, criado_por, avisar)
+      values ($1, $2, 'comunhao', instante_local(hoje_local() + $3::int, $4::time), instante_local(hoje_local() + $3::int, $5::time), 'ICB Caçador · Rua Coronel Vidal Ramos, 386', $6, $6, false) returning id`,
+      [titulo, tipo, Math.max(dias, 1), hora, fim, quem === 'eu' ? eu : ids[quem]])).rows[0].id as string;
+    const m = ajustes.modelos.find((x: { nome: string }) => x.nome === modelo).id;
+    const pr = (await como(quem, 'select preparar_planejamento($1, $2) r', [ev, m])).rows[0].r.tarefas as { passou: boolean; area: string; responsavel: { id: string } | null; responsavel_nome: string | null }[];
+    const dono = quem === 'eu' ? eu : ids[quem];
+    const plano = (await como(quem, 'select criar_planejamento($1, $2, $3, $4) id', [ev, m, dono, JSON.stringify(pr.filter((t) => dias < 2 || !t.passou)
+      .map((t) => ({ ...t, responsavel_id: t.area === 'Responsável do evento' ? dono : t.responsavel?.id })))])).rows[0].id as string;
+    return { ev, plano };
+  };
+  const passado = await planejar('Culto da Amizade de outubro', 'Culto da Amizade', 1, '09:30', '11:30', 'eu', 'culto');
+  await q(`update planejamento_tarefas set feita_em = now() - interval '60 days', feita_por = coalesce(responsavel_id, $2), prazo = prazo - 70 where planejamento_id = $1`, [passado.plano, eu]);
+  await q(`update eventos set inicio = inicio - interval '70 days', fim = fim - interval '70 days' where id = $1`, [passado.ev]);
+  await q(`update planejamentos set data_base = data_base - 70, avisado_em = now() - interval '100 days' where id = $1`, [passado.plano]);
+  await como('eu', 'select encerrar_planejamento($1, true, $2, $3)', [passado.plano, 'O café antes do culto: todos ficaram para conversar.', 'Testar o som na véspera e imprimir mais cartões.']);
+
+  const amizade = await planejar('Culto da Amizade', 'Culto da Amizade', 22, '09:30', '11:30', 'eu', 'culto');
+  await como('eu', 'select avisar_equipe_planejamento($1)', [amizade.plano]);
+  const tarefaDemo = async (plano: string, titulo: string) => (await q('select id from planejamento_tarefas where planejamento_id = $1 and titulo = $2', [plano, titulo])).rows[0].id as string;
+  await como('eu', 'select salvar_tarefa_planejamento($1, null, $2)', [amizade.plano, JSON.stringify({ titulo: 'Enviar o convite para os Grupos da Casa', area: 'Grupos da Casa', prazo: (await q(`select (hoje_local() - 1)::text d`)).rows[0].d, responsavel_id: eu, detalhe: 'O texto e a arte estão no Drive.' })]);
+  await como('eu', 'select salvar_tarefa_planejamento($1, null, $2)', [amizade.plano, JSON.stringify({ titulo: 'Fazer a arte e o convite', area: 'Mídia', prazo: (await q(`select (hoje_local() + 2)::text d`)).rows[0].d, responsavel_id: ids['Pedro Antunes'] })]);
+  await como('Pedro Antunes', 'select concluir_tarefa_planejamento($1, true)', [await tarefaDemo(amizade.plano, 'Fazer a arte e o convite')]);
+  await como('Renata Berger', 'select responder_tarefa_planejamento($1, true)', [await tarefaDemo(amizade.plano, 'Definir a recepção e a lista de compras')]);
+  await como('Renata Berger', 'select responder_tarefa_planejamento($1, false, $2)', [await tarefaDemo(amizade.plano, 'Fazer as compras'), 'Trabalho nesse dia. A Irene pode?']);
+  await como('eu', 'select salvar_programa_planejamento($1, $2)', [amizade.plano, JSON.stringify([{ hora: '08:00', titulo: 'Montar a mesa e ligar o som', quem: 'Seu Antônio' }, { hora: '08:45', titulo: 'Oração da equipe', quem: 'Helena' },
+    { hora: '09:00', titulo: 'Receber e entregar o cartão', quem: 'Renata e Irene' }, { hora: '09:30', titulo: 'Culto' }, { hora: '11:15', titulo: 'Café com os visitantes', quem: 'Todos' }])]);
+  await q(`update planejamento_itens set quantidade = '2 pacotes', pronto = nome = 'Chá', quem = case when nome = 'Chá' then 'Renata' end where planejamento_id = $1 and nome in ('Café', 'Chá')`, [amizade.plano]);
+
+  const cafe = await planejar('Café dos visitantes', 'Café dos visitantes', 16, '19:30', '21:00', 'Helena Prado');
+  await q(`update planejamento_tarefas set responsavel_id = $2, responsavel_nome = null where planejamento_id = $1 and area = 'Recepção'`, [cafe.plano, eu]);
+  await como('Helena Prado', 'select avisar_equipe_planejamento($1)', [cafe.plano]);
+  const mutirao = await planejar('Mutirão de limpeza e reformas', 'Mutirão', 35, '08:00', '14:00', 'eu');
+  await como('eu', 'select avisar_equipe_planejamento($1)', [mutirao.plano]);
+  await q(`update eventos set inicio = inicio + interval '7 days', fim = fim + interval '7 days' where id = $1`, [mutirao.ev]);
+  await planejar('Encontro de mulheres', 'Encontro de mulheres ou de homens', 75, '17:00', '20:00', 'eu');
+  await q(`insert into eventos (titulo, proposito, inicio, fim, local, criado_por, avisar) values ('Batismo', 'discipulado', instante_local(hoje_local() + 40, '17:00'), instante_local(hoje_local() + 40, '18:30'), 'A definir', $1, false)`, [eu]);
+
   // No demo nada é enviado de verdade
   await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem like 'cultura_%' and criada_para < now()`);
-  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado', 'escala', 'escala_troca', 'discipulado', 'raizes', 'raizes_gc', 'trilho', 'trilho_pedido', 'trilho_apto', 'curso', 'devocional_autor', 'metas_partilha', 'aconselhamento', 'aconselhamento_pendente')`);
+  await q(`update notificacoes set status = 'enviada', enviada_em = now() where origem in ('oracao', 'oracao_pedido', 'mural', 'mural_grupo', 'chat', 'evento', 'evento_cancelado', 'escala', 'escala_troca', 'discipulado', 'raizes', 'raizes_gc', 'trilho', 'trilho_pedido', 'trilho_apto', 'curso', 'devocional_autor', 'metas_partilha', 'aconselhamento', 'aconselhamento_pendente', 'planejamento')`);
 
   // Pedido de exclusão aguardando o ADM (com textos em várias partes do app, para conferir a exclusão)
   await q(`insert into pedidos_oracao (pessoa_id, texto, visibilidade) values ($1, 'Pelo meu novo emprego.', 'igreja')`, [ids['Otávio Ramos']]);
