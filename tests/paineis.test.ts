@@ -35,7 +35,7 @@ beforeAll(async () => {
   for (const p of [pLider, pMembro, pFaltoso]) {
     await db.query(`insert into grupo_membros (grupo_id, pessoa_id, status, entrou_em) values ($1, $2, 'ativo', current_date - 60)`, [gc, p]);
   }
-  await db.query(`insert into funcoes (pessoa_id, grupo_id, funcao) values ($1, $2, 'lider'), ($3, $2, 'lider_treinamento')`, [pLider, gc, pMembro]);
+  await db.query(`insert into funcoes (pessoa_id, grupo_id, funcao, inicio) values ($1, $2, 'lider', current_date - 60), ($3, $2, 'lider_treinamento', current_date - 60)`, [pLider, gc, pMembro]);
   // Três encontros: Marta e Lucas vieram; Fabio faltou nos três
   for (const semanas of [3, 2, 1]) {
     const rel = await id(`insert into gc_relatorios (grupo_id, semana, houve_encontro, data_encontro)
