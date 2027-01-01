@@ -13,7 +13,7 @@ import { carregarCultura, doTipo, indiceDaSemana } from '../nucleos/cultura/dado
 import { gruposDoMenu, type GrupoMenu } from './menu';
 import { avatar } from '../nucleos/pessoas/telas';
 import { avisosLideranca } from '../nucleos/grupos/telas';
-import { cartaoCultoInicio } from '../nucleos/culto/telas';
+import { cartaoCultoInicio, proximoCulto } from '../nucleos/culto/telas';
 import { cartaoAvisosInicio } from '../nucleos/comunicacao/avisos';
 import { cartaoAniversariantesInicio } from '../nucleos/comunicacao/aniversarios';
 import { cartaoMuralInicio } from '../nucleos/comunicacao/mural';
@@ -196,10 +196,10 @@ export async function telaInicio(alvo: HTMLElement) {
   const preencher = async (onde: HTMLElement, cartoes: Promise<HTMLElement | null>[]) =>
     onde.replaceChildren(...(await Promise.all(cartoes.map((c) => c.catch(() => null)))).filter((c): c is HTMLElement => c !== null));
 
-  void cartaoCultoInicio().catch(() => null).then((c) => {
-    culto.replaceChildren(c ?? cartaoCultoPadrao());
-    // Ao vivo (ou quase): sempre em primeiro lugar, em qualquer dia
-    if (c?.classList.contains('cartao-ao-vivo')) {
+  void cartaoCultoInicio().catch(() => null).then(async (c) => {
+    culto.replaceChildren(c ?? await cartaoCultoPadrao());
+    // Dia de culto ou ao vivo: sempre em primeiro lugar, em qualquer dia da semana
+    if (c?.matches('.cartao-ao-vivo, .cartao-culto-hoje')) {
       culto.classList.remove('inicio-culto-compacto');
       topo.prepend(culto);
     }
@@ -212,11 +212,13 @@ export async function telaInicio(alvo: HTMLElement) {
 }
 
 /** Enquanto não há mensagem publicada na semana. */
-function cartaoCultoPadrao() {
+async function cartaoCultoPadrao() {
+  const c = await proximoCulto().catch(() => null);
   return h('section', { class: 'cartao cartao-vidro cartao-culto' },
     h('p', { class: 'rotulo' }, 'Próximo culto'),
-    h('p', { class: 'culto-dia' }, 'Domingo'),
-    h('p', { class: 'culto-hora' }, icone('relogio', 18), '09:30h'),
+    c && c.titulo !== 'Culto de Celebração' && h('p', { class: 'pequeno' }, c.titulo),
+    h('p', { class: 'culto-dia' }, c?.dia ?? 'Domingo'),
+    h('p', { class: 'culto-hora' }, icone('relogio', 18), c?.hora ?? '9h30'),
     h('a', { href: '#/culto' }, 'Mensagens de domingo →'),
   );
 }

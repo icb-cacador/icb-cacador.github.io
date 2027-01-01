@@ -1,4 +1,4 @@
-// Ministração do culto de domingo: card no Início, página da mensagem e publicação (pastores/ADM).
+// Mensagem do culto (domingo ou outro dia): card no Início, página da mensagem e publicação (pastores/ADM).
 import { avisar, h, icone, mensagemDeErro, trocar } from '../base/dom';
 import { supabase } from '../base/supabase';
 import { dataBR } from '../pessoas/dados';
@@ -9,10 +9,10 @@ export interface Ministracao {
   id: string; data_culto: string; titulo: string; texto_base: string | null; serie: string | null;
   capa_url: string | null; esboco_url: string | null; publicar_em: string;
   push_status?: 'agendada' | 'enviando' | 'enviada' | 'cancelada' | null; push_enviados?: number | null;
-  live_url: string | null; live_inicio: string; live_avisos?: number;
+  live_url: string | null; live_inicio: string; live_avisos?: number; culto: string;
 }
 
-const CAMPOS = 'id, data_culto, titulo, texto_base, serie, capa_url, esboco_url, publicar_em, live_url, live_inicio';
+const CAMPOS = 'id, data_culto, titulo, texto_base, serie, capa_url, esboco_url, publicar_em, live_url, live_inicio, culto';
 
 // ---------------------------------------------------------------------
 // Transmissão ao vivo (YouTube)
@@ -107,7 +107,42 @@ export const proximoDomingo = (base = hojeISO()) => {
   const d = new Date(`${base}T12:00:00`);
   return somarDias(base, (7 - d.getDay()) % 7);
 };
-const tipoCulto = (data: string) => (Number(data.slice(8, 10)) <= 7 ? 'Culto de Santa Ceia' : 'Culto de Celebração');
+const DIAS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+const diaDaSemana = (data: string) => DIAS[new Date(`${data}T12:00:00`).getDay()];
+const ehDomingo = (data: string) => new Date(`${data}T12:00:00`).getDay() === 0;
+/** Nome do culto quando ele não está na agenda (a mesma regra do banco, em nome_culto). */
+const tipoCulto = (data: string) => (ehDomingo(data) && Number(data.slice(8, 10)) <= 7 ? 'Culto de Santa Ceia' : 'Culto de Celebração');
+/** 9h30, 22h */
+const horaCurta = (iso: string) => {
+  const [hora, min] = new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }).split(':');
+  return `${Number(hora)}h${min === '00' ? '' : min}`;
+};
+const diaLocal = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+
+interface CultoAgenda { titulo: string; inicio: string; fixo_id: string | null }
+/** Cultos abertos a todos na agenda, por dia. Dois no mesmo dia: vale o especial (como em culto_do_dia, no banco). */
+async function cultosDaAgenda(de: string, ate: string): Promise<Map<string, CultoAgenda>> {
+  const { data } = await supabase.from('eventos').select('titulo, inicio, fixo_id')
+    .eq('tipo', 'culto').eq('publico', 'todos').eq('cancelado', false)
+    .gte('inicio', `${de}T00:00:00-03:00`).lt('inicio', `${somarDias(ate, 1)}T00:00:00-03:00`).order('inicio');
+  const mapa = new Map<string, CultoAgenda>();
+  for (const c of (data ?? []) as CultoAgenda[]) {
+    const atual = mapa.get(diaLocal(c.inicio));
+    if (!atual || (atual.fixo_id && !c.fixo_id)) mapa.set(diaLocal(c.inicio), c);
+  }
+  return mapa;
+}
+
+/** Próximo culto da agenda, para o Início enquanto não há mensagem na semana. */
+export async function proximoCulto(): Promise<{ titulo: string; dia: string; hora: string } | null> {
+  const mapa = await cultosDaAgenda(hojeISO(), somarDias(hojeISO(), 30));
+  const agora = Date.now();
+  const prox = [...mapa].find(([, c]) => new Date(c.inicio).getTime() > agora - 120 * MIN);
+  if (!prox) return null;
+  const [data, c] = prox;
+  const nome = data === hojeISO() ? 'Hoje' : diaDaSemana(data).replace(/^./, (l) => l.toUpperCase());
+  return { titulo: c.titulo, dia: `${nome}, ${data.slice(8, 10)}/${data.slice(5, 7)}`, hora: horaCurta(c.inicio) };
+}
 
 /** Link do Google Drive vira uma imagem que o navegador consegue mostrar. */
 export function imagemDoLink(url: string | null): string | null {
@@ -129,7 +164,7 @@ function botaoEsboco(m: Ministracao) {
     icone('livro', 20), 'Abrir o esboço da mensagem');
 }
 
-/** Card do Início: a mensagem do domingo (da publicação até o domingo seguinte). */
+/** Card do Início: a mensagem do culto (da publicação até 6 dias depois). */
 export async function cartaoCultoInicio(): Promise<HTMLElement | null> {
   const { data } = await supabase.from('ministracoes').select(CAMPOS)
     .gte('data_culto', somarDias(hojeISO(), -6)).lte('publicar_em', new Date().toISOString())
@@ -140,18 +175,18 @@ export async function cartaoCultoInicio(): Promise<HTMLElement | null> {
   const passou = m.data_culto < hojeISO();
   const live = estadoLive(m);
   const agora = live === 'ao_vivo' || live === 'em_breve';
-  return h('a', { class: `cartao cartao-vidro cartao-culto cartao-mensagem${agora ? ' cartao-ao-vivo' : ''}`, href: '#/culto' },
+  return h('a', { class: `cartao cartao-vidro cartao-culto cartao-mensagem${agora ? ' cartao-ao-vivo' : ''}${ehHoje ? ' cartao-culto-hoje' : ''}`, href: '#/culto' },
     capa(m),
     h('div', { class: 'cartao-mensagem-texto' },
       agora ? seloLive(m, live)
-        : h('p', { class: 'rotulo' }, passou ? 'Última mensagem' : `${tipoCulto(m.data_culto)} · ${ehHoje ? 'hoje' : 'domingo'}, ${horaLive(m)}h`),
+        : h('p', { class: 'rotulo' }, passou ? 'Última mensagem' : `${m.culto} · ${ehHoje ? 'hoje' : diaDaSemana(m.data_culto)}, ${horaCurta(m.live_inicio)}`),
       h('strong', { class: 'culto-titulo' }, m.titulo),
       m.texto_base && h('span', { class: 'pequeno' }, m.texto_base),
       h('span', { class: 'link-seta' }, agora ? 'Assistir no app →' : m.esboco_url ? 'Ver o esboço →' : 'Ver a mensagem →')),
   );
 }
 
-/** Página "Mensagem de domingo": a mais recente e as anteriores. */
+/** Página "Mensagens": a mais recente e as anteriores. */
 export async function telaCulto(alvo: HTMLElement) {
   trocar(alvo, h('div', { class: 'carregando' }, 'Carregando…'));
   const { data, error } = await supabase.from('ministracoes').select(CAMPOS)
@@ -177,11 +212,11 @@ export async function telaCulto(alvo: HTMLElement) {
     h('article', { class: 'cartao mensagem-atual' },
       !comVideo && capa(atual, 'culto-capa culto-capa-grande'),
       selo,
-      h('p', { class: 'rotulo' }, `${tipoCulto(atual.data_culto)} · ${dataBR(atual.data_culto)}`),
+      h('p', { class: 'rotulo' }, `${atual.culto} · ${dataBR(atual.data_culto)}`),
       h('h2', { class: 'frase-grande' }, atual.titulo),
       (atual.texto_base || atual.serie) && h('p', { class: 'pequeno' }, atual.serie && `${atual.serie}${atual.texto_base ? ' · ' : ''}`,
         ...(atual.texto_base ? textoComReferencias(atual.texto_base) : [])),
-      live === 'antes' && h('p', { class: 'ajuda' }, `Transmissão ao vivo no YouTube: domingo, ${dataBR(atual.data_culto)}, às ${horaLive(atual)}. Você recebe um aviso 30 minutos antes.`),
+      live === 'antes' && h('p', { class: 'ajuda' }, `Transmissão ao vivo no YouTube: ${diaDaSemana(atual.data_culto)}, ${dataBR(atual.data_culto)}, às ${horaLive(atual)}. Você recebe um aviso 30 minutos antes.`),
       botaoEsboco(atual) || h('p', { class: 'ajuda' }, 'O esboço desta mensagem ainda não foi anexado.'),
     ),
     lugarAnotacao,
@@ -231,8 +266,15 @@ export async function telaGestaoMinistracoes(alvo: HTMLElement) {
   const lista = (data ?? []) as Ministracao[];
   let editando: Ministracao | null = null;
 
+  // Os domingos de sempre e os outros cultos da agenda (Virada, Mulheres…)
   const domingos = Array.from({ length: 6 }, (_, i) => somarDias(proximoDomingo(), 7 * (i - 1)));
-  const dataCulto = h('select', null, domingos.map((d) => h('option', { value: d }, `${dataBR(d)} · ${tipoCulto(d)}`)));
+  const agenda = await cultosDaAgenda(domingos[0], domingos[domingos.length - 1]);
+  const datas = [...new Set([...domingos, ...agenda.keys()])].sort();
+  const rotuloCulto = (d: string) => {
+    const nome = lista.find((m) => m.data_culto === d)?.culto ?? agenda.get(d)?.titulo ?? tipoCulto(d);
+    return `${dataBR(d)} · ${nome}${ehDomingo(d) ? '' : ` (${diaDaSemana(d)})`}`;
+  };
+  const dataCulto = h('select', null, datas.map((d) => h('option', { value: d }, rotuloCulto(d))));
   const titulo = h('input', { type: 'text', required: true, placeholder: 'Título da mensagem' });
   const texto = h('input', { type: 'text', placeholder: 'Ex.: Atos 2:1–21' });
   const serie = h('input', { type: 'text', placeholder: 'Se fizer parte de uma série' });
@@ -257,11 +299,11 @@ export async function telaGestaoMinistracoes(alvo: HTMLElement) {
     esboco.value = editando?.esboco_url ?? '';
     publicar.value = editando ? paraCampoDataHora(editando.publicar_em) : padraoPublicar(dataCulto.value);
     liveUrl.value = editando?.live_url ?? '';
-    liveInicio.value = editando ? paraCampoDataHora(editando.live_inicio) : `${dataCulto.value}T09:30`;
+    liveInicio.value = editando ? paraCampoDataHora(editando.live_inicio) : agenda.has(dataCulto.value) ? paraCampoDataHora(agenda.get(dataCulto.value)!.inicio) : `${dataCulto.value}T09:30`;
     botao.textContent = editando ? 'Salvar alterações' : 'Agendar';
     atualizarPrevia();
   };
-  dataCulto.value = proximoDomingo();
+  dataCulto.value = datas.find((d) => d >= hojeISO()) ?? proximoDomingo();
   dataCulto.addEventListener('change', preencher);
   preencher();
 
@@ -284,7 +326,7 @@ export async function telaGestaoMinistracoes(alvo: HTMLElement) {
   };
 
   trocar(alvo,
-    h('p', { class: 'ajuda' }, 'A mensagem aparece no app e todos que ativaram as notificações recebem um aviso no horário escolhido (padrão: sábado, 18:00). Os arquivos do Drive precisam estar compartilhados com "qualquer pessoa com o link".'),
+    h('p', { class: 'ajuda' }, 'A mensagem aparece no app e todos que ativaram as notificações recebem um aviso no horário escolhido (padrão: a véspera do culto, 18h). O nome e o horário do culto vêm da agenda. Os arquivos do Drive precisam estar compartilhados com "qualquer pessoa com o link".'),
     h('form', { class: 'cartao', onsubmit: salvar },
       h('label', { class: 'campo' }, 'Culto', dataCulto),
       h('label', { class: 'campo' }, 'Título da mensagem', titulo),
@@ -314,7 +356,7 @@ export async function telaGestaoMinistracoes(alvo: HTMLElement) {
         h('small', { class: 'pequeno' }, [dataBR(m.data_culto), situacaoPush(m),
           m.live_url && (m.live_avisos ? `ao vivo às ${horaLive(m)} (avisos ok)` : `ao vivo às ${horaLive(m)}`)].filter(Boolean).join(' · '))),
       h('button', { class: 'botao-link', type: 'button', onclick: () => {
-        if (!domingos.includes(m.data_culto)) dataCulto.append(h('option', { value: m.data_culto }, `${dataBR(m.data_culto)} · ${tipoCulto(m.data_culto)}`));
+        if (![...dataCulto.options].some((o) => o.value === m.data_culto)) dataCulto.append(h('option', { value: m.data_culto }, rotuloCulto(m.data_culto)));
         dataCulto.value = m.data_culto;
         preencher();
         titulo.focus();

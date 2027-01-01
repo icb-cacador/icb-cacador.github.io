@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.37.2] — 31/12/2026 — Mensagem de qualquer culto
+
+- **Nome, dia e horário vêm da agenda:** o aviso da mensagem dizia sempre "Domingo, às 09:30", mesmo no Culto da Virada. Agora a notificação, o Início e a página da mensagem mostram o culto certo.
+- **Publicar mensagem:** a lista de cultos inclui os que não são no domingo; o horário da transmissão já vem preenchido.
+- **Início:** no dia do culto a mensagem vem primeiro, em qualquer dia da semana; sem mensagem na semana, o cartão mostra o próximo culto da agenda.
+
 ## [0.37.1] — 31/12/2026 — Horários no site
 
 - **Site:** a Reunião de Oração sai da lista de horários e da descrição para os buscadores (encontro encerrado).

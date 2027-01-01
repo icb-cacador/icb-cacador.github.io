@@ -157,7 +157,7 @@ describe('Ministração do culto', () => {
     expect(n.publico).toBe('todos');
     expect(n.url).toBe('#/culto');
     expect(n.titulo).toMatch(/^Culto de (Santa Ceia|Celebração): Geração cheia do Espírito$/);
-    expect(n.corpo).toMatch(/^Atos 2 · Domingo, \d\d\/\d\d, às 09:30\. O esboço/);
+    expect(n.corpo).toMatch(/^Atos 2 · Domingo, \d\d\/\d\d, às 9h30\. O esboço/);
     expect(n.mesma).toBe(true);
   });
   it('mudar o horário reagenda o push; membro só vê depois da hora', async () => {
@@ -172,8 +172,20 @@ describe('Ministração do culto', () => {
     await expect(como('lider', `insert into ministracoes (data_culto, titulo) values ($1::date + 7, 'X')`, [domingo])).rejects.toThrow(/row-level security/);
     await expect(rpc('lider', 'ministracoes_gestao')).rejects.toThrow(/pastores/);
   });
-  it('a data precisa ser um domingo', async () => {
-    await expect(como('pastor', `insert into ministracoes (data_culto, titulo) values ($1::date + 1, 'X')`, [domingo])).rejects.toThrow(/check/);
+  it('culto fora do domingo: nome, dia e hora vêm da agenda', async () => {
+    await sistema(`insert into eventos (titulo, tipo, proposito, publico, inicio, fim) values
+      ('Culto da Virada', 'culto', 'missoes', 'todos', ($1::date + 4 + time '22:00') at time zone 'America/Sao_Paulo', ($1::date + 4 + time '23:59') at time zone 'America/Sao_Paulo')`, [domingo]);
+    await como('pastor', `insert into ministracoes (data_culto, titulo, texto_base) values ($1::date + 4, 'A lista', 'Mateus 13')`, [domingo]);
+    const [m] = await sistema(`select m.culto, to_char(m.live_inicio at time zone 'America/Sao_Paulo', 'HH24:MI') h, n.titulo, n.corpo
+      from ministracoes m join notificacoes n on n.origem_id = m.id and n.origem = 'ministracao' where m.titulo = 'A lista'`);
+    expect(m).toMatchObject({ culto: 'Culto da Virada', h: '22:00', titulo: 'Culto da Virada: A lista' });
+    expect(m.corpo).toMatch(/^Mateus 13 · Quinta-feira, \d\d\/\d\d, às 22h\. Te esperamos!$/);
+    // Mudou para um dia sem culto na agenda: volta ao padrão
+    await como('pastor', `update ministracoes set data_culto = data_culto - 2 where titulo = 'A lista'`);
+    const [d] = await sistema(`select culto, to_char(live_inicio at time zone 'America/Sao_Paulo', 'HH24:MI') h from ministracoes where titulo = 'A lista'`);
+    expect(d).toEqual({ culto: 'Culto de Celebração', h: '09:30' });
+    await como('pastor', `delete from ministracoes where titulo = 'A lista'`);
+    await sistema(`delete from eventos where titulo = 'Culto da Virada'`);
   });
   it('apagar cancela o push que ainda não saiu', async () => {
     await como('pastor', `insert into ministracoes (data_culto, titulo) values ($1::date + 7, 'Próxima')`, [domingo]);

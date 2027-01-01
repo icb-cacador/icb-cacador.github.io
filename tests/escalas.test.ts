@@ -40,7 +40,7 @@ beforeAll(async () => {
   await servir('Raízes', 'outro', ['Recepção']);
   await sistema(`insert into funcoes (pessoa_id, grupo_id, funcao) values ($1, $2, 'lider'), ($3, $4, 'lider')`,
     [p.liderLouvor, g['Louvor'], p.liderRaizes, g['Raízes']]);
-  mes = (await sistema(`select to_char(date_trunc('month', current_date) + interval '1 month', 'YYYY-MM-DD') m`))[0].m;
+  mes = (await sistema(`select to_char(date_trunc('month', current_date + 2) + interval '1 month', 'YYYY-MM-DD') m`))[0].m; // + 2: no fim do mês, o lembrete da véspera do dia 1º já teria passado
 }, 60_000);
 
 describe('Escalas', () => {
